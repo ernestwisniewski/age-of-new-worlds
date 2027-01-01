@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 67 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 31 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 68 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 32 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -379,6 +379,21 @@ turn response. The reason refers to the interruption, so request fresh
 options before offering a different route.
 
 ## Empire and worker queries
+
+Client API 68 and server host API 32 add
+[interrupted bypass reports](game-design/road-network.md#resuming-interrupted-construction).
+
+- Set `reportStop: true` on `buildRoad` with both a city and a `bypass`
+  endpoint. The same opt-in applies when replacing the route. Omit the
+  flag on ordinary road orders and when replaying earlier commands.
+- The worker's `ownedDetails.bypassStop` contains `endpoint` and `reason`
+  while the notice is current. The endpoint is the last planned site.
+  The reason is `lostSight`, `occupied`, `blockade`, `enemyRange`,
+  `anchorLost`, `routeUnavailable` or `displaced`. The report does not
+  disclose an enemy ID or the position of a hidden obstacle.
+- The owner's snapshot and patches can carry the notice. Query fresh
+  `workerOptions` at the current revision for a new offer. A report
+  never authorizes reuse of an old path or automatic construction.
 
 Client API 67 and server host API 31 add
 [active bypass reviews](game-design/road-network.md#reviewing-a-bypass).

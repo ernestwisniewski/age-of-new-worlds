@@ -84,3 +84,67 @@ fn queued_returns_preserve_the_reporting_choice_across_saves() {
         assert_eq!(encode_game_state(&state), save);
     }
 }
+
+#[test]
+fn bypass_stop_preserves_each_reason_and_only_the_authorized_endpoint() {
+    use aonw_domain::{BypassStop, BypassStopReason as Why, HexCoord};
+    let mut save = guard();
+    save.units[1].kind = UnitKindDto::Worker;
+    assert!(!save.to_json().unwrap().contains("bypassStop"));
+    for (wire, reason) in [
+        ("lostSight", Why::LostSight),
+        ("occupied", Why::Occupied),
+        ("blockade", Why::Blockade),
+        ("enemyRange", Why::EnemyRange),
+        ("anchorLost", Why::AnchorLost),
+        ("routeUnavailable", Why::RouteUnavailable),
+        ("displaced", Why::Displaced),
+    ] {
+        let mut unit = serde_json::to_value(&save.units[1]).unwrap();
+        unit["bypassStop"] = json!({"reason":wire,"endpoint":{"col":3,"row":2}});
+        save.units[1] = serde_json::from_value(unit).unwrap();
+        let serialized = save.to_json().unwrap();
+        let parsed = GameStateDto::from_json(&serialized, serialized.len()).unwrap();
+        let restored = decode_game_state(parsed).unwrap();
+        assert_eq!(
+            restored.units()[1].bypass_stop(),
+            Some(BypassStop {
+                reason,
+                endpoint: HexCoord::new(3, 2),
+            })
+        );
+        assert_eq!(encode_game_state(&restored), save);
+    }
+}
+
+#[test]
+fn reject_malformed_bypass_reports_wrong_workers_and_invalid_sites() {
+    use aonw_contracts::{BypassStopDto, BypassStopReasonDto, CoordinateDto};
+    let mut save = guard();
+    let mut unit = serde_json::to_value(&save.units[1]).unwrap();
+    let site = json!({"col":1,"row":1});
+    for invalid in [
+        json!(null),
+        json!(["occupied", site]),
+        json!({"reason":{"occupied":null},"endpoint":site}),
+        json!({"reason":"occupied","endpoint":[1,1]}),
+        json!({"reason":"occupied","endpoint":{"col":-1,"row":2}}),
+        json!({"reason":"occupied","endpoint":site,"unitId":"foreign"}),
+        json!({"reason":"unknown","endpoint":site}),
+        json!({"reason":"occupied"}),
+    ] {
+        unit["bypassStop"] = invalid;
+        assert!(serde_json::from_value::<UnitDto>(unit.clone()).is_err());
+    }
+    save.units[1].bypass_stop = Some(BypassStopDto {
+        reason: BypassStopReasonDto::Occupied,
+        endpoint: CoordinateDto { col: 1, row: 1 },
+    });
+    assert!(decode_game_state(save.clone()).is_err());
+    save.units[1].kind = UnitKindDto::Worker;
+    save.units[1].queued_path = save.units[0].queued_path.clone();
+    assert!(decode_game_state(save.clone()).is_err());
+    save.units[1].queued_path = None;
+    save.units[1].bypass_stop.as_mut().unwrap().endpoint.row = 5;
+    assert!(decode_game_state(save).is_err());
+}

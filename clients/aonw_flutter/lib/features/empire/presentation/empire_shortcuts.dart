@@ -6,6 +6,7 @@ enum _Filter {
   noFood,
   noOutput,
   exposure,
+  supply,
   commitments,
   units,
   readyUnits,
@@ -101,15 +102,8 @@ final class _EmpireShortcuts extends StatelessWidget {
         active == _Filter.stability) {
       return const [];
     }
-    if (active == _Filter.exposure) {
-      return [
-        _shortcut(
-          context,
-          _Filter.exposure,
-          null,
-          AonwToolbarIconData.crossedSwords,
-        ),
-      ];
+    if (active == _Filter.exposure || active == _Filter.supply) {
+      return [_shortcut(context, active!, null, AonwToolbarIconData.warning)];
     }
     final idle = view.cities.where((city) => !city.producing).length;
     final noFood = view.cities.where((city) => city.noFoodDeposit).length;
@@ -138,12 +132,18 @@ final class _EmpireShortcuts extends StatelessWidget {
     _Filter.units => l10n.unitsSection,
     _Filter.economy => l10n.selectionAction('economy'),
     _Filter.stability => l10n.resourceText('stability'),
-    _Filter.noFood => l10n.empireNoFoodDeposit,
-    _Filter.noOutput => l10n.empireNoProductionOutput,
-    _Filter.exposure => l10n.empireExposure,
     _Filter.commitments => l10n.empireCommitments,
-    _ => l10n.empireText(option.name),
+    _ => _priorityTitle(l10n, option),
   };
+
+  String _priorityTitle(AonwLocalizations l10n, _Filter option) =>
+      switch (option) {
+        _Filter.noFood => l10n.empireNoFoodDeposit,
+        _Filter.noOutput => l10n.empireNoProductionOutput,
+        _Filter.exposure => l10n.empireExposure,
+        _Filter.supply => l10n.supplyDisruptions,
+        _ => l10n.empireText(option.name),
+      };
 
   String _label(AonwLocalizations l10n, _Filter option, int? count) {
     final title = _title(l10n, option);

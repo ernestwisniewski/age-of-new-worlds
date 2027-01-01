@@ -59,6 +59,7 @@ fn contract() -> GameStateDto {
             movement_units: 4,
             fuel_limited: false,
             supply_return_stop: None,
+            bypass_stop: None,
             army: vec![ArmyTroopDto {
                 kind: TroopKindDto::Settler,
                 count: 2,

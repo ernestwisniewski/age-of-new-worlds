@@ -4,6 +4,9 @@ use aonw_contracts::client::{
 };
 use aonw_domain::WorkerJob;
 
+#[path = "bypass_stop.rs"]
+mod bypass_stop;
+
 const START: HexCoord = HexCoord::new(1, 1);
 const LINK: HexCoord = HexCoord::new(2, 2);
 const END: HexCoord = HexCoord::new(3, 1);
@@ -35,6 +38,10 @@ fn replace_unit(state: GameState, unit: Unit) -> GameState {
 // A saved order with the first site nearly finished. The original departure
 // was on an earlier turn, so only the unbuilt suffix can change this turn.
 fn active(path: &[HexCoord]) -> (support::Fixture, MapDefinition) {
+    active_order(path, false)
+}
+
+fn active_order(path: &[HexCoord], report_stop: bool) -> (support::Fixture, MapDefinition) {
     let (mut fixture, map) = blocked_road();
     let state = fixture.state;
     let pace = state
@@ -49,6 +56,7 @@ fn active(path: &[HexCoord]) -> (support::Fixture, MapDefinition) {
         .after_movement(START, MovementUnits::ZERO, None)
         .unwrap()
         .after_worker_job_started(WorkerJob::RoadPlan {
+            report_stop,
             target: START,
             bypass: Some(END),
             path: path.into(),
@@ -165,6 +173,7 @@ fn stale_and_unoffered_replacements_keep_the_current_bypass_intact() {
     let mut local = open(&fixture, &map, "player-1");
     let before = local_snapshot(&mut local);
     let stale = ClientCommandDto::BuildRoad {
+        report_stop: false,
         expected_revision: fixture.state.revision().get() - 1,
         unit_id: "worker".into(),
         destination: Some("home".into()),

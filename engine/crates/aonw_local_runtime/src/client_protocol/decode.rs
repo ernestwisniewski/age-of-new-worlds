@@ -285,11 +285,13 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
             unit_id,
             destination,
             bypass,
+            report_stop,
         } => Ok(DecodedCommand::BuildRoad(
             worker_unit(expected_revision, unit_id)?,
             crate::command_dispatch::RoadDestination::decode(
                 destination.map(decode_city_id).transpose()?,
                 bypass,
+                report_stop,
             )
             .map_err(|error| ClientDecodeError::new("invalid_road_bypass", error))?,
         )),

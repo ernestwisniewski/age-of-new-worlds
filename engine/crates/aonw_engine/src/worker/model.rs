@@ -1,4 +1,8 @@
-use aonw_domain::{CityId, FieldImprovementKind, HexCoord, Unit, UnitId};
+mod road;
+
+pub use road::BuildRoadCommand;
+
+use aonw_domain::{FieldImprovementKind, HexCoord, Unit, UnitId};
 
 use super::{BypassReview, RoadPlan};
 
@@ -34,78 +38,6 @@ macro_rules! unit_command {
 unit_command!(CancelWorkerJobCommand);
 unit_command!(AssignWorkerToHexCommand);
 unit_command!(CancelWorkerAssignmentCommand);
-/// Build one segment here, or follow the approved corridor to a city.
-#[derive(Clone, Copy, Debug)]
-pub struct BuildRoadCommand<'command> {
-    expected_revision: u64,
-    unit_id: &'command UnitId,
-    destination: Option<&'command CityId>,
-    bypass: Option<HexCoord>,
-}
-
-impl<'command> BuildRoadCommand<'command> {
-    /// Build only at the worker's current position.
-    #[must_use]
-    pub const fn new(expected_revision: u64, unit_id: &'command UnitId) -> Self {
-        Self {
-            expected_revision,
-            unit_id,
-            destination: None,
-            bypass: None,
-        }
-    }
-
-    /// Build along the worker option for this city at the given revision.
-    #[must_use]
-    pub const fn to_city(
-        expected_revision: u64,
-        unit_id: &'command UnitId,
-        destination: &'command CityId,
-    ) -> Self {
-        Self {
-            expected_revision,
-            unit_id,
-            destination: Some(destination),
-            bypass: None,
-        }
-    }
-
-    /// Confirm a proposed supply bypass by dispatch city and last build site.
-    #[must_use]
-    pub const fn bypass(
-        expected_revision: u64,
-        unit_id: &'command UnitId,
-        destination: &'command CityId,
-        bypass: HexCoord,
-    ) -> Self {
-        Self {
-            expected_revision,
-            unit_id,
-            destination: Some(destination),
-            bypass: Some(bypass),
-        }
-    }
-
-    /// The terminal build site for an explicit bypass only.
-    #[must_use]
-    pub const fn bypass_target(self) -> Option<HexCoord> {
-        self.bypass
-    }
-
-    /// Return the target city, if planning multiple segments.
-    #[must_use]
-    pub const fn destination(self) -> Option<&'command CityId> {
-        self.destination
-    }
-
-    pub(crate) const fn expected_revision(self) -> u64 {
-        self.expected_revision
-    }
-    pub(crate) const fn unit_id(self) -> &'command UnitId {
-        self.unit_id
-    }
-}
-
 unit_command!(AutomateWorkerCommand);
 
 /// Selects and immediately starts one legal improvement.

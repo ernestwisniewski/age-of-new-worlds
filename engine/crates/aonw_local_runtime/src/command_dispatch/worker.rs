@@ -34,13 +34,18 @@ pub struct WorkerUnitRequest {
 pub(crate) struct RoadDestination {
     city: CityId,
     bypass: Option<HexCoord>,
+    report_stop: bool,
 }
 
 impl RoadDestination {
     pub(crate) fn decode(
         city: Option<CityId>,
         bypass: Option<CoordinateDto>,
+        report_stop: bool,
     ) -> Result<Option<Self>, &'static str> {
+        if report_stop && bypass.is_none() {
+            return Err("only a bypass can report a stop");
+        }
         if let Some(site) = bypass {
             if city.is_none() {
                 return Err("road bypass requires a destination");
@@ -51,6 +56,7 @@ impl RoadDestination {
         }
         Ok(city.map(|city| Self {
             city,
+            report_stop,
             bypass: bypass.map(|site| HexCoord::new(site.col, site.row)),
         }))
     }
@@ -155,15 +161,25 @@ pub(crate) fn dispatch_worker_unit(
                 Some(RoadDestination {
                     city,
                     bypass: Some(site),
-                }) => BuildRoadCommand::bypass(expected_revision, &command.unit_id, city, *site),
-                Some(RoadDestination { city, bypass: None }) => {
-                    BuildRoadCommand::to_city(expected_revision, &command.unit_id, city)
+                    report_stop,
+                }) => {
+                    let road =
+                        BuildRoadCommand::bypass(expected_revision, &command.unit_id, city, *site);
+                    if *report_stop {
+                        road.with_stop_report()
+                    } else {
+                        road
+                    }
                 }
+                Some(RoadDestination {
+                    city, bypass: None, ..
+                }) => BuildRoadCommand::to_city(expected_revision, &command.unit_id, city),
                 None => BuildRoadCommand::new(expected_revision, &command.unit_id),
             }),
             ReplayCommandDto::BuildRoad {
                 expected_revision,
                 unit_id,
+                report_stop: destination.is_some_and(|order| order.report_stop),
                 destination: destination.map(|order| order.city.as_str().to_owned()),
                 bypass: destination
                     .and_then(|order| order.bypass)

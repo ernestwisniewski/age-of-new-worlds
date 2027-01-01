@@ -5,6 +5,7 @@ import '../../../design_system/aonw_tokens.dart';
 import '../../../design_system/widgets/aonw_dialog_tab.dart';
 import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
+import '../../map/presentation/map_supply.dart' show visibleSupplyReturnStop;
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../read_model/empire_overview_view.dart';
@@ -23,6 +24,7 @@ part 'empire_browser_memory.dart';
 part 'empire_priorities.dart';
 part 'empire_priority_card.dart';
 part 'empire_shortcuts.dart';
+part 'empire_supply.dart';
 
 enum _UnitFilter {
   all(null),
@@ -117,13 +119,15 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
   late final TextEditingController _search;
   late final ScrollController _scroll;
   late EmpireCommitments _commitments;
+  late List<_SupplyIssue> _supply;
 
   @override
   void initState() {
     super.initState();
     _memory = widget.memory ?? EmpireBrowserMemory();
     _commitments = EmpireCommitments.forPlayer(widget.player, widget.view);
-    _memory._revalidate(widget.view, widget.player, _commitments);
+    _supply = _supplyIssues(widget.view, widget.player);
+    _memory._revalidate(widget.view, widget.player, _commitments, _supply);
     _search = TextEditingController(text: _memory._query)
       ..addListener(() => _memory._query = _search.text);
     _scroll =
@@ -140,7 +144,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
     super.didUpdateWidget(oldWidget);
     if (widget.player != oldWidget.player || widget.view != oldWidget.view) {
       _commitments = EmpireCommitments.forPlayer(widget.player, widget.view);
-      if (_memory._checkCommitments(_commitments)) {
+      _supply = _supplyIssues(widget.view, widget.player);
+      if (_memory._checkReports(_commitments, _supply)) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted && _scroll.hasClients) _scroll.jumpTo(0);
         });
@@ -202,6 +207,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
               onUnit: widget.onUnit,
               onContact: widget.onContact,
             )
+          else if (_memory._filter == _Filter.supply)
+            ..._supplyRows(context)
           else if (_memory._filter == _Filter.exposure)
             ..._exposedTargets(context)
           else
@@ -222,6 +229,7 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
     return [
       _Priorities(
         withdrawals: _commitments.withdrawals,
+        supply: _supply,
         view: widget.view,
         player: widget.player,
         onResearch: widget.onResearch,

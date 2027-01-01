@@ -137,6 +137,7 @@ fn road_plan_requires_a_stationary_worker_and_an_unbroken_simple_path() {
     let c = HexCoord::new(3, 2);
     let restore_order = |path: Vec<HexCoord>, movement, bypass| {
         let job = WorkerJob::RoadPlan {
+            report_stop: false,
             target: a,
             bypass,
             path: path.into_boxed_slice(),
@@ -247,4 +248,95 @@ fn restore_rejects_an_interrupted_return_with_a_conflicting_order() {
             Err(UnitBuildError::InvalidSupplyReturnStop)
         );
     }
+}
+
+#[test]
+fn bypass_alerts_require_idle_workers_and_respond_to_new_orders() {
+    use crate::{BypassStop, BypassStopReason};
+    let endpoint = HexCoord::new(2, 2);
+    let stop = Some(BypassStop {
+        reason: BypassStopReason::Occupied,
+        endpoint,
+    });
+    let worker = builder().with_bypass_stop(stop).build().unwrap();
+    let points = MovementUnits::new(6);
+    assert_eq!(
+        worker
+            .after_combat(worker.position(), Some(1), 0, false)
+            .bypass_stop(),
+        stop
+    );
+    for changed in [
+        worker.after_turn_movement_reset(points),
+        worker
+            .after_movement(endpoint, MovementUnits::ZERO, None)
+            .unwrap(),
+        worker.after_skip_turn(),
+        worker.after_worker_assigned(worker.position()),
+        worker.after_worker_automation_started(),
+        worker.after_worker_job_started(WorkerJob::RoadConstruction {
+            target: worker.position(),
+            remaining_turns: 2,
+            total_turns: 2,
+        }),
+    ] {
+        assert_eq!(changed.bypass_stop(), None);
+    }
+    assert_eq!(
+        builder()
+            .with_bypass_stop(stop)
+            .with_activity(UnitActivity::new(None, None, Some(worker.position()), None))
+            .build(),
+        Err(UnitBuildError::InvalidBypassStop)
+    );
+    let soldier = Unit::builder(
+        UnitId::new("other").unwrap(),
+        PlayerId::new("owner").unwrap(),
+        UnitKind::Warrior,
+        "Warrior",
+        worker.position(),
+        points,
+    );
+    assert_eq!(
+        soldier.with_bypass_stop(stop).build(),
+        Err(UnitBuildError::InvalidBypassStop)
+    );
+}
+
+#[test]
+fn combat_displacement_is_delivered_after_the_first_reset_only() {
+    use crate::{BypassStop, BypassStopReason};
+    let start = HexCoord::new(1, 2);
+    let endpoint = HexCoord::new(2, 2);
+    let after_combat = |report_stop| {
+        let job = WorkerJob::RoadPlan {
+            target: start,
+            destination: crate::CityId::new("west").unwrap(),
+            bypass: Some(endpoint),
+            report_stop,
+            path: Box::new([start, endpoint]),
+            total_turns: 2,
+            remaining_turns: 1,
+        };
+        let worker = builder().build().unwrap().after_worker_job_started(job);
+        let same = worker.after_combat(start, Some(1), 0, false);
+        assert!(same.activity().worker_job().is_some());
+        assert_eq!(same.bypass_stop(), None);
+        let moved = worker.after_combat(HexCoord::new(1, 1), Some(1), 0, false);
+        assert_eq!(moved.activity().worker_job(), None);
+        moved
+    };
+    assert_eq!(after_combat(false).bypass_stop(), None);
+    let retreat = after_combat(true);
+    let notice = Some(BypassStop {
+        endpoint,
+        reason: BypassStopReason::Displaced,
+    });
+    assert_eq!(retreat.bypass_stop(), notice);
+    let points = MovementUnits::new(6);
+    let reset = retreat.after_turn_movement_reset(points);
+    assert_eq!(reset.bypass_stop(), notice);
+    assert_eq!(reset.movement_units(), points);
+    assert_eq!(reset.after_turn_movement_reset(points).bypass_stop(), None);
+    assert_eq!(reset.after_skip_turn().bypass_stop(), None);
 }

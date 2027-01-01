@@ -170,6 +170,7 @@ fn preview(fixture: &support::Fixture, local: &mut LocalRuntime) -> RoadPlanDto 
 
 fn build(bypass: CoordinateDto) -> ClientCommandDto {
     ClientCommandDto::BuildRoad {
+        report_stop: false,
         expected_revision: 7,
         unit_id: "worker".into(),
         destination: Some("home".into()),
@@ -298,10 +299,18 @@ fn malformed_typed_bypasses_never_enter_a_replay_or_server_transition() {
     let before = local.export_replay_json().unwrap();
     for command in [
         ClientCommandDto::BuildRoad {
+            report_stop: false,
             expected_revision: 7,
             unit_id: "worker".into(),
             destination: None,
             bypass: Some(SITE),
+        },
+        ClientCommandDto::BuildRoad {
+            report_stop: true,
+            expected_revision: 7,
+            unit_id: "worker".into(),
+            destination: Some("home".into()),
+            bypass: None,
         },
         build(CoordinateDto { col: -1, row: 1 }),
     ] {

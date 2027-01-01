@@ -80,6 +80,7 @@ void main() {
         'unitId': 'preview-commander',
         'destination': 'anchor',
         'bypass': {'col': 1, 'row': 0},
+        'reportStop': true,
       });
     },
   );

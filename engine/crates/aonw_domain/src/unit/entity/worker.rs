@@ -6,6 +6,7 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
     let Some(WorkerJob::RoadPlan {
         target,
         bypass,
+        report_stop,
         path,
         remaining_turns,
         ..
@@ -24,6 +25,7 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
         || *remaining_turns == 0
         || *target != unit.position
         || path.first() != Some(target)
+        || (*report_stop && bypass.is_none())
         || bypass.is_some_and(|end| path.last() != Some(&end))
         || path
             .windows(2)
@@ -40,6 +42,17 @@ impl Unit {
         if position != self.position
             && matches!(self.activity.worker_job(), Some(WorkerJob::RoadPlan { .. }))
         {
+            if let Some(WorkerJob::RoadPlan {
+                bypass: Some(endpoint),
+                report_stop: true,
+                ..
+            }) = self.activity.worker_job()
+            {
+                self.bypass_stop = Some(crate::BypassStop {
+                    reason: crate::BypassStopReason::Displaced,
+                    endpoint: *endpoint,
+                });
+            }
             self.activity = self.activity.with_worker(None, None);
         }
     }
@@ -104,7 +117,7 @@ impl Unit {
     /// Enters persistent worker automation while preserving its planned route.
     #[must_use]
     pub fn after_worker_automation_started(&self) -> Self {
-        let mut updated = self.clone();
+        let mut updated = self.for_new_order();
         updated.merchant_trade_route = None;
         updated.posture = UnitPosture::AutoWorking;
         updated

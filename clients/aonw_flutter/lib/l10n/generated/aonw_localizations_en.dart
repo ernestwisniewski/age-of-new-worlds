@@ -4231,6 +4231,36 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get turnBypassPreview => 'Preview alternative';
 
   @override
+  String workerBypassStopReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Part of the route went out of sight.',
+      'occupied': 'A tile on the route was occupied.',
+      'blockade': 'A blockade cut the road.',
+      'enemyRange': 'The route came within enemy attack range.',
+      'anchorLost': 'The supplying city was lost.',
+      'routeUnavailable': 'The worker could no longer follow the route.',
+      'displaced': 'The worker was forced off the construction site.',
+      'other': 'The worker could no longer follow the route.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerBypassStoppedAt(int col, int row) {
+    return 'Bypass stopped · target ($col, $row)';
+  }
+
+  @override
+  String get turnBypassResume => 'Preview route to original target';
+
+  @override
+  String get turnBypassUnavailable => 'No safe bypass is available from here.';
+
+  @override
+  String get turnBypassNoMoves =>
+      'The worker needs movement to start a new route.';
+
+  @override
   String workerBypassReason(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'onTrack': 'Construction is on track.',

@@ -245,21 +245,29 @@ pub(super) fn decode<R>(
             unit_id,
             destination,
             bypass,
+            report_stop,
         } => {
             let unit = value::unit_id(unit_id)?;
             let city = destination.map(value::city_id).transpose()?;
             Ok(apply(PlayerCommand::BuildRoad(match (&city, bypass) {
                 (Some(city), Some(site)) if site.col >= 0 && site.row >= 0 => {
-                    BuildRoadCommand::bypass(
+                    let order = BuildRoadCommand::bypass(
                         expected_revision,
                         &unit,
                         city,
                         HexCoord::new(site.col, site.row),
-                    )
+                    );
+                    if report_stop {
+                        order.with_stop_report()
+                    } else {
+                        order
+                    }
                 }
-                (Some(city), None) => BuildRoadCommand::to_city(expected_revision, &unit, city),
-                (None, None) => BuildRoadCommand::new(expected_revision, &unit),
-                (_, Some(_)) => {
+                (Some(city), None) if !report_stop => {
+                    BuildRoadCommand::to_city(expected_revision, &unit, city)
+                }
+                (None, None) if !report_stop => BuildRoadCommand::new(expected_revision, &unit),
+                _ => {
                     return Err(PlayerCommandMappingError::new(
                         "invalid_road_bypass",
                         "road bypass requires a destination and a valid site",

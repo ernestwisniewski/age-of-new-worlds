@@ -11,13 +11,18 @@ final class BypassAlert {
     this.review,
     this.alternative,
     this.interrupted = false,
+    this.checkFailed = false,
   });
 
   final VisibleUnitView worker;
   final BypassReviewView? review;
   final RoadPlanView? alternative;
   final bool interrupted;
+  final bool checkFailed;
 
+  BypassStopView? get stop => interrupted ? worker.bypassStop : null;
+  bool get resumesTarget =>
+      stop != null && alternative?.bypass == stop!.endpoint;
   String get reason =>
       interrupted ? 'interrupted' : review?.reason.name ?? 'unverified';
 }
@@ -25,26 +30,46 @@ final class BypassAlert {
 typedef _Orders = Map<String, List<MapHexCoordinate>>;
 
 final class _TurnOrders {
-  _TurnOrders(this.turn, _Orders orders, _Orders previous)
-    : missing = Map.of(previous) {
-    update(orders);
-  }
+  _TurnOrders(this.turn, _Orders previous) : missing = Map.of(previous);
 
   final int turn;
-  late _Orders current;
   final _Orders missing;
+  final _Orders current = {};
+  final stops = <String>{};
+  final reportedStops = <String>{};
   bool reviewed = false;
 
-  void update(_Orders orders) {
-    current = orders;
-    // Once seen active this turn, a job can be canceled by the owner
-    // while the first review is still waiting for a response.
-    missing.removeWhere((id, _) => orders.containsKey(id));
+  void update(PlayerMapView player) {
+    current.clear();
+    stops.clear();
+    for (final unit in player.units) {
+      if (unit.ownerPlayerId != player.actorPlayerId) continue;
+      if (unit.workerJob case RoadConstructionJobView(
+        bypass: != null,
+        :final path,
+      )) {
+        current[unit.id] = path;
+        // A subsequent manual cancellation is not a turn interruption.
+        missing.remove(unit.id);
+      } else if (unit.bypassStop != null &&
+          player.visibleBypassStop(unit) != null) {
+        stops.add(unit.id);
+      }
+    }
   }
+
+  Set<String> pending(Set<String>? resume) => {
+    ...stops.difference(reportedStops),
+    if (resume != null) ...stops.where(resume.contains),
+    if (resume != null)
+      ...current.keys.where(resume.contains)
+    else if (!reviewed)
+      ...current.keys,
+  };
 }
 
-/// Keep the unfinished paths between turns. A completed link and a
-/// stopped worker both lose their job in the incoming snapshot.
+/// Reporting orders carry their own stop through save and reconnect.
+/// Preserve the old two-snapshot check for orders without a report.
 final class SupplyBypassMonitor {
   Object? _session;
   final _actors = <String, _TurnOrders>{};
@@ -61,28 +86,15 @@ final class SupplyBypassMonitor {
     final actor = player.actorPlayerId;
     final last = _actors[actor];
     if (last != null && player.turn < last.turn) return;
-    final orders = _ownedOrders(player);
     if (last == null || last.turn != player.turn) {
       final consecutive = last != null && player.turn == last.turn + 1;
       _actors[actor] = _TurnOrders(
         player.turn,
-        orders,
         consecutive ? last.current : const {},
       );
-    } else {
-      last.update(orders);
     }
+    _actors[actor]!.update(player);
   }
-
-  _Orders _ownedOrders(PlayerMapView player) => {
-    for (final unit in player.units)
-      if (unit.ownerPlayerId == player.actorPlayerId)
-        if (unit.workerJob case RoadConstructionJobView(
-          bypass: != null,
-          :final path,
-        ))
-          unit.id: path,
-  };
 
   /// A suspended query never consumes the review. Recheck the new snapshot
   /// when the current player regains control or playback finishes.
@@ -96,22 +108,18 @@ final class SupplyBypassMonitor {
     if (!_playable(player)) return const [];
     observe(player, session: session);
     final tracked = _actors[player.actorPlayerId]!;
-    if (tracked.turn != player.turn || tracked.reviewed && resume == null) {
-      return const [];
-    }
+    if (tracked.turn != player.turn) return const [];
+    final initial = !tracked.reviewed || resume != null;
+    final ids = tracked.pending(resume);
+    if (!initial && ids.isEmpty) return const [];
     bool current() =>
         active() &&
         identical(_session, session) &&
         identical(_lastSnapshot, player);
-    final ids = tracked.current.keys;
-    final alerts = await _inspectOrders(
-      player,
-      resume == null ? ids : ids.where(resume.contains),
-      current,
-      inspect,
-    );
+    final alerts = await _inspectOrders(player, ids, current, inspect);
     if (alerts == null || !current()) return null;
-    alerts.addAll(_interruptions(player, tracked, resume));
+    if (initial) alerts.addAll(_interruptions(player, tracked, resume));
+    tracked.reportedStops.addAll(tracked.stops);
     tracked.reviewed = true;
     return alerts;
   }
@@ -127,12 +135,42 @@ final class SupplyBypassMonitor {
       final worker = _visibleWorker(player, id);
       if (worker == null) continue;
       if (!current()) return null;
-      final options = await inspect(id);
+      final stop = player.visibleBypassStop(worker);
+      final options = stop != null && worker.movementUnits == 0
+          ? null
+          : await inspect(id);
       if (!current()) return null;
-      final alert = _assessment(worker, player, options);
+      final alert = stop == null
+          ? _assessment(worker, player, options)
+          : _stopped(worker, player, stop, options);
       if (alert != null) alerts.add(alert);
     }
     return alerts;
+  }
+
+  BypassAlert _stopped(
+    VisibleUnitView worker,
+    PlayerMapView player,
+    BypassStopView stop,
+    WorkerOptionsView? options,
+  ) {
+    final valid =
+        options != null &&
+        options.isCurrentFor(player, worker.id) &&
+        options.bypassReview == null;
+    final plans = valid
+        ? options.roadPlans.where((plan) => plan.bypass != null)
+        : const <RoadPlanView>[];
+    // Only the engine can offer a fresh path. Prefer the original endpoint
+    // when it is still served, then the best remaining bypass in engine order.
+    return BypassAlert(
+      worker,
+      interrupted: true,
+      checkFailed: worker.movementUnits > 0 && !valid,
+      alternative:
+          plans.where((plan) => plan.bypass == stop.endpoint).firstOrNull ??
+          plans.firstOrNull,
+    );
   }
 
   BypassAlert? _assessment(
@@ -163,6 +201,7 @@ final class SupplyBypassMonitor {
       if (resume != null && !resume.contains(entry.key)) continue;
       final worker = _visibleWorker(player, entry.key);
       if (worker == null ||
+          worker.bypassStop != null ||
           worker.workerJob != null ||
           worker.workerAssignment != null ||
           worker.queuedTarget != null ||

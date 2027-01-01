@@ -401,6 +401,22 @@ final class PlayerMapView {
       _roadsByCoordinate[coordinate];
 }
 
+extension BypassStopVisibility on PlayerMapView {
+  /// Only the owner can inspect the stop on the current, idle worker.
+  BypassStopView? visibleBypassStop(VisibleUnitView unit) {
+    if (!identical(controlledUnitById(unit.id), unit) ||
+        unit.kind != VisibleUnitKind.worker ||
+        unit.posture != VisibleUnitPosture.active ||
+        unit.workerJob != null ||
+        unit.workerAssignment != null ||
+        unit.queuedTarget != null ||
+        fog.visibilityAt(unit.coordinate) != MapFogVisibilityView.visible) {
+      return null;
+    }
+    return unit.bypassStop;
+  }
+}
+
 Map<MapHexCoordinate, List<WorldArtifactView>> _indexArtifactsByCoordinate(
   List<WorldArtifactView> artifacts,
   Map<String, VisibleUnitView> unitsById,

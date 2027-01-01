@@ -4253,6 +4253,38 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get turnBypassPreview => 'Pokaż inną trasę';
 
   @override
+  String workerBypassStopReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Część trasy zniknęła z pola widzenia.',
+      'occupied': 'Pole na trasie zostało zajęte.',
+      'blockade': 'Blokada odcięła drogę.',
+      'enemyRange': 'Trasa znalazła się w zasięgu ataku przeciwnika.',
+      'anchorLost': 'Utracono miasto zaopatrujące ten odcinek.',
+      'routeUnavailable':
+          'Robotnik nie mógł dalej pracować na wyznaczonej trasie.',
+      'displaced': 'Robotnik został zmuszony do opuszczenia placu budowy.',
+      'other': 'Robotnik nie mógł dalej pracować na wyznaczonej trasie.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerBypassStoppedAt(int col, int row) {
+    return 'Przerwano budowę objazdu · cel ($col, $row)';
+  }
+
+  @override
+  String get turnBypassResume => 'Pokaż trasę do pierwotnego celu';
+
+  @override
+  String get turnBypassUnavailable =>
+      'Z tej pozycji nie ma bezpiecznego objazdu.';
+
+  @override
+  String get turnBypassNoMoves =>
+      'Robotnik potrzebuje punktów ruchu, aby rozpocząć nową trasę.';
+
+  @override
   String workerBypassReason(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'onTrack': 'Budowa przebiega zgodnie z planem.',

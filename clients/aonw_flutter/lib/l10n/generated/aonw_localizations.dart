@@ -4045,6 +4045,36 @@ abstract class AonwLocalizations {
   /// **'Preview alternative'**
   String get turnBypassPreview;
 
+  /// No description provided for @workerBypassStopReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, lostSight{Part of the route went out of sight.} occupied{A tile on the route was occupied.} blockade{A blockade cut the road.} enemyRange{The route came within enemy attack range.} anchorLost{The supplying city was lost.} routeUnavailable{The worker could no longer follow the route.} displaced{The worker was forced off the construction site.} other{The worker could no longer follow the route.}}'**
+  String workerBypassStopReason(String reason);
+
+  /// No description provided for @workerBypassStoppedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Bypass stopped · target ({col}, {row})'**
+  String workerBypassStoppedAt(int col, int row);
+
+  /// No description provided for @turnBypassResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview route to original target'**
+  String get turnBypassResume;
+
+  /// No description provided for @turnBypassUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe bypass is available from here.'**
+  String get turnBypassUnavailable;
+
+  /// No description provided for @turnBypassNoMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'The worker needs movement to start a new route.'**
+  String get turnBypassNoMoves;
+
   /// No description provided for @workerBypassReason.
   ///
   /// In en, this message translates to:

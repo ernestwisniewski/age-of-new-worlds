@@ -2,6 +2,37 @@ part of 'recipient_projection_cache_test.dart';
 
 void _registerRoadNetworkTests() {
   test(
+    'private bypass alerts survive resync and invalid patches cannot replace them',
+    () {
+      final cache = _cache(_snapshot(units: const []));
+      AonwCommandResult patch(int revision, int? endpoint) => _command(
+        stamp: _stamp(revision: revision, stateDigest: 'd' * 64),
+        patch: _patch(
+          fromRevision: revision - 1,
+          toRevision: revision,
+          turn: 1,
+          upsertedUnits: [_worker(endpoint)],
+        ),
+      );
+      final reported = cache.apply(patch(1, 2));
+      expect(reported.units.single.ownedDetails!.bypassStop!.endpoint.col, 2);
+      expect(() => cache.apply(patch(2, 3)), throwsFormatException);
+      expect(cache.snapshot, same(reported));
+      cache.replaceAfterResync(_snapshot(revision: 2, units: [_worker(2)]));
+      final player = const PlayerMapViewMapper().fromWire(
+        cache.snapshot,
+        map: testMapScene().map,
+        actorPlayerId: 'player-1',
+      );
+      expect(player.units.single.bypassStop?.reason.name, 'blockade');
+      expect(
+        cache.apply(patch(3, null)).units.single.ownedDetails!.bypassStop,
+        isNull,
+      );
+    },
+  );
+
+  test(
     'a city patch clears and restores road income without reopening the game',
     () {
       AonwPlayerCityView city(bool connected) => AonwPlayerCityView(
@@ -81,3 +112,36 @@ void _registerRoadNetworkTests() {
     }
   });
 }
+
+AonwPlayerUnitView _worker(int? endpoint) => AonwPlayerUnitView(
+  id: 'crew',
+  ownerPlayerId: 'player-1',
+  kind: AonwUnitKind.worker,
+  name: 'Worker',
+  coordinate: const AonwCoordinate(col: 0, row: 0),
+  movementUnits: 8,
+  posture: AonwUnitPosture.active,
+  workerBuildCharges: 2,
+  workerJob: null,
+  workerAssignment: null,
+  ownedDetails: AonwOwnedUnitDetails(
+    canOfferCityFounding: false,
+    canExcavateArtifact: false,
+    canStoreArtifact: false,
+    army: const [],
+    queuedPath: null,
+    merchantTradeRoute: null,
+    workerJob: null,
+    cityFoundingJob: null,
+    workerAssignment: null,
+    excavatingArtifactId: null,
+    workerBuildCharges: 2,
+    experiencePoints: 0,
+    bypassStop: endpoint == null
+        ? null
+        : AonwBypassStop(
+            reason: AonwBypassStopReason.blockade,
+            endpoint: AonwCoordinate(col: endpoint, row: 1),
+          ),
+  ),
+);

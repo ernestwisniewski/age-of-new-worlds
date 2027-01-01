@@ -49,6 +49,7 @@ pub(crate) fn replay_receipt(value: &CommandResult) -> ClientCommandResultDto {
         if let Some(details) = &mut unit.owned_details {
             details.needs_army_supply = false;
             details.supply_return_stop = None;
+            details.bypass_stop = None;
         }
     }
     receipt

@@ -50,6 +50,14 @@ an active job uses the same command and job format. Replaying a change
 requires the replacement rules in client API 67 and host API 31.
 Loading a save recalculates the private forecast from the remaining path.
 
+Client API 68 and host API 32 support [interruption reports](game-design/road-network.md#resuming-interrupted-construction).
+A tracked bypass stores `reportStop: true` on the command and remaining
+job. When construction stops, `bypassStop` stores the cause and former
+endpoint on the worker. Loading the save restores that fact even if
+conditions have since changed. Only fresh proposals use the current
+map. The digest covers both the opt-in and the notice. Their absence
+preserves the original order semantics and historical digests.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

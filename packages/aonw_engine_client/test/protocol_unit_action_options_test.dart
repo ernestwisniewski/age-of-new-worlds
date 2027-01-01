@@ -263,6 +263,71 @@ void main() {
     }
   });
 
+  test('only an idle worker can carry an exact bypass stop', () {
+    const endpoint = {'col': 1, 'row': 2};
+    const stop = {'reason': 'anchorLost', 'endpoint': endpoint};
+    AonwPlayerUnitView read(
+      Object? report, {
+      String kind = 'worker',
+      String posture = 'active',
+      Map<String, Object?> changes = const {},
+    }) => AonwPlayerUnitView.fromJson({
+      'id': 'crew',
+      'ownerPlayerId': 'one',
+      'name': 'Worker',
+      'kind': kind,
+      'coordinate': const {'col': 0, 'row': 0},
+      'movementUnits': 12,
+      'posture': posture,
+      'hitPoints': null,
+      'maximumHitPoints': null,
+      'carriedArtifactId': null,
+      'threatenedHexes': const <Object?>[],
+      'ownedDetails': {..._ownedDetails, 'bypassStop': report, ...changes},
+    });
+
+    expect(AonwOwnedUnitDetails.fromJson(_ownedDetails).bypassStop, isNull);
+    for (final reason in AonwBypassStopReason.values) {
+      final result = read({
+        ...stop,
+        'reason': reason.name,
+      }).ownedDetails!.bypassStop!;
+      expect(result.reason, reason);
+      expect(result.endpoint.col, 1);
+      expect(result.endpoint.row, 2);
+    }
+    for (final invalid in [
+      null,
+      'blocked',
+      [stop],
+      {'reason': 'blockade'},
+      {...stop, 'reason': 'other'},
+      {...stop, 'reason': null},
+      {
+        ...stop,
+        'endpoint': {'col': -1, 'row': 0},
+      },
+      {
+        ...stop,
+        'endpoint': {'col': 1, 'row': 0, 'extra': true},
+      },
+      {...stop, 'privateTarget': 'enemy'},
+    ]) {
+      expect(() => read(invalid), throwsFormatException);
+    }
+    for (final conflict in [
+      {'hasArmySupply': true},
+      {'needsArmySupply': true},
+      {'workerAssignment': endpoint},
+      {'workerJob': 'busy'},
+      {'queuedPath': 'busy'},
+    ]) {
+      expect(() => read(stop, changes: conflict), throwsFormatException);
+    }
+    expect(() => read(stop, kind: 'warrior'), throwsFormatException);
+    expect(() => read(stop, posture: 'autoWorking'), throwsFormatException);
+  });
+
   test('only owned details carry one sparse true supply flag', () {
     final none = AonwOwnedUnitDetails.fromJson(_ownedDetails);
     expect(none.hasArmySupply, isFalse);

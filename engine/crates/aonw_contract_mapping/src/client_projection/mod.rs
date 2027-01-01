@@ -126,6 +126,9 @@ fn unit(value: &PlayerUnitView) -> PlayerUnitViewDto {
                 supply_return_stop: details
                     .supply_return_stop()
                     .map(crate::game_state_mapping::encode_supply_return_stop),
+                bypass_stop: details
+                    .bypass_stop()
+                    .map(crate::game_state_mapping::encode_bypass_stop),
                 can_offer_city_founding: details.actions().can_offer_city_founding,
                 can_excavate_artifact: details.actions().can_excavate_artifact,
                 can_store_artifact: details.actions().can_store_artifact,
@@ -197,6 +200,7 @@ fn worker_job(job: &aonw_domain::WorkerJob) -> WorkerJobViewDto {
             path,
             remaining_turns,
             total_turns,
+            ..
         } => WorkerJobViewDto::RoadConstruction {
             destination: Some(destination.as_str().to_owned()),
             bypass: bypass.map(coordinate),

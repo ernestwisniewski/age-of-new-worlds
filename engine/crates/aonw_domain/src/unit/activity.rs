@@ -47,6 +47,8 @@ pub enum WorkerJob {
         destination: CityId,
         /// A bypass stops at the last new segment instead of a city approach.
         bypass: Option<HexCoord>,
+        /// Opt in to owner-visible interruption notices for this bypass.
+        report_stop: bool,
         /// The untraversed suffix including the current position.
         path: Box<[HexCoord]>,
         /// Turns until this leg finishes.
@@ -118,6 +120,7 @@ impl WorkerJob {
                 target,
                 destination,
                 bypass,
+                report_stop,
                 path,
                 total_turns,
                 ..
@@ -125,6 +128,7 @@ impl WorkerJob {
                 target: *target,
                 destination: destination.clone(),
                 bypass: *bypass,
+                report_stop: *report_stop,
                 path: path.clone(),
                 remaining_turns,
                 total_turns: *total_turns,

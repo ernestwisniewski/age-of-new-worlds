@@ -88,6 +88,48 @@ pub enum UnitOccupancyPolicyDto {
     FriendlyStacking,
 }
 
+/// A private stop refers to the previously confirmed endpoint, never to
+/// the location or identity of an obstacle.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct BypassStopDto {
+    /// Owner-visible reason recorded when construction actually stopped.
+    #[serde(deserialize_with = "BypassStopReasonDto::read")]
+    pub reason: BypassStopReasonDto,
+    /// Last construction site of the former order.
+    #[serde(deserialize_with = "CoordinateDto::read_bypass")]
+    pub endpoint: CoordinateDto,
+}
+
+impl BypassStopDto {
+    pub(crate) fn when_present<'de, D: serde::Deserializer<'de>>(
+        input: D,
+    ) -> Result<Option<Self>, D::Error> {
+        deserialize_object(input, "an interrupted road bypass object").map(Some)
+    }
+}
+
+/// Reason for an interrupted worker bypass.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum BypassStopReasonDto {
+    LostSight,
+    Occupied,
+    Blockade,
+    EnemyRange,
+    AnchorLost,
+    RouteUnavailable,
+    Displaced,
+}
+
+impl BypassStopReasonDto {
+    fn read<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Self, D::Error> {
+        let reason = String::deserialize(input)?;
+        Self::deserialize(serde::de::value::StrDeserializer::new(&reason))
+    }
+}
+
 /// Why the last automatic return stopped. Never identifies other units or hexes.
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -131,6 +173,12 @@ pub struct UnitDto {
         deserialize_with = "SupplyReturnStopDto::when_present"
     )]
     pub supply_return_stop: Option<SupplyReturnStopDto>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "BypassStopDto::when_present"
+    )]
+    pub bypass_stop: Option<BypassStopDto>,
     pub army: Vec<ArmyTroopDto>,
     pub queued_path: Option<QueuedMovePathDto>,
     pub merchant_trade_route: Option<MerchantTradeRouteDto>,
@@ -203,6 +251,12 @@ pub enum WorkerJobDto {
             deserialize_with = "CoordinateDto::bypass_when_present"
         )]
         bypass: Option<CoordinateDto>,
+        #[serde(
+            default,
+            skip_serializing_if = "std::ops::Not::not",
+            deserialize_with = "crate::supplied"
+        )]
+        report_stop: bool,
         path: Vec<CoordinateDto>,
         remaining_turns: u32,
         total_turns: u32,
@@ -302,11 +356,15 @@ impl CoordinateDto {
         deserializer: D,
     ) -> Result<Option<Self>, D::Error> {
         // A missing selector means a different order. Do not silently downgrade null.
+        Self::read_bypass(deserializer).map(Some)
+    }
+
+    fn read_bypass<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         let coordinate: Self = deserialize_object(deserializer, "a road bypass coordinate object")?;
         if coordinate.col < 0 || coordinate.row < 0 {
             return Err(serde::de::Error::custom("negative road bypass coordinate"));
         }
-        Ok(Some(coordinate))
+        Ok(coordinate)
     }
 }
 

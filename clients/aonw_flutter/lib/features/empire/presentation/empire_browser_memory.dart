@@ -38,8 +38,9 @@ final class EmpireBrowserMemory {
     EmpireOverviewView view,
     PlayerMapView player,
     EmpireCommitments commitments,
+    List<_SupplyIssue> supply,
   ) {
-    _checkCommitments(commitments);
+    _checkReports(commitments, supply);
     switch (_filter) {
       case _Filter.exposure:
         final exposure = EmpireExposure.forPlayer(player, view);
@@ -56,10 +57,13 @@ final class EmpireBrowserMemory {
     }
   }
 
-  bool _checkCommitments(EmpireCommitments report) {
-    if (_filter != _Filter.commitments || report.partners.isNotEmpty) {
-      return false;
-    }
+  bool _checkReports(EmpireCommitments report, List<_SupplyIssue> supply) {
+    final resolved = switch (_filter) {
+      _Filter.commitments => report.partners.isEmpty,
+      _Filter.supply => supply.isEmpty,
+      _ => false,
+    };
+    if (!resolved) return false;
     _reset(null);
     return true;
   }

@@ -1,5 +1,33 @@
 part of 'map_selection_overlay.dart';
 
+final class _UnitBypassStop extends StatelessWidget {
+  const _UnitBypassStop({required this.stop});
+
+  final BypassStopView stop;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    key: const ValueKey('unit-bypass-stop'),
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: AonwSpacing.xs,
+    children: [
+      Text(
+        context.aonwL10n.workerBypassStoppedAt(
+          stop.endpoint.col,
+          stop.endpoint.row,
+        ),
+        style: AonwTextStyles.bodyStrong.copyWith(
+          color: AonwColorTokens.warning,
+        ),
+      ),
+      Text(
+        context.aonwL10n.workerBypassStopReason(stop.reason.name),
+        style: AonwTextStyles.body,
+      ),
+    ],
+  );
+}
+
 final class _UnitReturnStop extends StatelessWidget {
   const _UnitReturnStop({required this.reason});
 

@@ -19,7 +19,7 @@ pub use road_planning::{BypassReview, BypassReviewReason, RoadPlan};
 
 pub(crate) use automation::apply_automation;
 pub(crate) use cancellation::{WorkerCancellationKind, validate_cancellation};
-pub(crate) use road_execution::{advance_road_plan, release as release_road_worker};
+pub(crate) use road_execution::{advance_road_plan, release_stopped as release_road_worker};
 pub(crate) use rules::{
     WorkerMutation, WorkerRuleError, WorkerUpdate, apply_assign, apply_build_road,
     apply_cancel_assignment, apply_cancel_job, apply_confirm, apply_select, query_options,

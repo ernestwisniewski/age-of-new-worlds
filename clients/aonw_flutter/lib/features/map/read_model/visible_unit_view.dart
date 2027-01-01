@@ -24,6 +24,23 @@ enum VisibleUnitKind {
 
 enum VisibleUnitPosture { active, fortified, autoExploring, autoWorking }
 
+enum BypassStopReasonView {
+  lostSight,
+  occupied,
+  blockade,
+  enemyRange,
+  anchorLost,
+  routeUnavailable,
+  displaced,
+}
+
+final class BypassStopView {
+  const BypassStopView({required this.reason, required this.endpoint});
+
+  final BypassStopReasonView reason;
+  final MapHexCoordinate endpoint;
+}
+
 enum SupplyReturnStopView {
   lostSight,
   occupied,
@@ -35,6 +52,7 @@ enum SupplyReturnStopView {
 }
 
 final class VisibleUnitView {
+  final BypassStopView? bypassStop;
   final SupplyReturnStopView? supplyReturnStop;
   final bool hasArmySupply;
   final bool needsArmySupply;
@@ -46,6 +64,7 @@ final class VisibleUnitView {
     this.hasArmySupply = false,
     this.needsArmySupply = false,
     this.supplyReturnStop,
+    this.bypassStop,
     this.canOfferCityFounding = false,
     this.canExcavateArtifact = false,
     this.canStoreArtifact = false,

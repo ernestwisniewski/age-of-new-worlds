@@ -14,6 +14,109 @@ import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
 void main() {
+  testWidgets(
+    'a restored worker previews the original goal on a phone and confirms once',
+    (tester) async {
+      final session = await _open(
+        tester,
+        mobile: true,
+        stop: testBypassStop,
+        offerOther: true,
+      );
+      final strings = tester.element(_review).aonwL10n;
+      expect(
+        find.text(strings.workerBypassStopReason('enemyRange')),
+        findsOneWidget,
+      );
+      expect(find.text(strings.workerBypassStoppedAt(1, 0)), findsOneWidget);
+      expect(find.text(strings.turnBypassResume), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey(('turn-bypass-cancel', 'crew'))),
+        findsNothing,
+      );
+      expect(session.workerCommandCalls, 0);
+      await _tap(tester, ('turn-bypass-preview', 'crew'));
+      expect(session.workerOptionCalls, 2);
+      expect(session.workerCommandCalls, 0);
+      await _tap(tester, 'worker-road-confirm');
+      expect(session.workerCommandCalls, 1);
+      expect(
+        (session.lastWorkerAction as BuildRoadActionView).plan!.bypass,
+        bypassTarget,
+      );
+    },
+  );
+
+  testWidgets(
+    'an unavailable target gives the best alternate bypass and allows backing out',
+    (tester) async {
+      final session = await _open(
+        tester,
+        stop: testBypassStop,
+        reason: BypassReviewReasonView.onTrack,
+        offerOther: true,
+      );
+      final strings = tester.element(_review).aonwL10n;
+      expect(find.text(strings.turnBypassPreview), findsOneWidget);
+      expect(
+        find.textContaining(strings.workerBypassTarget('Roma', 0, 1)),
+        findsOneWidget,
+      );
+      await _tap(tester, ('turn-bypass-preview', 'crew'));
+      expect(find.byKey(const ValueKey('worker-road-confirm')), findsOneWidget);
+      await _tap(tester, 'cancel-map-decision');
+      expect(session.workerCommandCalls, 0);
+      expect(_review, findsNothing);
+    },
+  );
+
+  testWidgets('a changed path cannot be confirmed after reconnect', (
+    tester,
+  ) async {
+    final session = await _open(tester, stop: testBypassStop, revised: true);
+    await _tap(tester, ('turn-bypass-preview', 'crew'));
+    expect(find.byKey(const ValueKey('worker-road-confirm')), findsNothing);
+    expect(session.workerCommandCalls, 0);
+  });
+
+  for (final movement in [0, 9]) {
+    testWidgets(
+      'no proposal keeps a stopped worker inspectable with $movement movement',
+      (tester) async {
+        final session = await _open(
+          tester,
+          stop: testBypassStop,
+          movement: movement,
+          reason: BypassReviewReasonView.onTrack,
+        );
+        final strings = tester.element(_review).aonwL10n;
+        expect(
+          find.text(
+            movement == 0
+                ? strings.turnBypassNoMoves
+                : strings.turnBypassUnavailable,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey(('turn-bypass-preview', 'crew'))),
+          findsNothing,
+        );
+        expect(session.workerOptionCalls, movement == 0 ? 0 : 1);
+        await _tap(tester, ('turn-bypass-worker', 'crew'));
+        final screen = tester.widget<MapScreen>(find.byType(MapScreen));
+        screen.controller.inspectSelectedUnit('crew');
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('unit-bypass-stop')), findsOneWidget);
+        expect(
+          find.text(strings.workerBypassStopReason('enemyRange')),
+          findsOneWidget,
+        );
+        expect(session.workerCommandCalls, 0);
+      },
+    );
+  }
+
   testWidgets('a spent crew can preview a better route before confirming', (
     tester,
   ) async {
@@ -126,8 +229,14 @@ Future<FakeGameSession> _open(
   bool mobile = false,
   bool revised = false,
   bool twoCrews = false,
+  BypassStopView? stop,
+  int movement = 9,
+  bool offerOther = false,
 }) async {
-  final worker = testBypassWorker();
+  final worker = testBypassWorker(
+    stop: stop,
+    movementUnits: stop == null ? 0 : movement,
+  );
   final reserve = testBypassWorker(id: 'reserve');
   final cities = [
     testCityView(id: 'west', name: 'Roma', center: (col: 2, row: 0)),
@@ -137,13 +246,19 @@ Future<FakeGameSession> _open(
     reachableResult: testReachableView(unitId: worker.id),
     unitActionOptionsResult: testUnitActionOptions(
       unitId: worker.id,
-      activeOrder: const ActiveUnitOrderView(
-        kind: ActiveUnitOrderKindView.workerJob,
-        cancelCommand: ActiveUnitOrderCancelCommandView.workerJobCancel,
-        cancellationRejectionCode: null,
-      ),
+      activeOrder: stop != null
+          ? null
+          : const ActiveUnitOrderView(
+              kind: ActiveUnitOrderKindView.workerJob,
+              cancelCommand: ActiveUnitOrderCancelCommandView.workerJobCancel,
+              cancellationRejectionCode: null,
+            ),
     ),
-    workerOptionsResult: testBypassOptions(reason: reason),
+    workerOptionsResult: testBypassOptions(
+      reason: reason,
+      stopped: stop != null,
+      offerOther: offerOther,
+    ),
     workerResult: twoCrews
         ? WorkerCommandResultView.accepted(
             player: PlayerMapView.preview(
@@ -226,7 +341,10 @@ final class _ReviewOptions implements WorkerSessionPort {
     }
     return !revised || session.workerOptionCalls == 1
         ? options
-        : testBypassOptions(proposedTurns: 4);
+        : testBypassOptions(
+            proposedTurns: 4,
+            stopped: options.bypassReview == null,
+          );
   }
 
   @override

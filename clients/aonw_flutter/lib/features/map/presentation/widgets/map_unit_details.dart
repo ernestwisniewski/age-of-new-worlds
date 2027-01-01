@@ -87,6 +87,13 @@ final class MapUnitDetails extends StatelessWidget {
     );
   }
 
+  List<Widget> _stopNotices() => [
+    if (scene.player.visibleBypassStop(unit) case final stop?)
+      _UnitBypassStop(stop: stop),
+    if (visibleSupplyReturnStop(scene.player, unit) case final stop?)
+      _UnitReturnStop(reason: stop),
+  ];
+
   Widget _body(BuildContext context, AonwLocalizations l10n, String kind) {
     final options = _unitOptions(unit, scene.player, interaction);
     final facts = _facts(l10n);
@@ -107,8 +114,7 @@ final class MapUnitDetails extends StatelessWidget {
             ),
           ),
           ..._stats(l10n, options),
-          if (visibleSupplyReturnStop(scene.player, unit) case final stop?)
-            _UnitReturnStop(reason: stop),
+          ..._stopNotices(),
           if (options?.supply case final supply?) ...[
             _UnitSupply(supply: supply),
             if (MapSupplyControls.maybeOf(context) case final controls?) ...[

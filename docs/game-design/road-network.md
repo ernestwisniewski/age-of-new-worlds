@@ -126,9 +126,28 @@ turns, then fewer segments.
 - **Stop construction** asks for confirmation. Completed roads stay on
   the map and the worker loses progress on the unfinished segment.
 
-The map can also flag a worker who stopped between consecutive turns
-before reaching the endpoint. Loading a game starts a new observation
-period. The game checks any orders still in progress immediately.
+### Resuming interrupted construction
+
+The start-of-turn review explains why a worker stopped and shows the
+last planned construction site. A tile may have gone out of sight, a
+unit may occupy it, or a blockade or enemy attack range may have made
+the route unsafe. The worker may also have retreated, lost the supplying
+city or reached a step it could no longer build.
+
+**Preview route to original target** opens a new proposal to the same
+site. The path can change. If the site is missing from the current
+offers, **Preview alternative** opens the best available bypass. Check
+the destination, turns, remaining segments and units resupplied before
+choosing **Build bypass**. Finished roads remain on the map. A stopped
+job loses its unfinished work. A worker without movement must wait.
+
+The warning survives saving and reconnecting for orders issued with
+stop reporting. Closing it leaves the reason in the worker's details.
+Open **Empire** and select **Supply disruptions** to locate interrupted
+workers and units out of supply, including stopped returns. Each unit
+appears once. A new order or the end of the owner's turn retires the
+notice. Older orders can still generate a general warning when the map
+observes two consecutive turns.
 
 ### Returning to supply
 

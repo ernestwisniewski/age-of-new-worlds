@@ -313,6 +313,7 @@ fn overlapping_unfinished_segments_are_reserved_until_cancellation() {
     .build()
     .unwrap();
     let constructing = second.after_worker_job_started(aonw_domain::WorkerJob::RoadPlan {
+        report_stop: false,
         target: site,
         destination: CityId::new("b").unwrap(),
         bypass: None,

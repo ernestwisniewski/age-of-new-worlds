@@ -2,16 +2,17 @@ use crate::{
     ArtifactId, HexCoord, MovementUnits, PlayerId, QueuedMovePath, UnitId, UnitKind, UnitPosture,
 };
 
-use super::CityFoundingJob;
-use super::{ArmyTroop, MerchantTradeRoute, TroopKind, UnitActivity, WorkerJob};
+use super::{ArmyTroop, CityFoundingJob, MerchantTradeRoute, TroopKind, UnitActivity, WorkerJob};
 
 mod artifact;
+mod bypass;
 mod logistics;
 mod recovery;
 mod supply;
 mod validation;
 mod worker;
 
+pub use bypass::{BypassStop, BypassStopReason};
 pub use supply::SupplyReturnStop;
 
 const MAX_UNIT_NAME_BYTES: usize = 256;
@@ -44,6 +45,8 @@ pub enum UnitBuildError {
     InvalidFuelLimit,
     /// A supply return warning cannot coexist with an active order.
     InvalidSupplyReturnStop,
+    /// A bypass notice requires an idle worker.
+    InvalidBypassStop,
 }
 
 impl core::fmt::Display for UnitBuildError {
@@ -64,6 +67,9 @@ impl core::fmt::Display for UnitBuildError {
             Self::InvalidJobDuration => formatter.write_str("unit job duration is invalid"),
             Self::InvalidRoadPlan => formatter.write_str("worker road plan is invalid"),
             Self::InvalidFuelLimit => formatter.write_str("only tanks can have a fuel limit"),
+            Self::InvalidBypassStop => {
+                formatter.write_str("a stopped bypass requires an idle worker")
+            }
             Self::InvalidSupplyReturnStop => {
                 formatter.write_str("a stopped supply return requires an idle unit")
             }
@@ -85,6 +91,7 @@ pub struct Unit {
     movement_units: MovementUnits,
     fuel_limited: bool,
     supply_return_stop: Option<SupplyReturnStop>,
+    bypass_stop: Option<BypassStop>,
     army: Box<[ArmyTroop]>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -116,6 +123,7 @@ impl Unit {
             movement_units,
             fuel_limited: false,
             supply_return_stop: None,
+            bypass_stop: None,
             army: Vec::new(),
             queued_path: None,
             merchant_trade_route: None,
@@ -269,7 +277,7 @@ impl Unit {
     /// Resets movement at the start of a turn without running later automation.
     #[must_use]
     pub fn after_turn_movement_reset(&self, maximum_movement: MovementUnits) -> Self {
-        let mut updated = self.for_new_order();
+        let mut updated = self.for_movement_reset();
         updated.movement_units =
             if self.posture == UnitPosture::Fortified || self.activity.blocks_manual_movement() {
                 MovementUnits::ZERO
@@ -294,6 +302,9 @@ impl Unit {
         let mut updated = self.clone();
         if consume_movement || position != self.position {
             updated.clear_supply_return_stop();
+        }
+        if consume_movement {
+            updated.clear_bypass_stop();
         }
         updated.queued_path = updated.queued_path.filter(|_| position == self.position);
         updated.interrupt_displaced_road_plan(position);
@@ -359,6 +370,7 @@ pub struct UnitBuilder {
     movement_units: MovementUnits,
     fuel_limited: bool,
     supply_return_stop: Option<SupplyReturnStop>,
+    bypass_stop: Option<BypassStop>,
     army: Vec<ArmyTroop>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -465,6 +477,7 @@ impl UnitBuilder {
             movement_units: self.movement_units,
             fuel_limited: self.fuel_limited,
             supply_return_stop: self.supply_return_stop,
+            bypass_stop: self.bypass_stop,
             army: self.army.into_boxed_slice(),
             queued_path: self.queued_path,
             merchant_trade_route: self.merchant_trade_route,
@@ -478,6 +491,7 @@ impl UnitBuilder {
         validation::validate_queued_path_origin(unit.position, unit.queued_path.as_ref())?;
         worker::validate_road_plan(&unit)?;
         unit.validate_supply_return_stop()?;
+        unit.validate_bypass_stop()?;
         Ok(unit)
     }
 }

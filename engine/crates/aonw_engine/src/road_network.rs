@@ -209,6 +209,16 @@ pub(crate) fn blockaded(
     if state.fog_of_war().visibility(player, hex) != FogVisibility::Visible {
         return false;
     }
+    visible_blockader(state, player, ruleset, hex)
+}
+
+/// Caller must verify sight first, including newly revealed tiles after movement.
+pub(crate) fn visible_blockader(
+    state: &GameState,
+    player: &PlayerId,
+    ruleset: &RulesetDefinition,
+    hex: HexCoord,
+) -> bool {
     state.units_at(hex).any(|unit| {
         unit.owner_player_id() != player
             && land_combat_unit(ruleset, unit)

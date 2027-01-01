@@ -45,12 +45,31 @@ abstract final class AonwWorkerRequest {
     required String unitId,
   }) => _workerCommand('cancelWorkerAssignment', expectedRevision, unitId);
 
+  /// New bypasses report interruptions. Omit the flag for ordinary roads,
+  /// or pass false to reproduce a legacy bypass command.
   static AonwClientRequest buildRoad({
     required int expectedRevision,
     required String unitId,
     String? destination,
     AonwCoordinate? bypass,
+    bool? reportStop,
   }) {
+    _checkBypass(destination, bypass, reportStop);
+    return _workerCommand('buildRoad', expectedRevision, unitId, {
+      if (destination != null) 'destination': destination,
+      if (bypass != null) 'bypass': {'col': bypass.col, 'row': bypass.row},
+      if (reportStop ?? (bypass != null)) 'reportStop': true,
+    });
+  }
+
+  static void _checkBypass(
+    String? destination,
+    AonwCoordinate? bypass,
+    bool? reportStop,
+  ) {
+    if (reportStop == true && bypass == null) {
+      throw ArgumentError('Only a bypass can report an interruption.');
+    }
     if (bypass != null && (destination == null || destination.trim().isEmpty)) {
       throw ArgumentError.value(
         destination,
@@ -61,10 +80,6 @@ abstract final class AonwWorkerRequest {
     if (bypass != null && !bypass.isMapPosition) {
       throw ArgumentError.value(bypass, 'bypass', 'Invalid construction site.');
     }
-    return _workerCommand('buildRoad', expectedRevision, unitId, {
-      if (destination != null) 'destination': destination,
-      if (bypass != null) 'bypass': {'col': bypass.col, 'row': bypass.row},
-    });
   }
 
   static AonwClientRequest automate({

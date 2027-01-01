@@ -26,6 +26,9 @@ extension _TurnBypassReview on _TurnRouteRiskDialogState {
   Widget _bypassRow(AonwLocalizations l10n, BypassAlert alert) {
     final id = alert.worker.id;
     final unitName = EmpireUnitRow.displayName(l10n, alert.worker);
+    final preview = alert.resumesTarget
+        ? l10n.turnBypassResume
+        : l10n.turnBypassPreview;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AonwSpacing.xs,
@@ -34,8 +37,8 @@ extension _TurnBypassReview on _TurnRouteRiskDialogState {
         if (alert.alternative != null)
           AonwButton(
             key: ValueKey(('turn-bypass-preview', id)),
-            label: l10n.turnBypassPreview,
-            semanticLabel: '${l10n.turnBypassPreview} · $unitName',
+            label: preview,
+            semanticLabel: '$preview · $unitName',
             variant: AonwButtonVariant.secondary,
             onPressed: () => widget.onBypass?.call(alert, false),
           ),
@@ -61,8 +64,14 @@ extension _TurnBypassReview on _TurnRouteRiskDialogState {
       targetKey: ValueKey(('turn-bypass-worker', id)),
       unit: alert.worker,
       warnings: [
-        '${l10n.workerBypassActive} · (${hex.col}, ${hex.row})',
-        l10n.workerBypassReason(alert.reason),
+        if (alert.stop case final stop?) ...[
+          l10n.workerBypassStoppedAt(stop.endpoint.col, stop.endpoint.row),
+          l10n.workerBypassStopReason(stop.reason.name),
+          if (alert.alternative == null) _noRoute(l10n, alert),
+        ] else ...[
+          '${l10n.workerBypassActive} · (${hex.col}, ${hex.row})',
+          l10n.workerBypassReason(alert.reason),
+        ],
         if (alert.review case final current?)
           summary(
             l10n.workerBypassCurrent,
@@ -72,7 +81,7 @@ extension _TurnBypassReview on _TurnRouteRiskDialogState {
           ),
         if (alert.alternative case final next?)
           summary(
-            l10n.workerBypassAlternative,
+            _proposalLabel(l10n, alert),
             next.turns,
             next.buildHexes.length,
             next.restoredUnits,
@@ -80,6 +89,19 @@ extension _TurnBypassReview on _TurnRouteRiskDialogState {
       ],
       onTap: () => widget.onUnit(id),
     );
+  }
+
+  String _proposalLabel(AonwLocalizations l10n, BypassAlert alert) {
+    final plan = alert.alternative!;
+    final end = plan.bypass;
+    if (alert.stop == null || end == null) return l10n.workerBypassAlternative;
+    return l10n.workerBypassTarget(plan.destinationName, end.col, end.row);
+  }
+
+  String _noRoute(AonwLocalizations l10n, BypassAlert alert) {
+    if (alert.worker.movementUnits == 0) return l10n.turnBypassNoMoves;
+    if (alert.checkFailed) return l10n.workerBypassReason('unverified');
+    return l10n.turnBypassUnavailable;
   }
 
   Widget _confirmStop(AonwLocalizations l10n, BypassAlert alert) =>

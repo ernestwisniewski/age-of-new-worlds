@@ -10,6 +10,7 @@ const SHORT: [HexCoord; 3] = [LINK, BACK, END];
 
 fn building(path: &[HexCoord], remaining_turns: u32) -> Unit {
     worker(path[0], 0).after_worker_job_started(WorkerJob::RoadPlan {
+        report_stop: false,
         target: path[0],
         destination: CityId::new("a").unwrap(),
         bypass: path.last().copied(),

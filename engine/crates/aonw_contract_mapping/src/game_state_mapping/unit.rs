@@ -14,8 +14,9 @@ use crate::{
 
 use super::error::GameStateMappingError;
 use super::value::{
-    decode_coordinate, decode_improvement, decode_step, decode_supply_return_stop, decode_troop,
-    encode_coordinate, encode_improvement, encode_step, encode_supply_return_stop, encode_troop,
+    decode_bypass_stop, decode_coordinate, decode_improvement, decode_step,
+    decode_supply_return_stop, decode_troop, encode_bypass_stop, encode_coordinate,
+    encode_improvement, encode_step, encode_supply_return_stop, encode_troop,
 };
 
 pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateMappingError> {
@@ -91,6 +92,7 @@ pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateM
     .with_experience_points(dto.experience_points)
     .with_posture(decode_unit_posture(dto.posture))
     .with_fuel_limited(dto.fuel_limited)
+    .with_bypass_stop(dto.bypass_stop.map(decode_bypass_stop))
     .with_supply_return_stop(dto.supply_return_stop.map(decode_supply_return_stop))
     .with_carried_artifact(artifact)
     .build()
@@ -107,6 +109,7 @@ pub(super) fn encode_unit(unit: &Unit) -> UnitDto {
         row: unit.position().row(),
         movement_units: unit.movement_units().get(),
         fuel_limited: unit.fuel_limited(),
+        bypass_stop: unit.bypass_stop().map(encode_bypass_stop),
         supply_return_stop: unit.supply_return_stop().map(encode_supply_return_stop),
         army: unit
             .army()
@@ -193,6 +196,7 @@ fn decode_activity(
                     target,
                     destination,
                     bypass,
+                    report_stop,
                     path: steps,
                     remaining_turns,
                     total_turns,
@@ -212,6 +216,7 @@ fn decode_activity(
                             )
                         })?,
                         bypass: bypass.map(decode_coordinate),
+                        report_stop,
                         path: steps.into_iter().map(decode_coordinate).collect(),
                         remaining_turns,
                         total_turns,
@@ -274,6 +279,7 @@ pub fn encode_unit_activity(activity: &UnitActivity) -> UnitActivityDto {
             target,
             destination,
             bypass,
+            report_stop,
             path,
             remaining_turns,
             total_turns,
@@ -281,6 +287,7 @@ pub fn encode_unit_activity(activity: &UnitActivity) -> UnitActivityDto {
             target: encode_coordinate(*target),
             destination: destination.as_str().to_owned(),
             bypass: bypass.map(encode_coordinate),
+            report_stop: *report_stop,
             path: path.iter().copied().map(encode_coordinate).collect(),
             remaining_turns: *remaining_turns,
             total_turns: *total_turns,

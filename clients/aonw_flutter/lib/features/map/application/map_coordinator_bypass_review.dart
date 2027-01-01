@@ -33,7 +33,7 @@ extension MapCoordinatorBypassReview on MapCoordinator {
   Future<bool> resolveBypass(
     GameSessionReady expected,
     String id,
-    BypassReviewView review, {
+    BypassReviewView? review, {
     required bool cancel,
     required RoadPlanView? alternative,
     required bool Function() active,
@@ -44,7 +44,7 @@ extension MapCoordinatorBypassReview on MapCoordinator {
         !active() ||
         !_activeBypass(expected, worker) ||
         !identical(expected, _availableSelectionState()) ||
-        cancel == (alternative != null)) {
+        !_validBypassAction(expected, worker, review, cancel, alternative)) {
       return false;
     }
     final generation = ++_interactionGeneration;
@@ -81,14 +81,31 @@ extension MapCoordinatorBypassReview on MapCoordinator {
     );
   }
 
+  bool _validBypassAction(
+    GameSessionReady state,
+    VisibleUnitView worker,
+    BypassReviewView? review,
+    bool cancel,
+    RoadPlanView? alternative,
+  ) {
+    if (cancel == (alternative != null)) return false;
+    if (review != null) return _isBypassJob(worker.workerJob);
+    // A stopped job may only open a preview. It can never be canceled.
+    return !cancel && state.recipient.visibleBypassStop(worker) != null;
+  }
+
   bool _activeBypass(GameSessionReady current, VisibleUnitView? unit) =>
       !_disposed &&
       _gameplayActive() &&
       unit != null &&
-      _isBypassJob(unit.workerJob) &&
+      _canReviewBypass(current.recipient, unit) &&
       _unitVisibleAt(current, unit.coordinate) &&
       current.recipient.turnView.canEndTurn &&
       !current.recipient.turnView.ownSubmitted;
+
+  bool _canReviewBypass(PlayerMapView player, VisibleUnitView unit) =>
+      _isBypassJob(unit.workerJob) ||
+      (unit.movementUnits > 0 && player.visibleBypassStop(unit) != null);
 
   bool _isBypassJob(WorkerJobView? job) =>
       job is RoadConstructionJobView && job.bypass != null;
@@ -97,7 +114,7 @@ extension MapCoordinatorBypassReview on MapCoordinator {
     GameSessionReady current,
     PlayerMapView player,
     VisibleUnitView worker,
-    BypassReviewView expected,
+    BypassReviewView? expected,
   ) {
     final interaction = current.interaction;
     final options = interaction.worker?.options;
@@ -111,6 +128,7 @@ extension MapCoordinatorBypassReview on MapCoordinator {
         !options.isCurrentFor(player, worker.id)) {
       return false;
     }
+    if (expected == null) return options.bypassReview == null;
     return _matchesForecast(options.bypassReview, expected);
   }
 

@@ -1,9 +1,41 @@
 use aonw_contracts::{
-    CoordinateDto, FieldImprovementKindDto, MovementStepDto, SupplyReturnStopDto, TroopKindDto,
+    BypassStopDto, BypassStopReasonDto, CoordinateDto, FieldImprovementKindDto, MovementStepDto,
+    SupplyReturnStopDto, TroopKindDto,
 };
 use aonw_domain::{
-    FieldImprovementKind, HexCoord, MovementStep, MovementUnits, SupplyReturnStop, TroopKind,
+    BypassStop, BypassStopReason, FieldImprovementKind, HexCoord, MovementStep, MovementUnits,
+    SupplyReturnStop, TroopKind,
 };
+
+pub(super) const fn decode_bypass_stop(stop: BypassStopDto) -> BypassStop {
+    BypassStop {
+        endpoint: decode_coordinate(stop.endpoint),
+        reason: match stop.reason {
+            BypassStopReasonDto::LostSight => BypassStopReason::LostSight,
+            BypassStopReasonDto::Occupied => BypassStopReason::Occupied,
+            BypassStopReasonDto::Blockade => BypassStopReason::Blockade,
+            BypassStopReasonDto::EnemyRange => BypassStopReason::EnemyRange,
+            BypassStopReasonDto::AnchorLost => BypassStopReason::AnchorLost,
+            BypassStopReasonDto::RouteUnavailable => BypassStopReason::RouteUnavailable,
+            BypassStopReasonDto::Displaced => BypassStopReason::Displaced,
+        },
+    }
+}
+
+pub(crate) const fn encode_bypass_stop(stop: BypassStop) -> BypassStopDto {
+    BypassStopDto {
+        endpoint: encode_coordinate(stop.endpoint),
+        reason: match stop.reason {
+            BypassStopReason::LostSight => BypassStopReasonDto::LostSight,
+            BypassStopReason::Occupied => BypassStopReasonDto::Occupied,
+            BypassStopReason::Blockade => BypassStopReasonDto::Blockade,
+            BypassStopReason::EnemyRange => BypassStopReasonDto::EnemyRange,
+            BypassStopReason::AnchorLost => BypassStopReasonDto::AnchorLost,
+            BypassStopReason::RouteUnavailable => BypassStopReasonDto::RouteUnavailable,
+            BypassStopReason::Displaced => BypassStopReasonDto::Displaced,
+        },
+    }
+}
 
 pub(super) const fn decode_supply_return_stop(stop: SupplyReturnStopDto) -> SupplyReturnStop {
     match stop {

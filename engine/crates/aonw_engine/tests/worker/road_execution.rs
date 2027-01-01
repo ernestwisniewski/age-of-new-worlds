@@ -251,6 +251,7 @@ fn threatening_enemy_interrupts_before_the_last_build_tick_and_restores_control(
     let rival = player("two");
     let id = unit_id("road");
     let unit = worker("road", &owner, at(1), 2).after_worker_job_started(WorkerJob::RoadPlan {
+        report_stop: false,
         target: at(1),
         destination: destination(),
         bypass: None,

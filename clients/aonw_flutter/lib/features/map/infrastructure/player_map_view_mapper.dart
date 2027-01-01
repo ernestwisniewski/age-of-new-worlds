@@ -140,6 +140,13 @@ final class PlayerMapViewMapper {
       VisibleUnitView(
         hasArmySupply: unit.ownedDetails?.hasArmySupply ?? false,
         needsArmySupply: unit.ownedDetails?.needsArmySupply ?? false,
+        bypassStop: switch (unit.ownedDetails?.bypassStop) {
+          null => null,
+          final stop => BypassStopView(
+            reason: BypassStopReasonView.values.byName(stop.reason.name),
+            endpoint: (col: stop.endpoint.col, row: stop.endpoint.row),
+          ),
+        },
         supplyReturnStop: switch (unit.ownedDetails?.supplyReturnStop) {
           null => null,
           final reason => SupplyReturnStopView.values.byName(reason.name),

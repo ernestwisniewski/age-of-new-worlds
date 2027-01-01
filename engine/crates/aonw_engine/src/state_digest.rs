@@ -152,6 +152,20 @@ fn hash_unit(writer: &mut DigestWriter, unit: &Unit) {
             SupplyReturnStop::RouteUnavailable => 6,
         });
     }
+    if let Some(stop) = unit.bypass_stop() {
+        use aonw_domain::BypassStopReason;
+        writer.u8(6);
+        writer.u8(match stop.reason {
+            BypassStopReason::LostSight => 0,
+            BypassStopReason::Occupied => 1,
+            BypassStopReason::Blockade => 2,
+            BypassStopReason::EnemyRange => 3,
+            BypassStopReason::AnchorLost => 4,
+            BypassStopReason::RouteUnavailable => 5,
+            BypassStopReason::Displaced => 6,
+        });
+        writer.coordinate(stop.endpoint);
+    }
     writer.u8(match unit.posture() {
         UnitPosture::Active => 0,
         UnitPosture::Fortified => 1,
@@ -327,13 +341,14 @@ fn hash_activity(writer: &mut DigestWriter, activity: &UnitActivity) {
             target,
             destination,
             bypass,
+            report_stop,
             path,
             remaining_turns,
             total_turns,
         }) => {
-            // Keep the original tag and bytes for existing intercity orders.
+            // Preserve the original tags of intercity and unmonitored bypass orders.
             if let Some(end) = bypass {
-                writer.u8(4);
+                writer.u8(if *report_stop { 5 } else { 4 });
                 writer.coordinate(*end);
             } else {
                 writer.u8(3);

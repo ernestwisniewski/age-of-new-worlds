@@ -23,6 +23,67 @@ void registerStoredUnitRouteCases(PlayerMapViewMapper mapper) {
     actorPlayerId: 'player-1',
   );
 
+  test(
+    'private bypass stops preserve the approved endpoint within the map',
+    () {
+      PlayerMapView interrupted(
+        AonwBypassStopReason reason, {
+        String owner = 'player-1',
+        int col = 2,
+        AonwUnitKind kind = AonwUnitKind.worker,
+      }) {
+        final details = AonwOwnedUnitDetails(
+          canOfferCityFounding: false,
+          canExcavateArtifact: false,
+          canStoreArtifact: false,
+          bypassStop: AonwBypassStop(
+            reason: reason,
+            endpoint: AonwCoordinate(col: col, row: 1),
+          ),
+          army: const [],
+          queuedPath: null,
+          merchantTradeRoute: null,
+          workerJob: null,
+          cityFoundingJob: null,
+          workerAssignment: null,
+          excavatingArtifactId: null,
+          workerBuildCharges: 2,
+          experiencePoints: 0,
+        );
+        return mapper.fromWire(
+          _snapshot([
+            _unit(
+              'worker',
+              col: 1,
+              ownerPlayerId: owner,
+              kind: kind,
+              ownedDetails: details,
+            ),
+          ]),
+          map: testMapScene().map,
+          actorPlayerId: 'player-1',
+        );
+      }
+
+      for (final reason in AonwBypassStopReason.values) {
+        final player = interrupted(reason);
+        final report = player.visibleBypassStop(player.units.single)!;
+        expect(report.reason, BypassStopReasonView.values.byName(reason.name));
+        expect(report.endpoint, (col: 2, row: 1));
+      }
+      const reason = AonwBypassStopReason.enemyRange;
+      expect(
+        () => interrupted(reason, owner: 'player-2'),
+        throwsFormatException,
+      );
+      expect(() => interrupted(reason, col: 3), throwsFormatException);
+      expect(
+        () => interrupted(reason, kind: AonwUnitKind.warrior),
+        throwsFormatException,
+      );
+    },
+  );
+
   test('only the owner can inspect a halted supply return', () {
     for (final reason in AonwSupplyReturnStop.values) {
       final details = AonwOwnedUnitDetails(

@@ -6,6 +6,7 @@ final class _Priorities extends StatelessWidget {
   const _Priorities({
     required this.view,
     required this.withdrawals,
+    required this.supply,
     required this.player,
     required this.onResearch,
     required this.expanded,
@@ -15,6 +16,7 @@ final class _Priorities extends StatelessWidget {
 
   final EmpireOverviewView view;
   final List<EmpireWithdrawal> withdrawals;
+  final List<_SupplyIssue> supply;
   final PlayerMapView player;
   final VoidCallback? onResearch;
   final bool expanded;
@@ -130,6 +132,7 @@ final class _Priorities extends StatelessWidget {
 
     return [
       ..._urgent(l10n, number),
+      if (supply.isNotEmpty) _supplyPriority(l10n, number),
       if (idle.isNotEmpty)
         _cities(
           _Filter.idleCities,

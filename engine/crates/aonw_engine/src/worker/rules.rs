@@ -134,14 +134,11 @@ pub(crate) fn apply_build_road(
 ) -> Result<WorkerMutation, WorkerRuleError> {
     validate_revision(state, command.expected_revision())?;
     let unit = controlled_worker(state, context, command.unit_id())?;
+    if command.report_stop && command.bypass_target().is_none() {
+        return Err(CommandRejectionCode::WorkerRoadUnavailable.into());
+    }
     if let Some(destination) = command.destination() {
-        return super::road_execution::begin(
-            state,
-            context,
-            unit,
-            destination,
-            command.bypass_target(),
-        );
+        return super::road_execution::begin(state, context, unit, destination, command);
     }
     let turns = validate_road(state, context, unit, unit.position(), true)?;
     let job = WorkerJob::RoadConstruction {

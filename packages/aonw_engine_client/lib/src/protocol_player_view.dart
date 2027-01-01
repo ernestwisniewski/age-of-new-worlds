@@ -55,16 +55,12 @@ final class AonwPlayerUnitView {
         ? null
         : AonwOwnedUnitDetails.fromJson(value['ownedDetails']);
     final posture = AonwUnitPosture.fromJson(value['posture']);
-    if (ownedDetails?.supplyReturnStop != null &&
-        posture != AonwUnitPosture.active) {
-      throw const FormatException(
-        'A halted supply return requires an active unit.',
-      );
-    }
+    final kind = AonwUnitKind.fromJson(value['kind']);
+    _validateStops(ownedDetails, kind, posture);
     return AonwPlayerUnitView(
       id: readString(value['id'], 'unit id'),
       ownerPlayerId: readString(value['ownerPlayerId'], 'unit owner'),
-      kind: AonwUnitKind.fromJson(value['kind']),
+      kind: kind,
       name: readString(value['name'], 'unit name'),
       coordinate: AonwCoordinate.fromJson(value['coordinate']),
       movementUnits: readUnsigned(value['movementUnits'], 'unit movement'),
@@ -89,6 +85,23 @@ final class AonwPlayerUnitView {
       ),
       ownedDetails: ownedDetails,
     );
+  }
+
+  static void _validateStops(
+    AonwOwnedUnitDetails? ownedDetails,
+    AonwUnitKind kind,
+    AonwUnitPosture posture,
+  ) {
+    if (ownedDetails?.bypassStop != null &&
+        (posture != AonwUnitPosture.active || kind != AonwUnitKind.worker)) {
+      throw const FormatException('A halted bypass requires an active worker.');
+    }
+    if (ownedDetails?.supplyReturnStop != null &&
+        posture != AonwUnitPosture.active) {
+      throw const FormatException(
+        'A halted supply return requires an active unit.',
+      );
+    }
   }
 
   final String id;

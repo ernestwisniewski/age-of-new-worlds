@@ -50,6 +50,7 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 9] {
         },
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::BuildRoad {
+                report_stop: false,
                 bypass: None,
                 destination: None,
                 expected_revision: 8,
@@ -58,6 +59,7 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 9] {
         },
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::BuildRoad {
+                report_stop: false,
                 bypass: None,
                 destination: Some("port".to_owned()),
                 expected_revision: 8,
@@ -181,6 +183,7 @@ fn road_proposals_are_optional_and_commands_never_accept_paths() {
     assert_eq!(serde_json::to_value(parsed).expect("no plans"), empty);
 
     let mut order = serde_json::to_value(ClientCommandDto::BuildRoad {
+        report_stop: false,
         bypass: None,
         expected_revision: 8,
         unit_id: "worker-1".to_owned(),
@@ -199,6 +202,7 @@ fn road_proposals_are_optional_and_commands_never_accept_paths() {
 fn bypass_commands_require_only_the_city_and_a_non_null_site() {
     use serde_json::{from_value, json, to_value};
     let order = ClientCommandDto::BuildRoad {
+        report_stop: false,
         expected_revision: 8,
         unit_id: "worker-1".to_owned(),
         destination: Some("home".to_owned()),
@@ -206,6 +210,20 @@ fn bypass_commands_require_only_the_city_and_a_non_null_site() {
     };
     let wire = to_value(&order).unwrap();
     assert_eq!(wire["bypass"], json!({"col":3,"row":1}));
+    assert!(wire.get("reportStop").is_none());
+    let mut tracked = wire.clone();
+    tracked["reportStop"] = json!(true);
+    let parsed = from_value::<ClientCommandDto>(tracked.clone()).unwrap();
+    assert_eq!(to_value(parsed).unwrap(), tracked);
+    tracked.as_object_mut().unwrap().remove("bypass");
+    assert!(from_value::<ClientCommandDto>(tracked.clone()).is_err());
+    tracked.as_object_mut().unwrap().remove("destination");
+    assert!(from_value::<ClientCommandDto>(tracked).is_err());
+    for invalid in [json!(false), json!(null), json!("true"), json!(1)] {
+        let mut malformed = wire.clone();
+        malformed["reportStop"] = invalid;
+        assert!(from_value::<ClientCommandDto>(malformed).is_err());
+    }
     assert_eq!(from_value::<ClientCommandDto>(wire.clone()).unwrap(), order);
     for invalid in [
         json!(null),

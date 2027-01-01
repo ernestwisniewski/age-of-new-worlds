@@ -5,8 +5,8 @@ pub use route::OwnedRouteView;
 
 use aonw_content::MapDefinition;
 use aonw_domain::{
-    ArmyTroop, ArtifactId, FogVisibility, GameState, HexCoord, MerchantTradeRoute, PlayerId,
-    QueuedMovePath, SupplyReturnStop, Unit, UnitActivity, UnitId, UnitKind, UnitPosture,
+    ArmyTroop, ArtifactId, BypassStop, FogVisibility, GameState, HexCoord, MerchantTradeRoute,
+    PlayerId, QueuedMovePath, SupplyReturnStop, Unit, UnitActivity, UnitId, UnitKind, UnitPosture,
 };
 
 /// Complete unit state disclosed only to the owning recipient.
@@ -14,6 +14,7 @@ use aonw_domain::{
 pub struct OwnedUnitDetailsView {
     army_supply: Option<bool>,
     supply_return_stop: Option<SupplyReturnStop>,
+    bypass_stop: Option<BypassStop>,
     actions: aonw_engine::UnitActionAvailability,
     work: aonw_engine::UnitWorkState,
     army: Box<[ArmyTroop]>,
@@ -41,6 +42,12 @@ impl OwnedUnitDetailsView {
     #[must_use]
     pub const fn supply_return_stop(&self) -> Option<SupplyReturnStop> {
         self.supply_return_stop
+    }
+
+    /// Last interrupted bypass, including its previously confirmed endpoint.
+    #[must_use]
+    pub const fn bypass_stop(&self) -> Option<BypassStop> {
+        self.bypass_stop
     }
 
     /// Returns the same work classification used by pending turn actions.
@@ -131,6 +138,7 @@ impl PlayerUnitView {
             owned_details: disclose_worker.then(|| OwnedUnitDetailsView {
                 army_supply: None,
                 supply_return_stop: None,
+                bypass_stop: unit.bypass_stop(),
                 actions: aonw_engine::UnitActionAvailability::default(),
                 work: aonw_engine::unit_work_state(unit),
                 army: unit.army().to_vec().into_boxed_slice(),

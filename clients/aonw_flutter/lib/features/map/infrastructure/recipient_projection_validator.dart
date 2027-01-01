@@ -124,13 +124,26 @@ final class RecipientProjectionValidator {
       }
       requireCoordinate(unit.coordinate, 'unit');
       validateOrderedCoordinateValues(unit.threatenedHexes, 'unit threat');
-      final assignment = unit.workerAssignment;
-      if (assignment != null) {
-        requireCoordinate(assignment, 'worker assignment');
-      }
-      final job = unit.workerJob;
-      if (job != null) requireCoordinate(job.target, 'worker job');
+      _validateWorker(unit);
     }
+  }
+
+  void _validateWorker(AonwPlayerUnitView unit) {
+    final assignment = unit.workerAssignment;
+    if (assignment != null) {
+      requireCoordinate(assignment, 'worker assignment');
+    }
+    final job = unit.workerJob;
+    if (job != null) requireCoordinate(job.target, 'worker job');
+    final stop = unit.ownedDetails?.bypassStop;
+    if (stop == null) return;
+    if (unit.kind != AonwUnitKind.worker ||
+        unit.posture != AonwUnitPosture.active ||
+        assignment != null ||
+        job != null) {
+      throw const FormatException('Invalid bypass interruption.');
+    }
+    requireCoordinate(stop.endpoint, 'bypass endpoint');
   }
 
   void _validateCities(

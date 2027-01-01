@@ -2,7 +2,8 @@ use serde::{Deserialize, Serialize};
 
 use super::WorkerJobViewDto;
 use crate::{
-    ArmyTroopDto, CoordinateDto, MovementStepDto, SupplyReturnStopDto, UnitKindDto, UnitPostureDto,
+    ArmyTroopDto, BypassStopDto, CoordinateDto, MovementStepDto, SupplyReturnStopDto, UnitKindDto,
+    UnitPostureDto,
 };
 
 /// Recipient-safe unit read model.
@@ -65,6 +66,13 @@ pub struct OwnedUnitDetailsViewDto {
         deserialize_with = "SupplyReturnStopDto::when_present"
     )]
     pub supply_return_stop: Option<SupplyReturnStopDto>,
+    /// Interrupted road bypass, disclosed only to the worker's owner.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "BypassStopDto::when_present"
+    )]
+    pub bypass_stop: Option<BypassStopDto>,
     /// Authoritative canOfferCityFounding affordance.
     pub can_offer_city_founding: bool,
     /// Authoritative canExcavateArtifact affordance.
@@ -98,17 +106,18 @@ impl OwnedUnitDetailsViewDto {
     ) -> Result<Option<Self>, D::Error> {
         let details = Option::<Self>::deserialize(deserializer)?;
         if details.as_ref().is_some_and(|unit| {
-            unit.supply_return_stop.is_some()
-                && (!unit.needs_army_supply
-                    || unit.has_army_supply
-                    || unit.queued_path.is_some()
-                    || unit.merchant_trade_route.is_some()
-                    || unit.city_founding_job.is_some()
-                    || unit.worker_job.is_some()
-                    || unit.worker_assignment.is_some()
-                    || unit.excavating_artifact_id.is_some())
+            let busy = unit.queued_path.is_some()
+                || unit.merchant_trade_route.is_some()
+                || unit.city_founding_job.is_some()
+                || unit.worker_job.is_some()
+                || unit.worker_assignment.is_some()
+                || unit.excavating_artifact_id.is_some();
+            (unit.supply_return_stop.is_some()
+                && (busy || !unit.needs_army_supply || unit.has_army_supply))
+                || (unit.bypass_stop.is_some()
+                    && (busy || unit.needs_army_supply || unit.has_army_supply))
         }) {
-            return Err(serde::de::Error::custom("inconsistent supply return stop"));
+            return Err(serde::de::Error::custom("inconsistent supply stop"));
         }
         Ok(details)
     }

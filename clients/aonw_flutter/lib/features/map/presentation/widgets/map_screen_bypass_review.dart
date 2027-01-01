@@ -17,7 +17,7 @@ extension _MapScreenBypassReview on _MapScreenState {
   }) async {
     if (!_activeRouteReview(review) || !review.bypasses.contains(alert)) return;
     final check = alert.review;
-    if (check == null) return;
+    if (check == null && alert.stop == null) return;
     final controller = widget.controller;
     final expected = controller.state as GameSessionReady;
     _showTurnReview(null);

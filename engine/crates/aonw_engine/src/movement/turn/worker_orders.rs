@@ -64,7 +64,7 @@ pub(super) fn advance_worker_automation(
         let Ok(crate::worker::WorkerMutation::Update(update)) = mutation else {
             let replacement = if has_road_order(&current) {
                 progress.invalidated_order_unit_ids.push(worker_id.clone());
-                crate::worker::release_road_worker(&current, context)
+                crate::worker::release_road_worker(&temporary, &current, context)
             } else {
                 current.after_worker_automation_finished()
             };

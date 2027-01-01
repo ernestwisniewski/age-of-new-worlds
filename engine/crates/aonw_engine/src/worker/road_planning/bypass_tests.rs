@@ -177,6 +177,7 @@ fn bypass_never_competes_with_an_active_order_or_a_reserved_road_site() {
     .build()
     .unwrap()
     .after_worker_job_started(aonw_domain::WorkerJob::RoadPlan {
+        report_stop: false,
         target: site,
         destination: CityId::new("a").unwrap(),
         bypass: Some(BACK),
@@ -226,3 +227,6 @@ fn bypass_prioritizes_more_restored_units_over_faster_dispatch_only() {
 
 #[path = "monitor_tests.rs"]
 mod monitor_tests;
+
+#[path = "stop_tests.rs"]
+mod stop_tests;

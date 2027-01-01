@@ -427,7 +427,7 @@ extension MapPresentationMovePreviews on MapPresentationController {
   Future<bool> resolveBypass(
     GameSessionReady expected,
     String id,
-    BypassReviewView review, {
+    BypassReviewView? review, {
     required bool cancel,
     required RoadPlanView? alternative,
     required bool Function() active,

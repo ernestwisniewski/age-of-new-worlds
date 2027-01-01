@@ -2,7 +2,6 @@
 
 #[path = "worker_runtime/completion.rs"]
 mod completion;
-
 #[path = "support/historical_receipts.rs"]
 mod historical_receipts;
 
@@ -184,6 +183,7 @@ fn worker_commands() -> [ClientCommandDto; 7] {
             unit_id: "worker-1".to_owned(),
         },
         ClientCommandDto::BuildRoad {
+            report_stop: false,
             bypass: None,
             destination: None,
             expected_revision: 9,

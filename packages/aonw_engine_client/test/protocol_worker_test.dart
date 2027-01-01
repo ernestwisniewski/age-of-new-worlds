@@ -32,7 +32,31 @@ void main() {
         _command('buildRoad', 8, 'w1', {
           'destination': 'east',
           'bypass': {'col': 1, 'row': 3},
+          'reportStop': true,
         }),
+      );
+      final legacy = AonwWorkerRequest.buildRoad(
+        expectedRevision: 8,
+        unitId: 'w1',
+        destination: 'east',
+        bypass: target,
+        reportStop: false,
+      );
+      expect(
+        _request(legacy),
+        _command('buildRoad', 8, 'w1', {
+          'destination': 'east',
+          'bypass': {'col': 1, 'row': 3},
+        }),
+      );
+      expect(
+        () => AonwWorkerRequest.buildRoad(
+          expectedRevision: 8,
+          unitId: 'w1',
+          destination: 'east',
+          reportStop: true,
+        ),
+        throwsArgumentError,
       );
       expect(() => request(null), throwsArgumentError);
       expect(() => request(''), throwsArgumentError);

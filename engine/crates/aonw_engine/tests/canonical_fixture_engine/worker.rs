@@ -14,118 +14,86 @@ pub(super) fn apply(
     context: EngineContext<'_>,
     command: &ReplayCommandDto,
 ) -> Result<aonw_engine::DomainTransition, ExecutionError> {
-    match command {
+    let unit;
+    let command = match command {
         ReplayCommandDto::SelectWorkerImprovement {
             expected_revision,
             unit_id,
             improvement,
         } => {
-            let unit_id = UnitId::new(unit_id.as_str()).map_err(display_error)?;
-            GameEngine::apply_player_owned(
-                state,
-                context,
-                PlayerCommand::SelectWorkerImprovement(SelectWorkerImprovementCommand::new(
-                    *expected_revision,
-                    &unit_id,
-                    decode_improvement(*improvement),
-                )),
-            )
-            .map_err(display_error)
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            PlayerCommand::SelectWorkerImprovement(SelectWorkerImprovementCommand::new(
+                *expected_revision,
+                &unit,
+                decode_improvement(*improvement),
+            ))
         }
         ReplayCommandDto::ConfirmWorkerImprovement {
             expected_revision,
             unit_id,
             improvement,
         } => {
-            let unit_id = UnitId::new(unit_id.as_str()).map_err(display_error)?;
-            GameEngine::apply_player_owned(
-                state,
-                context,
-                PlayerCommand::ConfirmWorkerImprovement(ConfirmWorkerImprovementCommand::new(
-                    *expected_revision,
-                    &unit_id,
-                    improvement.map(decode_improvement),
-                )),
-            )
-            .map_err(display_error)
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            PlayerCommand::ConfirmWorkerImprovement(ConfirmWorkerImprovementCommand::new(
+                *expected_revision,
+                &unit,
+                improvement.map(decode_improvement),
+            ))
         }
         ReplayCommandDto::CancelWorkerJob {
             expected_revision,
             unit_id,
-        } => apply_unit(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            |revision, unit| {
-                PlayerCommand::CancelWorkerJob(CancelWorkerJobCommand::new(revision, unit))
-            },
-        ),
+        } => {
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            PlayerCommand::CancelWorkerJob(CancelWorkerJobCommand::new(*expected_revision, &unit))
+        }
         ReplayCommandDto::AssignWorkerToHex {
             expected_revision,
             unit_id,
-        } => apply_unit(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            |revision, unit| {
-                PlayerCommand::AssignWorkerToHex(AssignWorkerToHexCommand::new(revision, unit))
-            },
-        ),
+        } => {
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            PlayerCommand::AssignWorkerToHex(AssignWorkerToHexCommand::new(
+                *expected_revision,
+                &unit,
+            ))
+        }
         ReplayCommandDto::CancelWorkerAssignment {
             expected_revision,
             unit_id,
-        } => apply_unit(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            |revision, unit| {
-                PlayerCommand::CancelWorkerAssignment(CancelWorkerAssignmentCommand::new(
-                    revision, unit,
-                ))
-            },
-        ),
+        } => {
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            PlayerCommand::CancelWorkerAssignment(CancelWorkerAssignmentCommand::new(
+                *expected_revision,
+                &unit,
+            ))
+        }
         ReplayCommandDto::BuildRoad {
             expected_revision,
             unit_id,
             destination,
             bypass,
-        } => apply_road(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            destination.as_deref(),
-            *bypass,
-        ),
+            report_stop,
+        } => {
+            return apply_road(
+                state,
+                context,
+                *expected_revision,
+                unit_id,
+                destination.as_deref(),
+                *bypass,
+                *report_stop,
+            );
+        }
         ReplayCommandDto::AutomateWorker {
             expected_revision,
             unit_id,
-        } => apply_unit(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            |revision, unit| {
-                PlayerCommand::AutomateWorker(AutomateWorkerCommand::new(revision, unit))
-            },
-        ),
+        } => {
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            PlayerCommand::AutomateWorker(AutomateWorkerCommand::new(*expected_revision, &unit))
+        }
         _ => unreachable!("worker dispatcher received another command family"),
-    }
-}
-
-fn apply_unit(
-    state: aonw_domain::GameState,
-    context: EngineContext<'_>,
-    expected_revision: u64,
-    unit_id: &str,
-    command: impl for<'command> FnOnce(u64, &'command UnitId) -> PlayerCommand<'command>,
-) -> Result<aonw_engine::DomainTransition, ExecutionError> {
-    let unit_id = UnitId::new(unit_id).map_err(display_error)?;
-    GameEngine::apply_player_owned(state, context, command(expected_revision, &unit_id))
-        .map_err(display_error)
+    };
+    GameEngine::apply_player_owned(state, context, command).map_err(display_error)
 }
 
 fn apply_road(
@@ -135,6 +103,7 @@ fn apply_road(
     unit_id: &str,
     destination: Option<&str>,
     bypass: Option<aonw_contracts::CoordinateDto>,
+    report_stop: bool,
 ) -> Result<aonw_engine::DomainTransition, ExecutionError> {
     let unit = UnitId::new(unit_id).map_err(display_error)?;
     let city = destination
@@ -151,6 +120,11 @@ fn apply_road(
         (Some(city), None) => BuildRoadCommand::to_city(expected_revision, &unit, city),
         (None, None) => BuildRoadCommand::new(expected_revision, &unit),
         (None, Some(_)) => return Err(display_error("bypass requires a city anchor")),
+    };
+    let command = if report_stop {
+        command.with_stop_report()
+    } else {
+        command
     };
     GameEngine::apply_player_owned(state, context, PlayerCommand::BuildRoad(command))
         .map_err(display_error)

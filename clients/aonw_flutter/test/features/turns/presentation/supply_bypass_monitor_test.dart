@@ -23,6 +23,7 @@ void main() {
     BypassReviewReasonView reason = BypassReviewReasonView.unsafe,
     Set<String>? resume,
     bool stale = false,
+    bool offerOther = false,
     void Function()? interrupt,
   }) => monitor.review(
     player,
@@ -36,6 +37,8 @@ void main() {
         revision: stale ? 0 : player.stamp.revision,
         id: id,
         reason: reason,
+        stopped: player.controlledUnitById(id)?.bypassStop != null,
+        offerOther: offerOther,
       );
     },
   );
@@ -144,9 +147,85 @@ void main() {
     expect(inspected, ['crew', 'other-crew', 'other-crew']);
   });
 
+  test(
+    'a restored stop offers a fresh route to the original endpoint once',
+    () async {
+      final loaded = _player(6, stop: testBypassStop);
+      final alerts = await check(
+        loaded,
+        offerOther: true,
+        reason: BypassReviewReasonView.betterRoute,
+      );
+      final alert = alerts!.single;
+      expect(alert.stop!.reason, BypassStopReasonView.enemyRange);
+      expect(alert.resumesTarget, isTrue);
+      expect(alert.alternative!.bypass, bypassTarget);
+      expect(
+        await check(_player(6, revision: 8, stop: testBypassStop)),
+        isEmpty,
+      );
+      expect(inspected, ['crew']);
+      session = Object();
+      final reconnect = (await check(loaded, offerOther: true))!.single;
+      expect(reconnect.resumesTarget, isFalse);
+      expect(reconnect.alternative!.bypass, (col: 0, row: 1));
+    },
+  );
+
+  test(
+    'new same-turn stop survives resync without duplicating a legacy warning',
+    () async {
+      monitor.observe(_player(2), session: session);
+      final stopped = _player(3, stop: testBypassStop);
+      expect((await check(stopped))!.single.stop, same(testBypassStop));
+      expect(await check(stopped), isEmpty);
+      expect(await check(_player(4, building: false)), isEmpty);
+      final later = _player(4, revision: 10, stop: testBypassStop);
+      expect((await check(later))!.single.stop, same(testBypassStop));
+      expect(await check(later), isEmpty);
+    },
+  );
+
+  test('spent and invisible workers never send a route query', () async {
+    final spent = _player(5, stop: testBypassStop, movement: 0);
+    expect(
+      await check(_player(5, stop: testBypassStop, actor: 'other')),
+      isEmpty,
+    );
+    expect(
+      await check(_player(5, stop: testBypassStop, playable: false)),
+      isEmpty,
+    );
+    final alert = (await check(spent))!.single;
+    expect(alert.stop, same(testBypassStop));
+    expect(alert.checkFailed, isFalse);
+    expect(alert.alternative, isNull);
+    expect(inspected, isEmpty);
+  });
+
+  test(
+    'a stale response preserves the reason but supplies no preview',
+    () async {
+      final alert = (await check(
+        _player(6, stop: testBypassStop),
+        stale: true,
+        offerOther: true,
+      ))!.single;
+      expect(alert.checkFailed, isTrue);
+      expect(alert.stop, same(testBypassStop));
+      expect(alert.alternative, isNull);
+    },
+  );
+
   test('each status has distinct copy in every supported language', () {
     for (final locale in AonwLocalizations.supportedLocales) {
       final strings = lookupAonwLocalizations(locale);
+      final stops = {
+        for (final reason in BypassStopReasonView.values)
+          strings.workerBypassStopReason(reason.name),
+      };
+      expect(stops, hasLength(BypassStopReasonView.values.length));
+      expect(stops, isNot(contains('')));
       final messages = {
         for (final reason in BypassReviewReasonView.values)
           strings.workerBypassReason(reason.name),
@@ -167,6 +246,8 @@ PlayerMapView _player(
   bool complete = false,
   bool endpointOnly = false,
   bool second = false,
+  BypassStopView? stop,
+  int movement = 9,
   String actor = 'preview-player',
 }) => PlayerMapView.preview(
   actorPlayerId: actor,
@@ -175,7 +256,11 @@ PlayerMapView _player(
   canEndTurn: playable,
   stamp: testSessionStamp(revision: revision ?? turn),
   units: [
-    testBypassWorker(building: building),
+    testBypassWorker(
+      building: building,
+      stop: stop,
+      movementUnits: stop == null ? 0 : movement,
+    ),
     if (second) testBypassWorker(id: 'other-crew'),
   ],
   roads: [

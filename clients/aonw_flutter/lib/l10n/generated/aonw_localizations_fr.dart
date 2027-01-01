@@ -4361,6 +4361,37 @@ class AonwLocalizationsFr extends AonwLocalizations {
   String get turnBypassPreview => 'Voir l’autre trajet';
 
   @override
+  String workerBypassStopReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'lostSight': 'Une partie du trajet est sortie du champ de vision.',
+      'occupied': 'Une case du trajet était occupée.',
+      'blockade': 'Un blocus a coupé la route.',
+      'enemyRange': 'Le trajet est passé à portée des attaques ennemies.',
+      'anchorLost': 'La ville de ravitaillement a été perdue.',
+      'routeUnavailable': 'Le travailleur ne pouvait plus suivre le trajet.',
+      'displaced': 'Le travailleur a été contraint de quitter le chantier.',
+      'other': 'Le travailleur ne pouvait plus suivre le trajet.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String workerBypassStoppedAt(int col, int row) {
+    return 'Déviation interrompue · destination ($col, $row)';
+  }
+
+  @override
+  String get turnBypassResume => 'Voir le trajet vers la destination initiale';
+
+  @override
+  String get turnBypassUnavailable =>
+      'Aucune déviation sûre depuis cette position.';
+
+  @override
+  String get turnBypassNoMoves =>
+      'Le travailleur a besoin de points de mouvement pour suivre un nouveau trajet.';
+
+  @override
   String workerBypassReason(String reason) {
     String _temp0 = intl.Intl.selectLogic(reason, {
       'onTrack': 'Les travaux avancent comme prévu.',

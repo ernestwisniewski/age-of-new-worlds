@@ -132,6 +132,14 @@ pub(super) fn unit_position_indices(
                 position,
             });
         }
+        if let Some(stop) = unit.bypass_stop()
+            && !bounds.contains(stop.endpoint)
+        {
+            return Err(GameStateBuildError::UnitOutOfBounds {
+                unit_id: unit.id().clone(),
+                position: stop.endpoint,
+            });
+        }
         if !bounds.contains(unit.position()) {
             return Err(GameStateBuildError::UnitOutOfBounds {
                 unit_id: unit.id().clone(),

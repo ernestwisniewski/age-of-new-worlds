@@ -86,8 +86,9 @@ pub use research::{
 pub use shared::StateRevision;
 pub use transport::{TransportCondition, TransportKind, TransportNetwork, TransportSegment};
 pub use unit::{
-    ArmyTroop, CityFoundingJob, FieldImprovementKind, MerchantTradeRoute, SupplyReturnStop,
-    TroopKind, Unit, UnitActivity, UnitBuildError, UnitBuilder, WorkerJob,
+    ArmyTroop, BypassStop, BypassStopReason, CityFoundingJob, FieldImprovementKind,
+    MerchantTradeRoute, SupplyReturnStop, TroopKind, Unit, UnitActivity, UnitBuildError,
+    UnitBuilder, WorkerJob,
 };
 pub use unit_kind::{UnitKind, UnitMovementDomain};
 pub use unit_posture::UnitPosture;

@@ -176,6 +176,7 @@ fn finish_sequential_turn(
         for unit in &mut movement.units {
             if unit.owner_player_id() == command.player_id() {
                 unit.clear_supply_return_stop();
+                unit.clear_bypass_stop();
             }
         }
     }

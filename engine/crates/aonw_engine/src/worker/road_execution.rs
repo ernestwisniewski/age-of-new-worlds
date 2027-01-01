@@ -1,5 +1,8 @@
 //! Execution of an approved corridor. No rerouting after confirmation.
+mod stop;
+
 use aonw_domain::{CityId, FogVisibility, GameState, HexCoord, Unit, UnitPosture, WorkerJob};
+pub(crate) use stop::release_stopped;
 
 use super::road_planning::{bypass_plans, road_plans, threatened, threatened_after_move};
 use super::rules::{
@@ -18,8 +21,10 @@ pub(super) fn begin(
     context: EngineContext<'_>,
     unit: &Unit,
     destination: &CityId,
-    bypass: Option<HexCoord>,
+    command: super::BuildRoadCommand<'_>,
 ) -> Result<WorkerMutation, WorkerRuleError> {
+    let bypass = command.bypass_target();
+    let report_stop = command.report_stop;
     // Recompute for this revision, never trust a client-supplied path or duration.
     let options = if bypass.is_some() {
         bypass_plans(state, context, unit)
@@ -46,6 +51,7 @@ pub(super) fn begin(
             target: unit.position(),
             destination: destination.clone(),
             bypass,
+            report_stop,
             path: plan.path,
             remaining_turns: *remaining_turns,
             total_turns: *total_turns,
@@ -57,12 +63,20 @@ pub(super) fn begin(
         );
     }
     if traversable_link(state, unit, unit.position()) {
-        return step(state, context, unit, destination, bypass, &plan.path);
+        return step(
+            state,
+            context,
+            unit,
+            destination,
+            bypass,
+            &plan.path,
+            report_stop,
+        );
     }
     let duration = validate_road(state, context, unit, unit.position(), true)?;
     update_unit(
         state,
-        start_leg(unit, destination, bypass, plan.path, duration),
+        start_leg(unit, destination, bypass, plan.path, duration, report_stop),
         clear_worker_pending(state, unit),
     )
 }
@@ -73,11 +87,13 @@ fn start_leg(
     bypass: Option<HexCoord>,
     path: Box<[HexCoord]>,
     duration: u32,
+    report_stop: bool,
 ) -> Unit {
     unit.after_worker_job_started(WorkerJob::RoadPlan {
         target: unit.position(),
         destination: destination.clone(),
         bypass,
+        report_stop,
         path,
         remaining_turns: duration,
         total_turns: duration,
@@ -117,10 +133,21 @@ pub(super) fn safe(
             .last()
             .is_some_and(|hex| hex.distance_to(city.center()) == 1),
     };
+    let threatened = if matches!(
+        unit.activity().worker_job(),
+        Some(WorkerJob::RoadPlan {
+            report_stop: true,
+            ..
+        })
+    ) {
+        stop::hazard(state, context, unit, path, state.fog_of_war()).is_some()
+    } else {
+        threatened(state, context, unit, path)
+    };
     city.owner_player_id() == owner
         && reaches_target
         && path.first() == Some(&unit.position())
-        && !threatened(state, context, unit, path)
+        && !threatened
         && path.iter().all(|&hex| {
             let visibility = context.visibility_at(hex);
             if visibility == FogVisibility::Hidden
@@ -151,6 +178,7 @@ pub(crate) fn advance_road_plan(
     let Some(WorkerJob::RoadPlan {
         destination,
         bypass,
+        report_stop,
         path,
         ..
     }) = unit.activity().worker_job()
@@ -169,10 +197,19 @@ pub(crate) fn advance_road_plan(
         // A completed link can end in several already built segments.
         return update_unit(state, ready, clear_worker_pending(state, unit)).map(Some);
     }
-    step(state, context, &ready, destination, *bypass, path).map(Some)
+    step(
+        state,
+        context,
+        &ready,
+        destination,
+        *bypass,
+        path,
+        *report_stop,
+    )
+    .map(Some)
 }
 
-pub(crate) fn release(unit: &Unit, context: EngineContext<'_>) -> Unit {
+fn release(unit: &Unit, context: EngineContext<'_>) -> Unit {
     unit.with_worker_job(None)
         .after_turn_movement_reset(maximum_movement_units(
             context.ruleset(),
@@ -188,6 +225,7 @@ fn step(
     destination: &CityId,
     bypass: Option<HexCoord>,
     path: &[HexCoord],
+    report_stop: bool,
 ) -> Result<WorkerMutation, WorkerRuleError> {
     let next = *path.get(1).ok_or(UNAVAILABLE)?;
     let context = context.with_world(state);
@@ -220,13 +258,27 @@ fn step(
     let remaining = &path[1..];
     // Newly disclosed danger stops the route now. Keep the actual movement
     // cost and exact path evidence, but do not spend the rest on construction.
-    let replacement = if threatened_after_move(state, context, moved, remaining, &fog) {
-        moved.clone()
+    let danger = if report_stop {
+        stop::hazard(state, context, moved, remaining, &fog)
     } else {
-        match leg_duration(state, context, moved) {
-            Some(duration) => start_leg(moved, destination, bypass, remaining.into(), duration),
-            None => moved.clone(),
-        }
+        threatened_after_move(state, context, moved, remaining, &fog)
+            .then_some(aonw_domain::BypassStopReason::EnemyRange)
+    };
+    let replacement = if danger.is_none()
+        && let Some(duration) = leg_duration(state, context, moved)
+    {
+        start_leg(
+            moved,
+            destination,
+            bypass,
+            remaining.into(),
+            duration,
+            report_stop,
+        )
+    } else if let Some(endpoint) = bypass.filter(|_| report_stop) {
+        stop::record(state, moved.clone(), remaining, endpoint, danger)
+    } else {
+        moved.clone()
     };
     let WorkerMutation::Update(mut update) =
         update_unit(state, replacement, clear_worker_pending(state, unit))?;

@@ -96,10 +96,30 @@ must match the latest revision and a fresh engine offer. Preserve work
 on the current segment and grant no additional movement. See the
 [review parity tests](../../engine/crates/aonw_server_runtime/tests/player_command_parity/bypass_review.rs).
 
-Flutter can infer an interrupted job from consecutive snapshots of the
-same seat. It checks the previous path for a continuous road
-and avoids attributing a specific cause. This observation is local to
-the map session. Active orders can be reviewed from a single snapshot.
+### Reporting an interrupted bypass
+
+Opt in to `reportStop` on new and replacement bypass orders. Keep the
+flag on the remaining job. An unmarked order retains its original
+safety checks and digest, so existing replays still advance the same way.
+
+The worker phase and movement phase check the route against the owner's
+sight. Check sight before checking occupation. A hidden opponent cannot
+change a missing-visibility report into a blockade report. Release the
+worker and store the observed cause and original endpoint when the
+corridor fails. Completing the road and manually canceling work leave
+no notice. A forced retreat preserves its notice through the worker's
+first movement reset.
+
+The owner's map can explain a stop from the first snapshot after a load
+or reconnect. Reuse the normal planner to find a fresh bypass, favoring
+the old endpoint when offered. Check the revision and the full proposal
+again before showing the map preview. Require an explicit command to
+restart. The Empire panel groups affected units by ID using the same
+owner-visible facts. For unmarked jobs, Flutter can still infer a generic
+stop from consecutive snapshots of one seat and an incomplete path.
+
+[Local and server tests](../../engine/crates/aonw_server_runtime/tests/player_command_parity/bypass_stop.rs)
+exercise the order, recipient view, saved state and replay.
 
 ### Returning to supply
 

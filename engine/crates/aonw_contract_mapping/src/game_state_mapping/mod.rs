@@ -29,5 +29,5 @@ pub use outcome::encode_game_outcome;
 pub use research::{decode_technology, encode_technology};
 pub use state::{canonicalize_game_state, decode_game_state, encode_game_state};
 pub use unit::{encode_merchant_trade_route, encode_unit_activity};
-pub(crate) use value::encode_supply_return_stop;
 pub use value::{decode_improvement, decode_troop, encode_improvement, encode_troop};
+pub(crate) use value::{encode_bypass_stop, encode_supply_return_stop};
