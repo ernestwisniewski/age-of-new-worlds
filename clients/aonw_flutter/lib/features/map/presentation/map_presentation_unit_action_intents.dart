@@ -18,6 +18,9 @@ extension MapPresentationUnitActionIntents on MapPresentationController {
   }) =>
       _coordinator.captureUnitAction(action, expectedOptions: expectedOptions);
 
+  bool canExecuteUnitActionIntent(UnitActionIntent intent) =>
+      _coordinator.canExecuteUnitActionIntent(intent);
+
   void executeUnitActionIntent({required UnitActionIntent intent}) =>
       _coordinator.executeUnitActionIntent(intent: intent);
 }

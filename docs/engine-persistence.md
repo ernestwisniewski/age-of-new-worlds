@@ -58,6 +58,14 @@ conditions have since changed. Only fresh proposals use the current
 map. The digest covers both the opt-in and the notice. Their absence
 preserves the original order semantics and historical digests.
 
+Client API 69 and host API 33 add [road actions](game-design/road-network.md#pillaging-and-repairing-roads).
+Replays record `pillageRoad` and `repairRoad`. The transport segment
+keeps its builder and stores its new condition. The acting unit carries
+`roadActionSpent: true` until its next movement reset. This prevents
+fortification followed by cancellation from refunding movement after
+loading a save. Only a set flag contributes to the digest. Older units
+omit the field and keep their original digest.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

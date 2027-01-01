@@ -11,6 +11,8 @@ use aonw_server_runtime::query_player_dto;
 
 use super::*;
 
+#[path = "road_actions.rs"]
+mod road_actions;
 #[path = "supply_bypass.rs"]
 mod supply_bypass;
 #[path = "supply_disruptions.rs"]

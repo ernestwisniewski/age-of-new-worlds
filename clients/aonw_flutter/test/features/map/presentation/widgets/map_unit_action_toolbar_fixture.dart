@@ -7,6 +7,7 @@ import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_hud.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/game/map/map_sprite_catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,12 +22,28 @@ final class UnitActionToolbarFixture {
     bool attackAvailable = false,
   }) {
     final hasOrder = action == UnitActionKindView.cancel;
+    final repair = action == UnitActionKindView.repairRoad;
+    if (repair) _kind = VisibleUnitKind.worker;
     if (!hasOrder) {
       harness.setScene(
         testMapScene(
           units: [
-            testVisibleUnit(),
-            testVisibleUnit(id: intentUnitB, coordinate: (col: 1, row: 0)),
+            testVisibleUnit(kind: _kind),
+            testVisibleUnit(
+              id: intentUnitB,
+              kind: _kind,
+              coordinate: (col: 1, row: 0),
+            ),
+          ],
+          roads: [
+            if (action.affectsRoad)
+              for (final col in [0, 1])
+                RoadView(
+                  coordinate: (col: col, row: 0),
+                  condition: repair
+                      ? TransportConditionView.pillaged
+                      : TransportConditionView.operational,
+                ),
           ],
         ),
       );
@@ -36,6 +53,7 @@ final class UnitActionToolbarFixture {
         stamp: harness.map.scene.player.stamp,
         unitId: id,
         hasCancelableOrder: hasOrder,
+        roadAction: action.affectsRoad ? action : null,
         activeOrder: hasOrder
             ? const ActiveUnitOrderView(
                 kind: ActiveUnitOrderKindView.other,
@@ -55,6 +73,7 @@ final class UnitActionToolbarFixture {
     controller = MapPresentationController.fromCoordinator(harness.controller);
   }
 
+  VisibleUnitKind _kind = VisibleUnitKind.commander;
   final harness = UnitActionIntentFixture();
   late final MapPresentationController controller;
 
@@ -62,19 +81,21 @@ final class UnitActionToolbarFixture {
   UnitActionOptionsView get options => ready.interaction.actionDeck!.options!;
   UnitActionIntentSession get actions => harness.actions;
 
-  Future<void> pump(WidgetTester tester) async {
+  Future<void> pump(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) async {
     addTearDown(controller.dispose);
     final frames = SpriteFrames.createScope();
     addTearDown(frames.dispose);
     await tester.runAsync(
-      () => frames.preload([
-        MapSpriteCatalog.idleUnitSequence(VisibleUnitKind.commander).frame(0),
-      ]),
+      () => frames.preload([MapSpriteCatalog.idleUnitSequence(_kind).frame(0)]),
     );
     await controller.load();
     await tester.pumpWidget(
       LocalizedTestApp(
         theme: AonwTheme.dark,
+        locale: locale,
         home: Scaffold(
           body: ListenableBuilder(
             listenable: controller,

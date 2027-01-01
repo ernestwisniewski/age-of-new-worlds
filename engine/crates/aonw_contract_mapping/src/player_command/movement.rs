@@ -97,18 +97,6 @@ pub(super) fn decode<R>(
                 crate::decode_troop(troop_kind),
             )))
         }),
-        ClientCommandDto::CancelUnitAction {
-            expected_revision,
-            unit_id,
-        } => unit_action(unit_id, expected_revision, apply, UnitActionKind::Cancel),
-        ClientCommandDto::SkipUnitTurn {
-            expected_revision,
-            unit_id,
-        } => unit_action(unit_id, expected_revision, apply, UnitActionKind::Skip),
-        ClientCommandDto::FortifyUnit {
-            expected_revision,
-            unit_id,
-        } => unit_action(unit_id, expected_revision, apply, UnitActionKind::Fortify),
         _ => unreachable!("movement decoder receives only movement commands"),
     }
 }
@@ -131,25 +119,48 @@ fn merchant<R>(
     Ok(apply(&unit, &city))
 }
 
-#[derive(Clone, Copy)]
-enum UnitActionKind {
-    Cancel,
-    Skip,
-    Fortify,
-}
-
-fn unit_action<R>(
-    unit_id: String,
-    expected_revision: u64,
+pub(super) fn decode_unit_action<R>(
+    command: ClientCommandDto,
     apply: impl for<'command> FnOnce(PlayerCommand<'command>) -> R,
-    kind: UnitActionKind,
 ) -> Result<R, PlayerCommandMappingError> {
-    unit(unit_id, |unit| {
-        let command = UnitActionCommand::new(expected_revision, unit);
-        apply(match kind {
-            UnitActionKind::Cancel => PlayerCommand::CancelUnitAction(command),
-            UnitActionKind::Skip => PlayerCommand::SkipUnitTurn(command),
-            UnitActionKind::Fortify => PlayerCommand::FortifyUnit(command),
-        })
-    })
+    let unit;
+    let action = match command {
+        ClientCommandDto::CancelUnitAction {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::CancelUnitAction(UnitActionCommand::new(expected_revision, &unit))
+        }
+        ClientCommandDto::SkipUnitTurn {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::SkipUnitTurn(UnitActionCommand::new(expected_revision, &unit))
+        }
+        ClientCommandDto::FortifyUnit {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::FortifyUnit(UnitActionCommand::new(expected_revision, &unit))
+        }
+        ClientCommandDto::PillageRoad {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::PillageRoad(UnitActionCommand::new(expected_revision, &unit))
+        }
+        ClientCommandDto::RepairRoad {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::RepairRoad(UnitActionCommand::new(expected_revision, &unit))
+        }
+        _ => unreachable!("unit action decoder receives only routine unit commands"),
+    };
+    Ok(apply(action))
 }

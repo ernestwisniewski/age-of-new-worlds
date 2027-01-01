@@ -5,7 +5,8 @@ use std::{fmt, fs};
 use aonw_content::RulesetDefinition;
 use aonw_contract_mapping::{
     canonicalize_game_state, decode_city_building, decode_city_project, decode_city_specialization,
-    decode_city_wonder, decode_game_state, decode_troop, decode_unit_kind, encode_game_state,
+    decode_city_wonder, decode_client_player_command, decode_game_state, decode_troop,
+    decode_unit_kind, encode_game_state,
 };
 use aonw_contracts::{GameStateDto, ReplayCommandDto};
 use aonw_domain::{CityConquestAction, CityId, HexCoord, PlayerId, UnitId};
@@ -13,7 +14,7 @@ use aonw_engine::{
     AssignMerchantTradeRouteCommand, AttackHexCommand, AutoExploreUnitCommand, DetachTroopCommand,
     EngineContext, GameEngine, MoveMerchantToCityCommand, MoveUnitCommand, PlayerCommand,
     RushProductionCommand, SetCitySpecializationCommand, StartBuildingCommand,
-    StartCityProjectCommand, StartUnitProductionCommand, StartWonderCommand, UnitActionCommand,
+    StartCityProjectCommand, StartUnitProductionCommand, StartWonderCommand,
 };
 use aonw_testkit::{
     CanonicalFixtureExecutor, CanonicalFixtureInput, CanonicalFixtureLoader,
@@ -323,36 +324,17 @@ fn apply_command(
             unit_id,
             troop_kind,
         } => apply_detachment(state, context, *expected_revision, unit_id, *troop_kind),
-        ReplayCommandDto::CancelUnitAction {
-            expected_revision,
-            unit_id,
-        } => apply_unit_action(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            FixtureUnitAction::Cancel,
-        ),
-        ReplayCommandDto::SkipUnitTurn {
-            expected_revision,
-            unit_id,
-        } => apply_unit_action(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            FixtureUnitAction::Skip,
-        ),
-        ReplayCommandDto::FortifyUnit {
-            expected_revision,
-            unit_id,
-        } => apply_unit_action(
-            state,
-            context,
-            *expected_revision,
-            unit_id,
-            FixtureUnitAction::Fortify,
-        ),
+        command @ (ReplayCommandDto::CancelUnitAction { .. }
+        | ReplayCommandDto::SkipUnitTurn { .. }
+        | ReplayCommandDto::FortifyUnit { .. }
+        | ReplayCommandDto::PillageRoad { .. }
+        | ReplayCommandDto::RepairRoad { .. }) => {
+            decode_client_player_command(command.clone(), context.actor_player_id(), |action| {
+                GameEngine::apply_player_owned(state, context, action)
+            })
+            .map_err(display_error)?
+            .map_err(display_error)
+        }
         command @ (ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }) => {
             turn::apply(state, context, command)
         }
@@ -416,30 +398,6 @@ fn apply_merchant_command(
             &unit_id,
             &city_id,
         ))
-    };
-    GameEngine::apply_player_owned(state, context, command).map_err(display_error)
-}
-
-#[derive(Clone, Copy)]
-enum FixtureUnitAction {
-    Cancel,
-    Skip,
-    Fortify,
-}
-
-fn apply_unit_action(
-    state: aonw_domain::GameState,
-    context: EngineContext<'_>,
-    expected_revision: u64,
-    unit_id: &str,
-    action: FixtureUnitAction,
-) -> Result<aonw_engine::DomainTransition, ExecutionError> {
-    let unit_id = UnitId::new(unit_id).map_err(display_error)?;
-    let command = UnitActionCommand::new(expected_revision, &unit_id);
-    let command = match action {
-        FixtureUnitAction::Cancel => PlayerCommand::CancelUnitAction(command),
-        FixtureUnitAction::Skip => PlayerCommand::SkipUnitTurn(command),
-        FixtureUnitAction::Fortify => PlayerCommand::FortifyUnit(command),
     };
     GameEngine::apply_player_owned(state, context, command).map_err(display_error)
 }

@@ -6,7 +6,7 @@ use crate::{ArmySupply, ArmySupplyStatus, army_supply::ArmySupplyResolver};
 const FRONT: HexCoord = HexCoord::new(3, 1);
 const REMOTE: HexCoord = HexCoord::new(4, 1);
 
-fn terrain(ocean: &[HexCoord]) -> MapDefinition {
+pub(super) fn terrain(ocean: &[HexCoord]) -> MapDefinition {
     let mut tiles = Vec::new();
     for row in 0..5 {
         for col in 0..7 {

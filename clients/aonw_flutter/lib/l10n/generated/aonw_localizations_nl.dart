@@ -1856,6 +1856,20 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get pillageRoad => 'Weg plunderen';
+
+  @override
+  String get repairRoad => 'Weg herstellen';
+
+  @override
+  String get pillageRoadEffect =>
+      'Tot de reparatie versnelt dit wegdeel de verplaatsing niet meer en stopt de aanvoer hier. De vijand kan via andere routes bevoorraad blijven. Tegelverbeteringen blijven intact.';
+
+  @override
+  String get repairRoadEffect =>
+      'Dit wegdeel versnelt de verplaatsing weer. De bevoorrading kan hervatten als de route naar je stad vrij is.';
+
+  @override
   String get workerRoadPlan => 'Weg naar een stad plannen';
 
   @override

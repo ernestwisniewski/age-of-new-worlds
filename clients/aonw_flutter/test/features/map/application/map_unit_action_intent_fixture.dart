@@ -128,6 +128,7 @@ final class UnitActionIntentMap implements MapSessionPort {
 final class UnitActionIntentSession implements UnitActionSessionPort {
   SessionStampView stamp = testSessionStamp();
   bool enabled = true;
+  UnitActionKindView? roadAction;
   UnitAttackOptionsView attack = const UnitAttackOptionsView.unavailable();
   final repeatedOptions = <String, UnitActionOptionsView>{};
   final queries = <UnitActionOptionsView>[];
@@ -152,6 +153,7 @@ final class UnitActionIntentSession implements UnitActionSessionPort {
           stamp: stamp,
           unitId: unitId,
           enabled: enabled,
+          roadAction: roadAction,
           attack: attack,
           hasCancelableOrder: true,
         );

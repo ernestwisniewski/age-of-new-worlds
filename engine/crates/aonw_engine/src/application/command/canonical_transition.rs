@@ -3,6 +3,51 @@ use aonw_domain::GameState;
 
 use super::CanonicalEngineError;
 use crate::application::{DomainEvent, DomainTransition, ExecutionEvidence};
+use crate::unit_action::{UnitActionKind, apply_unit_action};
+use crate::{EngineContext, UnitActionCommand};
+
+pub(super) fn apply_canonical_unit_action(
+    state: GameState,
+    context: EngineContext<'_>,
+    command: UnitActionCommand<'_>,
+    kind: UnitActionKind,
+    map_hash: ContentHash,
+    ruleset_hash: ContentHash,
+) -> Result<DomainTransition, CanonicalEngineError> {
+    let update = match apply_unit_action(&state, context, command, kind) {
+        Ok(update) => update,
+        Err(rejection) => {
+            return Ok(DomainTransition::rejected(
+                state,
+                rejection.code(),
+                map_hash,
+                ruleset_hash,
+            ));
+        }
+    };
+    let next_state = match kind {
+        UnitActionKind::Road(condition) => state.into_after_road_action(
+            update.revision,
+            update.unit,
+            update.interaction,
+            condition,
+        ),
+        _ => state.into_after_unit_action(
+            update.revision,
+            update.unit,
+            update.interaction,
+            update.cancelled_excavation,
+        ),
+    }
+    .map_err(CanonicalEngineError::State)?;
+    Ok(DomainTransition::accepted(
+        next_state,
+        Box::new([]),
+        None,
+        map_hash,
+        ruleset_hash,
+    ))
+}
 
 pub(super) fn apply_artifact(
     state: GameState,

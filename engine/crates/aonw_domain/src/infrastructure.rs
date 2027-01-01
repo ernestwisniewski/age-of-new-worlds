@@ -113,6 +113,14 @@ impl InfrastructureState {
         &self.transport_network
     }
 
+    pub(crate) fn set_road_condition(
+        &mut self,
+        coordinate: HexCoord,
+        condition: crate::TransportCondition,
+    ) -> Result<(), crate::GameStateBuildError> {
+        self.transport_network.set_condition(coordinate, condition)
+    }
+
     /// Validates map and entity references against the containing game state.
     ///
     /// # Errors

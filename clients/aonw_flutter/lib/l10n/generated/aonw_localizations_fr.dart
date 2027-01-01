@@ -1862,6 +1862,20 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get pillageRoad => 'Piller la route';
+
+  @override
+  String get repairRoad => 'Réparer la route';
+
+  @override
+  String get pillageRoadEffect =>
+      'Jusqu’à sa réparation, ce tronçon ne facilitera plus les déplacements et ne transportera plus de ravitaillement. L’ennemi peut rester ravitaillé par d’autres routes. Les aménagements de la case resteront intacts.';
+
+  @override
+  String get repairRoadEffect =>
+      'Ce tronçon facilitera à nouveau les déplacements. Le ravitaillement pourra reprendre si la voie vers votre ville est libre.';
+
+  @override
   String get workerRoadPlan => 'Planifier une route vers une ville';
 
   @override

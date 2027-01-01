@@ -225,10 +225,30 @@ name or the coordinates of a visible blockade to find it on the map.
   to a player at war with you. The blockade ends when the unit leaves,
   falls out of sight or peace returns. A second route can keep your cities
   connected throughout a blockade.
+- **An amber break** near the bottom of a hex marks a pillaged road.
+  The damage remains after the attacker leaves or the war ends.
 
 You can see your own roads through fog. Other players' roads appear only
 in sight and never show their network status. Hidden units cannot cause a
 [blockade](../../engine/crates/aonw_engine/src/road_network.rs).
+
+## Pillaging and repairing roads
+
+Move a land combat unit onto an operational road built by a player you
+are at war with. Choose **Pillage road** and review the hex and movement
+cost before confirming. The damaged segment immediately loses its movement
+discount for everyone. It can no longer connect cities or deliver supplies.
+An alternative route can keep the enemy's network running.
+
+To restore a road you built, send a worker onto the damaged hex and
+confirm **Repair road**. The segment works immediately. A blockade or
+another damaged segment elsewhere can still interrupt the connection.
+You can repair roads in peacetime.
+
+Both orders require an idle unit with movement left and the tile in
+sight. Each spends all remaining movement. Repair costs no improvement
+charge. Neither action changes the builder, removes a farm or mine,
+or awards loot.
 
 ## Moving on a road
 
@@ -238,3 +258,7 @@ Even an isolated road can save movement. A blockade interrupts city
 traffic while leaving the [movement cost](../../engine/crates/aonw_engine/src/movement/cost.rs)
 unchanged. Terrain and units can still block entry. Ships and aircraft
 receive no road discount.
+
+On explored terrain, previews use the current movement discount even
+when the road is outside your sight. A changing route cost can therefore
+hint at damage or repairs before you see a foreign road again.

@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/unit_actions/infrastructure/unit_action_options_view_mapper.dart';
 import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_options_view.dart';
+import 'package:aonw_flutter/features/unit_actions/read_model/unit_action_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,6 +20,7 @@ void main() {
   _activeUnitOrderMapperCases();
   _armySupplyMapperCases();
   _armySupplyMapMapperCases();
+  _roadActionMapperCases();
 
   test(
     'maps authoritative blockers, cancel state and exact movement scale',
@@ -155,6 +157,8 @@ AonwUnitActionOptionsResult _wire({
   String unitId = 'preview-commander',
   AonwSessionStamp? stamp,
   bool canFortify = true,
+  bool canPillageRoad = false,
+  bool canRepairRoad = false,
   AonwCommandRejectionCode? fortifyBlocker,
   bool canCancel = true,
   AonwCommandRejectionCode? cancelBlocker,
@@ -181,6 +185,8 @@ AonwUnitActionOptionsResult _wire({
       ),
   unitId: unitId,
   canFortify: canFortify,
+  canPillageRoad: canPillageRoad,
+  canRepairRoad: canRepairRoad,
   canSkip: true,
   canCancel: canCancel,
   canHeal: canHeal,
@@ -207,3 +213,72 @@ AonwUnitActionOptionsResult _wire({
 );
 
 PlayerMapView _player() => testMapScene(units: [testVisibleUnit()]).player;
+
+void _roadActionMapperCases() {
+  for (final (kind, condition, action) in [
+    (
+      VisibleUnitKind.worker,
+      TransportConditionView.pillaged,
+      UnitActionKindView.repairRoad,
+    ),
+    (
+      VisibleUnitKind.warrior,
+      TransportConditionView.operational,
+      UnitActionKindView.pillageRoad,
+    ),
+  ]) {
+    test('only maps ${action.name} on the expected road', () {
+      final unit = testVisibleUnit(kind: kind, movementUnits: 7);
+      UnitActionOptionsView map({
+        bool repair = false,
+        bool pillage = false,
+        bool missing = false,
+        RoadNetworkStatusView? network,
+      }) {
+        final scene = testMapScene(
+          units: [unit],
+          roads: [
+            if (!missing)
+              RoadView(
+                coordinate: unit.coordinate,
+                condition: condition,
+                network: network,
+              ),
+          ],
+        );
+        return const UnitActionOptionsViewMapper().options(
+          _wire(
+            canPillageRoad: pillage,
+            canRepairRoad: repair,
+            isTurnSkipped: false,
+            hasCancelableOrder: false,
+          ),
+          unitId: unit.id,
+          expectedPlayer: scene.player,
+          map: scene.map,
+        );
+      }
+
+      final repair = action == UnitActionKindView.repairRoad;
+      expect(map().roadAction, isNull);
+      expect(map(repair: repair, pillage: !repair).permits(action), isTrue);
+      expect(
+        () => map(repair: !repair, pillage: repair),
+        throwsFormatException,
+      );
+      expect(() => map(repair: true, pillage: true), throwsFormatException);
+      expect(
+        () => map(
+          repair: repair,
+          pillage: !repair,
+          network: RoadNetworkStatusView.connected,
+        ),
+        throwsFormatException,
+      );
+      expect(
+        () => map(repair: repair, pillage: !repair, missing: true),
+        throwsFormatException,
+      );
+    });
+  }
+}

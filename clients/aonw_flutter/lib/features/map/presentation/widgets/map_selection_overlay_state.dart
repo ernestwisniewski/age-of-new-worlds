@@ -20,6 +20,7 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
   FocusNode? _attackFocusBaseline;
   bool _attackFocusWatching = false;
   late Object _selectionIdentity;
+  bool _confirmingRoad = false;
 
   MapScene get scene => widget.scene;
   MapInteractionState get interaction => widget.interaction;
@@ -229,7 +230,12 @@ final class _MapSelectionOverlayState extends State<MapSelectionOverlay>
     };
     return (action) {
       final intent = intents[action];
-      if (intent != null) controller.executeUnitActionIntent(intent: intent);
+      if (!mounted || intent == null) return;
+      if (action.affectsRoad) {
+        unawaited(_confirmRoadAction(intent));
+      } else {
+        controller.executeUnitActionIntent(intent: intent);
+      }
     };
   }
 

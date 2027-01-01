@@ -772,6 +772,10 @@
       }
     }
   },
+  "pillageRoad": "Straße plündern",
+  "repairRoad": "Straße reparieren",
+  "pillageRoadEffect": "Bis zur Reparatur entfällt hier der Bewegungsvorteil und der Nachschub fällt aus. Der Gegner kann über andere Routen versorgt bleiben. Feldverbesserungen bleiben erhalten.",
+  "repairRoadEffect": "Dieser Abschnitt beschleunigt die Bewegung wieder. Bei einer offenen Verbindung zu deiner Stadt kann der Nachschub zurückkehren.",
   "workerRoadPlan": "Straße zur Stadt planen",
   "workerRoadChoose": "Zielstadt wählen",
   "workerRoadConfirm": "Bau beginnen",

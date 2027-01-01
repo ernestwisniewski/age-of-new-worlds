@@ -17,6 +17,39 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/map_test_fixture.dart';
 
 void main() {
+  test('a broken segment remains visible until repaired or hidden', () async {
+    final layer = MapWorkerInfrastructureLayerComponent();
+    final cache = MapStaticRenderCache.build(testMapScene().map);
+    MapRenderSnapshot? previous;
+    Future<Set<int>> update(TransportConditionView? condition) async {
+      final next = _snapshot(
+        testMapScene(
+          roads: [
+            if (condition != null)
+              RoadView(coordinate: (col: 1, row: 0), condition: condition),
+          ],
+        ),
+      );
+      layer.applyPatch(FlameScenePatch.between(previous, next), cache);
+      previous = next;
+      return _colors(layer);
+    }
+
+    final broken = await update(TransportConditionView.pillaged);
+    expect(layer.isVisible, isTrue);
+    expect(layer.debugRoadPathMetricCount, 0);
+    expect(broken, contains(MapPalette.roadDamage.toARGB32()));
+    expect(broken, isNot(contains(MapPalette.roadBlockade.toARGB32())));
+    expect(await update(TransportConditionView.pillaged), broken);
+    expect(layer.debugRoadGeometryBuildCount, 1);
+    final repaired = await update(TransportConditionView.operational);
+    expect(layer.debugRoadPathMetricCount, 1);
+    expect(repaired, isNot(contains(MapPalette.roadDamage.toARGB32())));
+    expect(await update(TransportConditionView.pillaged), broken);
+    expect(await update(null), isEmpty);
+    expect(layer.isVisible, isFalse);
+  });
+
   test(
     'network-only changes rebuild visible markings and clear stale colors',
     () async {
@@ -181,7 +214,7 @@ void main() {
       expect(layer.debugRoadPathMetricCount, 0);
       expect(layer.debugCreatedCount, 2);
       expect(layer.debugUpdatedCount, 2);
-      expect(layer.debugSharedPaintCount, 12);
+      expect(layer.debugSharedPaintCount, 14);
 
       game.replaceScene(
         _snapshot(

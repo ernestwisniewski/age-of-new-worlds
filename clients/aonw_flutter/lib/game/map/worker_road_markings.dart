@@ -1,6 +1,6 @@
 part of 'worker_infrastructure_layer.dart';
 
-enum _RoadStroke { road, dashes, link, blockade }
+enum _RoadStroke { road, dashes, link, blockade, damage }
 
 final _roadPasses = [
   (_RoadStroke.road, _roadPaint(MapPalette.roadEdge, 9)),
@@ -9,6 +9,8 @@ final _roadPasses = [
   (_RoadStroke.link, _roadPaint(MapPalette.roadConnected, 2.5)),
   (_RoadStroke.blockade, _roadPaint(MapPalette.roadEdge, 5)),
   (_RoadStroke.blockade, _roadPaint(MapPalette.roadBlockade, 3)),
+  (_RoadStroke.damage, _roadPaint(MapPalette.roadEdge, 7)),
+  (_RoadStroke.damage, _roadPaint(MapPalette.roadDamage, 3.5)),
 ];
 
 ui.Paint _roadPaint(ui.Color color, double width) => ui.Paint()
@@ -24,6 +26,23 @@ final class _RoadPaths {
   final regions = MapPathRegionBuilder<_RoadStroke>(padding: 10);
   final roadPath = ui.Path();
   final markingPath = ui.Path();
+
+  // Keep the broken line below the unit and improvement sprites. It is
+  // independent of the road edges, including on an isolated damaged hex.
+  void addDamage(ui.Offset center) {
+    final x = center.dx;
+    final y = center.dy + 37;
+    final fracture = ui.Path()
+      ..moveTo(x - 15, y)
+      ..lineTo(x - 7, y)
+      ..moveTo(x + 2, y - 7)
+      ..lineTo(x - 2, y)
+      ..lineTo(x + 2, y)
+      ..lineTo(x - 2, y + 7)
+      ..moveTo(x + 7, y)
+      ..lineTo(x + 15, y);
+    regions.add(_RoadStroke.damage, fracture);
+  }
 
   void add(
     ui.Offset start,

@@ -1,4 +1,4 @@
-use aonw_domain::{GameState, HexCoord, MovementUnits, Unit, UnitId, UnitPosture};
+use aonw_domain::{GameState, HexCoord, MovementUnits, TransportCondition, Unit, UnitId};
 
 use crate::{CommandRejectionCode, EngineContext, GameEngine, worker::WorkerCancellationKind};
 
@@ -65,6 +65,10 @@ pub struct UnitActionOptions {
     pub attack: UnitAttackOptions,
     /// Current fortification command passes canonical preconditions.
     pub can_fortify: bool,
+    /// A land combat unit can damage the road under it this turn.
+    pub can_pillage_road: bool,
+    /// A worker can restore the road under it this turn.
+    pub can_repair_road: bool,
     /// Current skip command passes canonical preconditions.
     pub can_skip: bool,
     /// Current cancellation command passes canonical preconditions.
@@ -152,6 +156,8 @@ fn options(
     let fortify_rejection_code = rejection(crate::unit_action::UnitActionKind::Fortify);
     let skip_rejection_code = rejection(crate::unit_action::UnitActionKind::Skip);
     let cancel_rejection_code = rejection(crate::unit_action::UnitActionKind::Cancel);
+    let can_change_road =
+        |condition| rejection(crate::unit_action::UnitActionKind::Road(condition)).is_none();
     let worker_rejection = |kind| {
         blocked.or_else(|| crate::worker::validate_cancellation(state, context, unit, kind).err())
     };
@@ -173,6 +179,8 @@ fn options(
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),
         can_fortify: fortify_rejection_code.is_none(),
+        can_pillage_road: can_change_road(TransportCondition::Pillaged),
+        can_repair_road: can_change_road(TransportCondition::Operational),
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
         can_heal: crate::unit_can_heal(state, context.ruleset(), unit),
@@ -189,29 +197,12 @@ fn options(
             WorkerCancellationKind::Assignment,
         ),
         is_turn_skipped: state.interaction().turn_skip_restore(unit.id()).is_some(),
-        has_cancelable_order: has_cancelable_order(state, unit),
+        has_cancelable_order: crate::unit_action::has_cancelable_order(state, unit),
         movement_units: unit.movement_units().get(),
         maximum_movement_units: crate::movement::unit_turn_allowance(context.ruleset(), unit)
             .map(MovementUnits::get),
         movement_units_per_point: MovementUnits::PER_POINT,
     }
-}
-
-fn has_cancelable_order(state: &GameState, unit: &Unit) -> bool {
-    unit.posture() != UnitPosture::Active
-        || unit.activity().blocks_manual_movement()
-        || unit.queued_path().is_some()
-        || unit.merchant_trade_route().is_some()
-        || state.interaction().turn_skip_restore(unit.id()).is_some()
-        || state
-            .interaction()
-            .pending()
-            .and_then(|pending| pending.unit_id())
-            == Some(unit.id())
-        || state
-            .interaction()
-            .city_founding_draft()
-            .is_some_and(|draft| draft.unit_id() == unit.id())
 }
 
 #[cfg(test)]

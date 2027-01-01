@@ -320,6 +320,19 @@ final class AonwClientRequest {
     _unitCommand('fortifyUnit', expectedRevision, unitId),
   );
 
+  factory AonwClientRequest.pillageRoad({
+    required int expectedRevision,
+    required String unitId,
+  }) => AonwClientRequest._(
+    _unitCommand('pillageRoad', expectedRevision, unitId),
+  );
+
+  factory AonwClientRequest.repairRoad({
+    required int expectedRevision,
+    required String unitId,
+  }) =>
+      AonwClientRequest._(_unitCommand('repairRoad', expectedRevision, unitId));
+
   factory AonwClientRequest.endTurn({required int expectedRevision}) =>
       AonwClientRequest._({
         'type': 'dispatch',
@@ -369,29 +382,20 @@ final class AonwClientRequest {
   String toJson() =>
       jsonEncode({'apiVersion': aonwClientApiVersion, 'request': request});
 
-  /// Encodes the closed player command carried by one dispatch request.
-  ///
-  /// Server transports use this to send the exact command shape accepted by
-  /// the local runtime without copying command-specific wire mapping.
-  String toPlayerCommandJson() {
-    final command = request['command'];
-    if (request['type'] != 'dispatch' || command is! Map<String, Object?>) {
-      throw StateError('The client request does not carry a player command.');
-    }
-    return jsonEncode(command);
-  }
+  /// Encodes the dispatch payload for the authoritative host.
+  String toPlayerCommandJson() =>
+      _playerPayload(request, 'dispatch', 'command');
 
-  /// Encodes the closed player query carried by one query request.
-  ///
-  /// Server transports use this to send the exact query shape accepted by the
-  /// local runtime without copying query-specific wire mapping.
-  String toPlayerQueryJson() {
-    final query = request['query'];
-    if (request['type'] != 'query' || query is! Map<String, Object?>) {
-      throw StateError('The client request does not carry a player query.');
-    }
-    return jsonEncode(query);
+  /// Encodes the query payload for the authoritative host.
+  String toPlayerQueryJson() => _playerPayload(request, 'query', 'query');
+}
+
+String _playerPayload(Map<String, Object?> request, String type, String field) {
+  final payload = request[field];
+  if (request['type'] != type || payload is! Map<String, Object?>) {
+    throw StateError('The client request does not carry a player $field.');
   }
+  return jsonEncode(payload);
 }
 
 final class AonwClientResponse {

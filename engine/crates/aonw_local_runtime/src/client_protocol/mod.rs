@@ -407,6 +407,8 @@ fn dispatch_command(runtime: &mut LocalRuntime, command: DecodedCommand) -> Clie
         DecodedCommand::Cancel(command) => runtime.cancel_unit_action(&command),
         DecodedCommand::Skip(command) => runtime.skip_unit_turn(&command),
         DecodedCommand::Fortify(command) => runtime.fortify_unit(&command),
+        DecodedCommand::PillageRoad(command) => runtime.pillage_road(&command),
+        DecodedCommand::RepairRoad(command) => runtime.repair_road(&command),
         DecodedCommand::EndTurn(command) => runtime.end_turn(command),
         DecodedCommand::SubmitTurn(command) => runtime.submit_turn(command),
     };

@@ -61,7 +61,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 68;
+pub const CLIENT_API_VERSION: u16 = 69;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

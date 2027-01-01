@@ -210,3 +210,4 @@ fn blockade_requires_current_sight_war_and_a_land_combat_unit() {
 }
 
 mod army_supply;
+mod warfare;

@@ -211,5 +211,13 @@ final class EngineUnitActionGateway {
       expectedRevision: expectedRevision,
       unitId: unitId,
     ),
+    UnitActionKindView.pillageRoad => AonwClientRequest.pillageRoad(
+      expectedRevision: expectedRevision,
+      unitId: unitId,
+    ),
+    UnitActionKindView.repairRoad => AonwClientRequest.repairRoad(
+      expectedRevision: expectedRevision,
+      unitId: unitId,
+    ),
   };
 }

@@ -1,8 +1,11 @@
-use aonw_domain::{ArtifactId, GameState, InteractionState, StateRevision, Unit, UnitId};
+use aonw_domain::{
+    ArtifactId, GameState, InteractionState, StateRevision, TransportCondition, Unit, UnitId,
+    UnitPosture,
+};
 
 use crate::{CommandRejectionCode, EngineContext};
 
-/// Revision-bound map-independent unit action.
+/// Revision-bound unit action at the current position.
 #[derive(Clone, Copy, Debug)]
 pub struct UnitActionCommand<'command> {
     expected_revision: u64,
@@ -37,9 +40,10 @@ pub(crate) enum UnitActionKind {
     Cancel,
     Skip,
     Fortify,
+    Road(TransportCondition),
 }
 
-/// Stable rejection for a map-independent unit action.
+/// Stable rejection for a unit action.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum UnitActionError {
     /// Command was planned against a different state revision.
@@ -48,7 +52,11 @@ pub enum UnitActionError {
     UnitNotFound,
     /// The actor cannot command the requested unit.
     UnitNotControlled,
-    /// The unit has an activity that prevents fortification.
+    /// The unit cannot act on the current road.
+    UnitUnavailable,
+    /// An immediate action requires remaining movement.
+    UnitExhausted,
+    /// A standing order or activity prevents the requested action.
     UnitBusy,
     /// The ruleset has no definition for the unit kind.
     UnitDefinitionMissing,
@@ -65,6 +73,8 @@ impl UnitActionError {
             Self::UnitNotFound => CommandRejectionCode::UnitNotFound,
             Self::UnitNotControlled => CommandRejectionCode::UnitNotControlled,
             Self::UnitBusy => CommandRejectionCode::UnitBusy,
+            Self::UnitUnavailable => CommandRejectionCode::UnitUnavailable,
+            Self::UnitExhausted => CommandRejectionCode::UnitExhausted,
             Self::UnitDefinitionMissing => CommandRejectionCode::UnitDefinitionMissing,
             Self::RevisionOverflow => CommandRejectionCode::StateRevisionOverflow,
         }
@@ -119,6 +129,11 @@ pub(crate) fn apply_unit_action(
             state.interaction().clone().after_skip(unit),
             None,
         ),
+        UnitActionKind::Road(_) => (
+            unit.after_road_action(),
+            state.interaction().clone().without_unit(unit.id()),
+            None,
+        ),
         UnitActionKind::Fortify => (
             unit.after_fortify(),
             state.interaction().clone().without_unit(unit.id()),
@@ -147,6 +162,9 @@ pub(crate) fn validate_unit_action(
     if !context.can_act() || unit.owner_player_id() != context.actor_player_id() {
         return Err(UnitActionError::UnitNotControlled);
     }
+    if let UnitActionKind::Road(condition) = kind {
+        validate_road_action(state, context, unit, condition)?;
+    }
     if matches!(kind, UnitActionKind::Fortify) && unit.activity().blocks_manual_movement() {
         return Err(UnitActionError::UnitBusy);
     }
@@ -159,6 +177,75 @@ pub(crate) fn validate_unit_action(
         return Err(UnitActionError::RevisionOverflow);
     }
     Ok(())
+}
+
+pub(crate) fn has_cancelable_order(state: &GameState, unit: &Unit) -> bool {
+    unit.posture() != UnitPosture::Active
+        || unit.activity().blocks_manual_movement()
+        || unit.queued_path().is_some()
+        || unit.merchant_trade_route().is_some()
+        || state.interaction().turn_skip_restore(unit.id()).is_some()
+        || state
+            .interaction()
+            .pending()
+            .and_then(|pending| pending.unit_id())
+            == Some(unit.id())
+        || state
+            .interaction()
+            .city_founding_draft()
+            .is_some_and(|draft| draft.unit_id() == unit.id())
+}
+
+fn validate_road_action(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+    condition: TransportCondition,
+) -> Result<(), UnitActionError> {
+    use aonw_domain::{DiplomaticRelationStatus, FogVisibility, UnitKind};
+
+    if has_cancelable_order(state, unit)
+        || state
+            .combat()
+            .intended_attacks()
+            .binary_search_by_key(&unit.id(), aonw_domain::IntendedAttack::attacker_unit_id)
+            .is_ok()
+    {
+        return Err(UnitActionError::UnitBusy);
+    }
+    if !unit.movement_units().is_positive() || unit.road_action_spent() {
+        return Err(UnitActionError::UnitExhausted);
+    }
+    let actor = unit.owner_player_id();
+    let hex = unit.position();
+    // Reject before inspecting a hidden road or the identity of its builder.
+    if state.fog_of_war().visibility(actor, hex) != FogVisibility::Visible {
+        return Err(UnitActionError::UnitUnavailable);
+    }
+    let road = state
+        .transport_network()
+        .at(hex)
+        .ok_or(UnitActionError::UnitUnavailable)?;
+    let builder = road.built_by_player_id();
+    let eligible = match condition {
+        TransportCondition::Pillaged => {
+            road.is_operational()
+                && builder != actor
+                && crate::road_network::land_combat_unit(context.ruleset(), unit)
+                && state
+                    .diplomacy()
+                    .relation_between(actor, builder)
+                    .is_some_and(|relation| relation.status() == DiplomaticRelationStatus::War)
+        }
+        TransportCondition::Operational => {
+            road.condition() == TransportCondition::Pillaged
+                && builder == actor
+                && unit.kind() == UnitKind::Worker
+        }
+    };
+    eligible
+        .then_some(())
+        .ok_or(UnitActionError::UnitUnavailable)
 }
 
 #[cfg(test)]

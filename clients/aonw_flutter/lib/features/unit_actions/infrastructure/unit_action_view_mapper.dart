@@ -38,24 +38,12 @@ final class UnitActionViewMapper {
 
   static UnitActionRejectionCodeView _rejectionCode(
     AonwCommandRejectionCode value,
-  ) => switch (value) {
-    AonwCommandRejectionCode.staleRevision =>
-      UnitActionRejectionCodeView.staleRevision,
-    AonwCommandRejectionCode.matchFinished =>
-      UnitActionRejectionCodeView.matchFinished,
-    AonwCommandRejectionCode.unitNotFound =>
-      UnitActionRejectionCodeView.unitNotFound,
-    AonwCommandRejectionCode.unitNotControlled =>
-      UnitActionRejectionCodeView.unitNotControlled,
-    AonwCommandRejectionCode.unitBusy => UnitActionRejectionCodeView.unitBusy,
-    AonwCommandRejectionCode.unitDefinitionMissing =>
-      UnitActionRejectionCodeView.unitDefinitionMissing,
-    AonwCommandRejectionCode.stateRevisionOverflow =>
-      UnitActionRejectionCodeView.stateRevisionOverflow,
-    _ => throw const FormatException(
+  ) => UnitActionRejectionCodeView.values.firstWhere(
+    (code) => code.wireCode == value.wireCode,
+    orElse: () => throw const FormatException(
       'Unit action returned an unrelated rejection code.',
     ),
-  };
+  );
 
   static void _validateStamp(
     AonwSessionStamp value, {

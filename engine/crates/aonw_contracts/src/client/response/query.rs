@@ -395,6 +395,10 @@ pub enum ClientQueryResultDto {
         attack: super::UnitAttackOptionsDto,
         /// Fortification passes current command preconditions.
         can_fortify: bool,
+        /// Pillaging the road at this unit's current position is legal.
+        can_pillage_road: bool,
+        /// Repairing the road at this unit's current position is legal.
+        can_repair_road: bool,
         /// Skip passes current command preconditions.
         can_skip: bool,
         /// Cancellation passes current command preconditions.

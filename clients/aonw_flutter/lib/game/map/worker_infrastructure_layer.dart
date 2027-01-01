@@ -118,7 +118,7 @@ final class MapWorkerInfrastructureLayerComponent extends Component
       roadsChanged = true;
     }
     if (roadsChanged) _rebuildRoadGeometry(cache);
-    isVisible = _improvements.isNotEmpty || _operationalRoadCount > 0;
+    isVisible = _improvements.isNotEmpty || _roads.isNotEmpty;
   }
 
   void _applyImprovementPatch(
@@ -199,7 +199,10 @@ final class MapWorkerInfrastructureLayerComponent extends Component
     final paths = _RoadPaths();
     _operationalRoadCount = 0;
     for (final road in _roads.values) {
-      if (road.condition != TransportConditionView.operational) continue;
+      if (road.condition == TransportConditionView.pillaged) {
+        paths.addDamage(_center(cache, road.coordinate));
+        continue;
+      }
       _operationalRoadCount++;
       _addRoad(paths, cache, road);
     }

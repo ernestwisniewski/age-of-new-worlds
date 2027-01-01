@@ -2218,6 +2218,30 @@ abstract class AonwLocalizations {
   /// **'{reason, select, unavailable{Unavailable here} notControlled{Outside city territory} cityCenter{City center} alreadyImproved{Already improved} requiresResearch{Research required} requiresTerrain{Unsuitable terrain} requiresRiver{River required} requiresResource{Required resource missing} other{Unavailable here}}'**
   String workerImprovementBlock(String reason);
 
+  /// No description provided for @pillageRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Pillage road'**
+  String get pillageRoad;
+
+  /// No description provided for @repairRoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair road'**
+  String get repairRoad;
+
+  /// No description provided for @pillageRoadEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This segment will stop carrying supplies and speeding up movement until repaired. Other routes may keep the enemy supplied. Tile improvements stay intact.'**
+  String get pillageRoadEffect;
+
+  /// No description provided for @repairRoadEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'This segment will speed up movement again. Supplies can return if there is an open route to your city.'**
+  String get repairRoadEffect;
+
   /// No description provided for @workerRoadPlan.
   ///
   /// In en, this message translates to:

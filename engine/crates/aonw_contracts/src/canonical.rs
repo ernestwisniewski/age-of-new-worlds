@@ -167,6 +167,8 @@ pub struct UnitDto {
     pub movement_units: u32,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub fuel_limited: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub road_action_spent: bool,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",

@@ -125,6 +125,8 @@ pub(crate) enum RuntimeUnitActionKind {
     Cancel,
     Skip,
     Fortify,
+    PillageRoad,
+    RepairRoad,
 }
 
 /// Complete local result of one authoritative command dispatch.
@@ -345,27 +347,43 @@ pub(crate) fn dispatch_unit_action(
     command: &UnitActionRequest,
     kind: RuntimeUnitActionKind,
 ) -> Result<CommandResult, RuntimeError> {
-    let engine_command = UnitActionCommand::new(command.expected_revision, &command.unit_id);
+    let expected_revision = command.expected_revision;
+    let unit_id = command.unit_id.as_str().to_owned();
+    let engine_command = UnitActionCommand::new(expected_revision, &command.unit_id);
     let (player_command, replay_command) = match kind {
         RuntimeUnitActionKind::Cancel => (
             PlayerCommand::CancelUnitAction(engine_command),
             ReplayCommandDto::CancelUnitAction {
-                expected_revision: command.expected_revision,
-                unit_id: command.unit_id.as_str().to_owned(),
+                expected_revision,
+                unit_id,
             },
         ),
         RuntimeUnitActionKind::Skip => (
             PlayerCommand::SkipUnitTurn(engine_command),
             ReplayCommandDto::SkipUnitTurn {
-                expected_revision: command.expected_revision,
-                unit_id: command.unit_id.as_str().to_owned(),
+                expected_revision,
+                unit_id,
             },
         ),
         RuntimeUnitActionKind::Fortify => (
             PlayerCommand::FortifyUnit(engine_command),
             ReplayCommandDto::FortifyUnit {
-                expected_revision: command.expected_revision,
-                unit_id: command.unit_id.as_str().to_owned(),
+                expected_revision,
+                unit_id,
+            },
+        ),
+        RuntimeUnitActionKind::PillageRoad => (
+            PlayerCommand::PillageRoad(engine_command),
+            ReplayCommandDto::PillageRoad {
+                expected_revision,
+                unit_id,
+            },
+        ),
+        RuntimeUnitActionKind::RepairRoad => (
+            PlayerCommand::RepairRoad(engine_command),
+            ReplayCommandDto::RepairRoad {
+                expected_revision,
+                unit_id,
             },
         ),
     };

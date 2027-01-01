@@ -93,9 +93,11 @@ pub fn decode_client_player_command<R>(
         | ClientCommandDto::AutoExploreUnit { .. }
         | ClientCommandDto::AssignMerchantTradeRoute { .. }
         | ClientCommandDto::MoveMerchantToCity { .. }
-        | ClientCommandDto::DetachTroop { .. }
-        | ClientCommandDto::CancelUnitAction { .. }
+        | ClientCommandDto::DetachTroop { .. }) => movement::decode(command, apply),
+        command @ (ClientCommandDto::CancelUnitAction { .. }
         | ClientCommandDto::SkipUnitTurn { .. }
-        | ClientCommandDto::FortifyUnit { .. }) => movement::decode(command, apply),
+        | ClientCommandDto::FortifyUnit { .. }
+        | ClientCommandDto::PillageRoad { .. }
+        | ClientCommandDto::RepairRoad { .. }) => movement::decode_unit_action(command, apply),
     }
 }

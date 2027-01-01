@@ -1832,6 +1832,20 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get pillageRoad => 'Splądruj drogę';
+
+  @override
+  String get repairRoad => 'Napraw drogę';
+
+  @override
+  String get pillageRoadEffect =>
+      'Do czasu naprawy ten odcinek przestanie przyspieszać ruch i dostarczać zaopatrzenie. Wróg może nadal korzystać z innych tras. Ulepszenia pola pozostaną nienaruszone.';
+
+  @override
+  String get repairRoadEffect =>
+      'Ten odcinek znów przyspieszy ruch. Zaopatrzenie może wrócić, jeśli droga do twojego miasta będzie przejezdna.';
+
+  @override
   String get workerRoadPlan => 'Zaplanuj drogę do miasta';
 
   @override

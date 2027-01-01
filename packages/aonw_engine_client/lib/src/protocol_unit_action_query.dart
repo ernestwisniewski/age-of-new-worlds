@@ -23,6 +23,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.maximumMovementUnits,
     required this.movementUnitsPerPoint,
     required this.attack,
+    this.canPillageRoad = false,
+    this.canRepairRoad = false,
     this.supply,
     this.supplyMap,
   });
@@ -46,6 +48,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: unitId,
       canFortify: readBool(value['canFortify'], 'fortification availability'),
+      canPillageRoad: readBool(value['canPillageRoad'], 'road pillage'),
+      canRepairRoad: readBool(value['canRepairRoad'], 'road repair'),
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
@@ -89,6 +93,8 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final AonwSessionStamp stamp;
   final String unitId;
   final bool canFortify;
+  final bool canPillageRoad;
+  final bool canRepairRoad;
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
@@ -162,6 +168,8 @@ const _unitActionOptionFields = {
   'stamp',
   'unitId',
   'canFortify',
+  'canPillageRoad',
+  'canRepairRoad',
   'canSkip',
   'canCancel',
   'canHeal',

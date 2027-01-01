@@ -4,7 +4,7 @@ use aonw_domain::{
     PlayerPair,
 };
 
-fn occupied_road(visible: bool) -> support::Fixture {
+pub(super) fn occupied_road(visible: bool) -> support::Fixture {
     use TransportCondition::Operational;
     let mut fixture = garrison(Operational, Operational, 3);
     let state = &fixture.state;

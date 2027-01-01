@@ -772,6 +772,10 @@
       }
     }
   },
+  "pillageRoad": "Piller la route",
+  "repairRoad": "Réparer la route",
+  "pillageRoadEffect": "Jusqu’à sa réparation, ce tronçon ne facilitera plus les déplacements et ne transportera plus de ravitaillement. L’ennemi peut rester ravitaillé par d’autres routes. Les aménagements de la case resteront intacts.",
+  "repairRoadEffect": "Ce tronçon facilitera à nouveau les déplacements. Le ravitaillement pourra reprendre si la voie vers votre ville est libre.",
   "workerRoadPlan": "Planifier une route vers une ville",
   "workerRoadChoose": "Choisir la destination",
   "workerRoadConfirm": "Lancer les travaux",

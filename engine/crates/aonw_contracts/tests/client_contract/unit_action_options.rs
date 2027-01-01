@@ -21,9 +21,40 @@ fn routine_action_query_documents_round_trip_exactly() {
 }
 
 #[test]
+fn road_actions_bind_only_the_unit_and_revision() {
+    for name in ["pillageRoad", "repairRoad"] {
+        let request = json!({
+            "apiVersion": CLIENT_API_VERSION,
+            "request": {
+                "type": "dispatch",
+                "command": {"type": name, "expectedRevision": 7, "unitId": "unit-1"}
+            }
+        });
+        let parsed = ClientRequestDto::from_json(&request.to_string()).unwrap();
+        assert_eq!(
+            serde_json::from_str::<Value>(&parsed.to_json().unwrap()).unwrap(),
+            request
+        );
+        for field in ["unitId", "expectedRevision"] {
+            let mut missing = request.clone();
+            missing["request"]["command"]
+                .as_object_mut()
+                .unwrap()
+                .remove(field);
+            assert!(ClientRequestDto::from_json(&missing.to_string()).is_err());
+        }
+        let mut remote = request;
+        remote["request"]["command"]["target"] = json!({"col": 9, "row": 8});
+        assert!(ClientRequestDto::from_json(&remote.to_string()).is_err());
+    }
+}
+
+#[test]
 fn routine_action_result_requires_every_fact_and_exact_wire_types() {
     for (field, invalid) in [
         ("canFortify", json!(1)),
+        ("canPillageRoad", json!(1)),
+        ("canRepairRoad", json!("true")),
         ("canSkip", json!(1)),
         ("canCancel", json!(1)),
         ("canHeal", json!(1)),

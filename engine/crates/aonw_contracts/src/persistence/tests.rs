@@ -43,7 +43,13 @@ fn strict_replay_codec_rejects_unknown_and_duplicate_fields() {
 
 #[test]
 fn every_unit_action_command_has_a_strict_wire_shape() {
-    for kind in ["cancelUnitAction", "skipUnitTurn", "fortifyUnit"] {
+    for kind in [
+        "cancelUnitAction",
+        "skipUnitTurn",
+        "fortifyUnit",
+        "pillageRoad",
+        "repairRoad",
+    ] {
         let json = format!(r#"{{"type":"{kind}","expectedRevision":7,"unitId":"unit-1"}}"#);
         assert!(serde_json::from_str::<ReplayCommandDto>(&json).is_ok());
         let unknown = json.replacen('}', ",\"unknown\":true}", 1);

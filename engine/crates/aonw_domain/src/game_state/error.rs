@@ -11,6 +11,8 @@ pub enum GameStateBuildError {
     DuplicateUnitId(UnitId),
     /// A requested unit update does not belong to the aggregate.
     UnitNotFound(UnitId),
+    /// A requested condition update refers to a missing road.
+    RoadNotFound(HexCoord),
     /// A unit is outside the logical map.
     UnitOutOfBounds {
         /// Unit carrying the invalid position.
@@ -191,6 +193,12 @@ impl core::fmt::Display for GameStateBuildError {
         match self {
             Self::DuplicateUnitId(id) => write!(formatter, "duplicate unit id: {id}"),
             Self::UnitNotFound(id) => write!(formatter, "unit not found: {id}"),
+            Self::RoadNotFound(hex) => write!(
+                formatter,
+                "road not found at ({}, {})",
+                hex.col(),
+                hex.row()
+            ),
             Self::UnitOutOfBounds { unit_id, position } => write!(
                 formatter,
                 "unit {unit_id} is outside the map at ({}, {})",

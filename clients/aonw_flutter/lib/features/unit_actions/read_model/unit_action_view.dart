@@ -1,12 +1,23 @@
 import '../../map/read_model/player_map_view.dart';
 
-enum UnitActionKindView { cancel, skip, fortify }
+enum UnitActionKindView {
+  cancel,
+  skip,
+  fortify,
+  pillageRoad,
+  repairRoad;
+
+  bool get affectsRoad => this == pillageRoad || this == repairRoad;
+}
 
 enum UnitActionRejectionCodeView {
   staleRevision('stale_revision'),
   matchFinished('match_finished'),
   unitNotFound('unit_not_found'),
   unitNotControlled('unit_not_controlled'),
+  unitUnavailable('unit_unavailable'),
+  unitExhausted('unit_exhausted'),
+  turnPlayerNotActive('turn_player_not_active'),
   unitBusy('unit_busy'),
   unitDefinitionMissing('unit_definition_missing'),
   stateRevisionOverflow('state_revision_overflow');

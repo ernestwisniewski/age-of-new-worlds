@@ -138,6 +138,14 @@ Future<void> _dispatchFresh(
   final fresh = _entry(tester, action);
   fresh();
   fresh();
+  if (action.affectsRoad) {
+    await tester.pumpAndSettle();
+    expect(h.actions.commands, isEmpty);
+    final confirm = find.byKey(const ValueKey('road-action-confirm'));
+    expect(confirm, findsOneWidget);
+    await tester.tap(confirm);
+    await tester.pump();
+  }
   expect(h.actions.commands, hasLength(1));
   final command = h.actions.commands.single;
   expect(command.unitId, unitId);

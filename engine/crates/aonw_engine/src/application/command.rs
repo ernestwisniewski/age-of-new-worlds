@@ -1,8 +1,8 @@
 use aonw_content::ContentHash;
-use aonw_domain::GameState;
+use aonw_domain::{GameState, TransportCondition};
 
 use super::{CommandRejectionCode, DomainTransition, ExecutionEvidence};
-use crate::unit_action::{UnitActionKind, apply_unit_action};
+use crate::unit_action::UnitActionKind;
 use crate::{
     AssignMerchantTradeRouteCommand, AssignWorkerToHexCommand, AttackHexCommand,
     AutoExploreUnitCommand, AutomateWorkerCommand, BuildRoadCommand,
@@ -25,8 +25,8 @@ mod lifecycle;
 
 pub use budget::EventBudget;
 use canonical_transition::{
-    apply_artifact, apply_city, apply_combat, apply_diplomacy, apply_move, apply_production,
-    apply_research, apply_worker,
+    apply_artifact, apply_canonical_unit_action, apply_city, apply_combat, apply_diplomacy,
+    apply_move, apply_production, apply_research, apply_worker,
 };
 pub use error::CanonicalEngineError;
 pub(crate) use lifecycle::player_action_lifecycle_rejection;
@@ -110,6 +110,10 @@ pub enum PlayerCommand<'command> {
     SkipUnitTurn(UnitActionCommand<'command>),
     /// Places one idle unit in persistent fortification.
     FortifyUnit(UnitActionCommand<'command>),
+    /// Damage a working enemy road under a land combat unit during war.
+    PillageRoad(UnitActionCommand<'command>),
+    /// Restore the builder's damaged road under a ready worker.
+    RepairRoad(UnitActionCommand<'command>),
     /// Completes one sequential participant turn.
     EndTurn(TurnCommand<'command>),
     /// Marks one simultaneous participant ready and finalizes when scope completes.
@@ -366,6 +370,22 @@ impl GameEngine {
                 map_hash,
                 ruleset_hash,
             ),
+            PlayerCommand::PillageRoad(command) => apply_canonical_unit_action(
+                state,
+                context,
+                command,
+                UnitActionKind::Road(TransportCondition::Pillaged),
+                map_hash,
+                ruleset_hash,
+            ),
+            PlayerCommand::RepairRoad(command) => apply_canonical_unit_action(
+                state,
+                context,
+                command,
+                UnitActionKind::Road(TransportCondition::Operational),
+                map_hash,
+                ruleset_hash,
+            ),
             PlayerCommand::EndTurn(command) => {
                 crate::turn_kernel::apply_end_turn(state, context, command, map_hash, ruleset_hash)
             }
@@ -461,42 +481,6 @@ fn content_hashes(
         .content_hash()
         .map_err(|error| CanonicalEngineError::ContentHash(error.to_string().into()))?;
     Ok((map_hash, ruleset_hash))
-}
-
-fn apply_canonical_unit_action(
-    state: GameState,
-    context: EngineContext<'_>,
-    command: UnitActionCommand<'_>,
-    kind: UnitActionKind,
-    map_hash: ContentHash,
-    ruleset_hash: ContentHash,
-) -> Result<DomainTransition, CanonicalEngineError> {
-    let update = match apply_unit_action(&state, context, command, kind) {
-        Ok(update) => update,
-        Err(rejection) => {
-            return Ok(DomainTransition::rejected(
-                state,
-                rejection.code(),
-                map_hash,
-                ruleset_hash,
-            ));
-        }
-    };
-    let next_state = state
-        .into_after_unit_action(
-            update.revision,
-            update.unit,
-            update.interaction,
-            update.cancelled_excavation,
-        )
-        .map_err(CanonicalEngineError::State)?;
-    Ok(DomainTransition::accepted(
-        next_state,
-        Box::new([]),
-        None,
-        map_hash,
-        ruleset_hash,
-    ))
 }
 
 #[cfg(test)]

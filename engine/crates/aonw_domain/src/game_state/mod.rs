@@ -586,6 +586,22 @@ impl GameState {
         builder.try_build()
     }
 
+    /// Apply a road condition change and its movement cost as one action.
+    ///
+    /// # Errors
+    /// Returns an error if the unit or road is absent or the next state is invalid.
+    pub fn into_after_road_action(
+        mut self,
+        revision: StateRevision,
+        unit: Unit,
+        interaction: InteractionState,
+        condition: crate::TransportCondition,
+    ) -> Result<Self, GameStateBuildError> {
+        self.infrastructure
+            .set_road_condition(unit.position(), condition)?;
+        self.into_after_unit_action(revision, unit, interaction, None)
+    }
+
     /// Consumes the aggregate and applies one complete unit-action update.
     ///
     /// # Errors

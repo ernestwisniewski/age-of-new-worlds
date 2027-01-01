@@ -59,6 +59,8 @@ fn validate_capability(
             ReplayCommandDto::CancelUnitAction { .. }
                 | ReplayCommandDto::SkipUnitTurn { .. }
                 | ReplayCommandDto::FortifyUnit { .. }
+                | ReplayCommandDto::PillageRoad { .. }
+                | ReplayCommandDto::RepairRoad { .. }
         ) | (
             "turn-kernel-ready",
             ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }

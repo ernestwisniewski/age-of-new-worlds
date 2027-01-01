@@ -356,6 +356,7 @@ mod tests {
                 row: 0,
                 movement_units: 0,
                 fuel_limited: false,
+                road_action_spent: false,
                 supply_return_stop: None,
                 bypass_stop: None,
                 army: Vec::new(),

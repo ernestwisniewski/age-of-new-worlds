@@ -123,6 +123,21 @@ impl TransportNetwork {
             .map(|index| &self.segments[index])
     }
 
+    // Updating only the condition preserves sort order and all provenance.
+    pub(crate) fn set_condition(
+        &mut self,
+        coordinate: HexCoord,
+        condition: TransportCondition,
+    ) -> Result<(), crate::GameStateBuildError> {
+        let index = self
+            .segments
+            .binary_search_by_key(&coordinate, TransportSegment::coordinate)
+            .map_err(|_| crate::GameStateBuildError::RoadNotFound(coordinate))?;
+        self.segments[index].condition = condition;
+        self.routing_fingerprint = routing_fingerprint(&self.segments);
+        Ok(())
+    }
+
     /// Returns segments in coordinate order.
     #[must_use]
     pub const fn segments(&self) -> &[TransportSegment] {

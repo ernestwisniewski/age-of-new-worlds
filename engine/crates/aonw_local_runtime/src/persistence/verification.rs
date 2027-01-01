@@ -211,6 +211,8 @@ fn dispatch_replay(
         ReplayRuntimeCommand::Cancel(value) => runtime.cancel_unit_action(&value),
         ReplayRuntimeCommand::Skip(value) => runtime.skip_unit_turn(&value),
         ReplayRuntimeCommand::Fortify(value) => runtime.fortify_unit(&value),
+        ReplayRuntimeCommand::PillageRoad(value) => runtime.pillage_road(&value),
+        ReplayRuntimeCommand::RepairRoad(value) => runtime.repair_road(&value),
         ReplayRuntimeCommand::EndTurn(value) => runtime.end_turn(value),
         ReplayRuntimeCommand::SubmitTurn(value) => runtime.submit_turn(value),
         ReplayRuntimeCommand::FinalizeTimedOutTurn(value) => {

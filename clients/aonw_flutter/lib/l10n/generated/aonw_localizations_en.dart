@@ -1822,6 +1822,20 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get pillageRoad => 'Pillage road';
+
+  @override
+  String get repairRoad => 'Repair road';
+
+  @override
+  String get pillageRoadEffect =>
+      'This segment will stop carrying supplies and speeding up movement until repaired. Other routes may keep the enemy supplied. Tile improvements stay intact.';
+
+  @override
+  String get repairRoadEffect =>
+      'This segment will speed up movement again. Supplies can return if there is an open route to your city.';
+
+  @override
   String get workerRoadPlan => 'Plan road to city';
 
   @override

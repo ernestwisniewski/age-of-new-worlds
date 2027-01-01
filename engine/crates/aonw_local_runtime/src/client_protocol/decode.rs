@@ -50,6 +50,8 @@ pub(super) enum DecodedCommand {
     Cancel(UnitActionRequest),
     Skip(UnitActionRequest),
     Fortify(UnitActionRequest),
+    PillageRoad(UnitActionRequest),
+    RepairRoad(UnitActionRequest),
     EndTurn(TurnCommandRequest),
     SubmitTurn(TurnCommandRequest),
 }
@@ -365,6 +367,14 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
             expected_revision,
             unit_id,
         } => unit_action(expected_revision, unit_id).map(DecodedCommand::Fortify),
+        ClientCommandDto::PillageRoad {
+            expected_revision,
+            unit_id,
+        } => unit_action(expected_revision, unit_id).map(DecodedCommand::PillageRoad),
+        ClientCommandDto::RepairRoad {
+            expected_revision,
+            unit_id,
+        } => unit_action(expected_revision, unit_id).map(DecodedCommand::RepairRoad),
         ClientCommandDto::EndTurn { expected_revision } => {
             Ok(DecodedCommand::EndTurn(TurnCommandRequest {
                 expected_revision,

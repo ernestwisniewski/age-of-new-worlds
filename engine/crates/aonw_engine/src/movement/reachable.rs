@@ -192,7 +192,7 @@ pub(super) fn movement_available_for_query(
     ruleset: &aonw_content::RulesetDefinition,
 ) -> MovementUnits {
     let maximum = super::unit_turn_allowance(ruleset, unit).unwrap_or(MovementUnits::ZERO);
-    if unit.posture() == UnitPosture::Fortified {
+    if unit.posture() == UnitPosture::Fortified && !unit.road_action_spent() {
         maximum
     } else {
         core::cmp::min(unit.movement_units(), maximum)

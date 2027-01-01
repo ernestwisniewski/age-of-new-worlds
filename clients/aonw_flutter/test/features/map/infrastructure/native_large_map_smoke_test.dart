@@ -175,6 +175,23 @@ void main() {
 
     final scene = await gateway.load(MapAssetPaths.starter);
     final unitId = scene.player.units.single.id;
+    final options = await gateway.unitActionOptions(
+      expectedRevision: 0,
+      unitId: unitId,
+    );
+    expect(options.roadAction, isNull);
+    // Neither command may change the revision on the roadless starter tile.
+    for (final action in [
+      UnitActionKindView.pillageRoad,
+      UnitActionKindView.repairRoad,
+    ]) {
+      final result = await gateway.executeUnitAction(
+        expectedRevision: 0,
+        unitId: unitId,
+        action: action,
+      );
+      expect(result.rejectionCode, UnitActionRejectionCodeView.unitUnavailable);
+    }
     final skipped = await gateway.executeUnitAction(
       expectedRevision: 0,
       unitId: unitId,
@@ -209,6 +226,9 @@ void main() {
       'inspectMap',
       'openSession',
       'snapshot',
+      'query',
+      'dispatch',
+      'dispatch',
       'dispatch',
       'dispatch',
       'dispatch',

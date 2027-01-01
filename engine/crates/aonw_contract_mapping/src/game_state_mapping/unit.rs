@@ -92,6 +92,7 @@ pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateM
     .with_experience_points(dto.experience_points)
     .with_posture(decode_unit_posture(dto.posture))
     .with_fuel_limited(dto.fuel_limited)
+    .with_road_action_spent(dto.road_action_spent)
     .with_bypass_stop(dto.bypass_stop.map(decode_bypass_stop))
     .with_supply_return_stop(dto.supply_return_stop.map(decode_supply_return_stop))
     .with_carried_artifact(artifact)
@@ -109,6 +110,7 @@ pub(super) fn encode_unit(unit: &Unit) -> UnitDto {
         row: unit.position().row(),
         movement_units: unit.movement_units().get(),
         fuel_limited: unit.fuel_limited(),
+        road_action_spent: unit.road_action_spent(),
         bypass_stop: unit.bypass_stop().map(encode_bypass_stop),
         supply_return_stop: unit.supply_return_stop().map(encode_supply_return_stop),
         army: unit

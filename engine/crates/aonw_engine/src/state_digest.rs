@@ -166,6 +166,11 @@ fn hash_unit(writer: &mut DigestWriter, unit: &Unit) {
         });
         writer.coordinate(stop.endpoint);
     }
+    // A fortified unit that just changed a road cannot recover movement
+    // by waking up. Legacy turns omit this prefix entirely.
+    if unit.road_action_spent() {
+        writer.u8(7);
+    }
     writer.u8(match unit.posture() {
         UnitPosture::Active => 0,
         UnitPosture::Fortified => 1,

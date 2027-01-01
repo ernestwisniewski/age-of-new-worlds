@@ -6,11 +6,13 @@ import 'package:test/test.dart';
 
 part 'protocol_army_supply_cases.dart';
 part 'protocol_army_supply_map_cases.dart';
+part 'protocol_road_action_cases.dart';
 part 'protocol_unit_order_facts_cases.dart';
 
 void main() {
   _armySupplyCases();
   _armySupplyMapCases();
+  _roadActionCases();
   _unitOrderFactsCases();
   test('selected unit query keeps API, revision and unit identity', () {
     final request = AonwClientRequest.unitActionOptions(
@@ -380,6 +382,8 @@ Map<String, Object?> _options() => {
   },
   'unitId': 'unit-0',
   'canFortify': true,
+  'canPillageRoad': false,
+  'canRepairRoad': false,
   'canSkip': true,
   'canCancel': true,
   'canHeal': false,

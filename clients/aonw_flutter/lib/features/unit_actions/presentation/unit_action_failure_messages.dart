@@ -24,12 +24,17 @@ String unitActionFailureMessage(
 String _rejectionMessage(
   AonwLocalizations l10n,
   UnitActionRejectionCodeView code,
-) => l10n.unitActionFailure(switch (code) {
-  UnitActionRejectionCodeView.staleRevision => 'stale',
-  UnitActionRejectionCodeView.matchFinished => 'matchFinished',
-  UnitActionRejectionCodeView.unitNotFound ||
-  UnitActionRejectionCodeView.unitNotControlled => 'unitUnavailable',
-  UnitActionRejectionCodeView.unitBusy => 'unitBusy',
-  UnitActionRejectionCodeView.unitDefinitionMissing ||
-  UnitActionRejectionCodeView.stateRevisionOverflow => 'internal',
-});
+) {
+  if (code == UnitActionRejectionCodeView.unitExhausted) {
+    return l10n.moveRejectedMovementInsufficient;
+  }
+  return l10n.unitActionFailure(switch (code) {
+    UnitActionRejectionCodeView.staleRevision ||
+    UnitActionRejectionCodeView.turnPlayerNotActive => 'stale',
+    UnitActionRejectionCodeView.unitNotFound ||
+    UnitActionRejectionCodeView.unitNotControlled => 'unitUnavailable',
+    UnitActionRejectionCodeView.unitDefinitionMissing ||
+    UnitActionRejectionCodeView.stateRevisionOverflow => 'internal',
+    _ => code.name,
+  });
+}

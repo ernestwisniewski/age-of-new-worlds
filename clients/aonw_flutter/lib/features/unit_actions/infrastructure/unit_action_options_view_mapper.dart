@@ -5,6 +5,7 @@ import '../../map/read_model/odd_q_neighbors.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../workers/read_model/worker_view.dart';
 import '../read_model/unit_action_options_view.dart';
+import '../read_model/unit_action_view.dart';
 import 'active_unit_order_view_mapper.dart';
 import 'unit_attack_options_view_mapper.dart';
 
@@ -33,6 +34,7 @@ final class UnitActionOptionsViewMapper {
       canSkip: wire.canSkip,
       canCancel: wire.canCancel,
       canHeal: wire.canHeal,
+      roadAction: _roadAction(wire, unit, expectedPlayer),
       supply: _supply(wire.supply, unit, map),
       supplyMap: _ArmySupplyMapMapper(expectedPlayer, map).fromWire(wire, unit),
       hitPoints: wire.hitPoints,
@@ -61,6 +63,40 @@ final class UnitActionOptionsViewMapper {
         player: expectedPlayer,
       ),
     );
+  }
+
+  static UnitActionKindView? _roadAction(
+    AonwUnitActionOptionsResult wire,
+    VisibleUnitView unit,
+    PlayerMapView player,
+  ) {
+    if (!wire.canPillageRoad && !wire.canRepairRoad) return null;
+    if (wire.canPillageRoad == wire.canRepairRoad ||
+        wire.movementUnits == 0 ||
+        wire.canRepairRoad != (unit.kind == VisibleUnitKind.worker) ||
+        !_matchesRoad(player, unit.coordinate, repair: wire.canRepairRoad)) {
+      throw const FormatException('Road action conflicts with the recipient.');
+    }
+    return wire.canRepairRoad
+        ? UnitActionKindView.repairRoad
+        : UnitActionKindView.pillageRoad;
+  }
+
+  static bool _matchesRoad(
+    PlayerMapView player,
+    MapHexCoordinate hex, {
+    required bool repair,
+  }) {
+    if (player.fog.visibilityAt(hex) != MapFogVisibilityView.visible) {
+      return false;
+    }
+    // Only the owner's operational segments carry network status.
+    final road = player.roadAt(hex);
+    if (road == null || road.network != null) return false;
+    return road.condition ==
+        (repair
+            ? TransportConditionView.pillaged
+            : TransportConditionView.operational);
   }
 
   static ArmySupplyView? _supply(

@@ -4,6 +4,7 @@ use crate::{
 
 use super::{ArmyTroop, CityFoundingJob, MerchantTradeRoute, TroopKind, UnitActivity, WorkerJob};
 
+mod actions;
 mod artifact;
 mod bypass;
 mod logistics;
@@ -43,6 +44,8 @@ pub enum UnitBuildError {
     ZeroHitPoints,
     /// Only deployed tanks can retain a fuel movement penalty.
     InvalidFuelLimit,
+    /// An immediate road action has spent all movement until the next reset.
+    InvalidRoadActionMovement,
     /// A supply return warning cannot coexist with an active order.
     InvalidSupplyReturnStop,
     /// A bypass notice requires an idle worker.
@@ -67,6 +70,9 @@ impl core::fmt::Display for UnitBuildError {
             Self::InvalidJobDuration => formatter.write_str("unit job duration is invalid"),
             Self::InvalidRoadPlan => formatter.write_str("worker road plan is invalid"),
             Self::InvalidFuelLimit => formatter.write_str("only tanks can have a fuel limit"),
+            Self::InvalidRoadActionMovement => {
+                formatter.write_str("road action requires zero remaining movement")
+            }
             Self::InvalidBypassStop => {
                 formatter.write_str("a stopped bypass requires an idle worker")
             }
@@ -90,6 +96,7 @@ pub struct Unit {
     position: HexCoord,
     movement_units: MovementUnits,
     fuel_limited: bool,
+    road_action_spent: bool,
     supply_return_stop: Option<SupplyReturnStop>,
     bypass_stop: Option<BypassStop>,
     army: Box<[ArmyTroop]>,
@@ -122,6 +129,7 @@ impl Unit {
             position,
             movement_units,
             fuel_limited: false,
+            road_action_spent: false,
             supply_return_stop: None,
             bypass_stop: None,
             army: Vec::new(),
@@ -216,13 +224,17 @@ impl Unit {
     ///
     /// # Errors
     ///
-    /// Returns an error when a retained path does not start at the destination.
+    /// Returns an error when a retained path does not start at the destination
+    /// or movement is restored before a spent road action resets.
     pub fn after_movement(
         &self,
         position: HexCoord,
         movement_units: MovementUnits,
         queued_path: Option<QueuedMovePath>,
     ) -> Result<Self, UnitBuildError> {
+        if self.road_action_spent && movement_units.is_positive() {
+            return Err(UnitBuildError::InvalidRoadActionMovement);
+        }
         let mut updated = self.for_new_order();
         updated.position = position;
         updated.movement_units = movement_units;
@@ -232,52 +244,11 @@ impl Unit {
         Ok(updated)
     }
 
-    /// Clears all cancellable orders and wakes the unit.
-    #[must_use]
-    pub fn after_cancel_action(
-        &self,
-        maximum_movement: MovementUnits,
-        skipped_movement_restore: Option<MovementUnits>,
-    ) -> Self {
-        let mut updated = self.for_new_order();
-        updated.movement_units = skipped_movement_restore.unwrap_or_else(|| {
-            if self.posture == UnitPosture::Fortified {
-                maximum_movement
-            } else {
-                self.movement_units
-            }
-        });
-        updated.queued_path = None;
-        updated.merchant_trade_route = None;
-        updated.activity = UnitActivity::default();
-        updated.posture = UnitPosture::Active;
-        updated
-    }
-
-    /// Consumes current movement for a turn skip.
-    #[must_use]
-    pub fn after_skip_turn(&self) -> Self {
-        let mut updated = self.for_new_order();
-        updated.movement_units = MovementUnits::ZERO;
-        updated.queued_path = None;
-        updated.posture = UnitPosture::Active;
-        updated
-    }
-
-    /// Enters persistent fortification and clears manual movement orders.
-    #[must_use]
-    pub fn after_fortify(&self) -> Self {
-        let mut updated = self.for_new_order();
-        updated.movement_units = MovementUnits::ZERO;
-        updated.queued_path = None;
-        updated.posture = UnitPosture::Fortified;
-        updated
-    }
-
     /// Resets movement at the start of a turn without running later automation.
     #[must_use]
     pub fn after_turn_movement_reset(&self, maximum_movement: MovementUnits) -> Self {
         let mut updated = self.for_movement_reset();
+        updated.road_action_spent = false;
         updated.movement_units =
             if self.posture == UnitPosture::Fortified || self.activity.blocks_manual_movement() {
                 MovementUnits::ZERO
@@ -369,6 +340,7 @@ pub struct UnitBuilder {
     position: HexCoord,
     movement_units: MovementUnits,
     fuel_limited: bool,
+    road_action_spent: bool,
     supply_return_stop: Option<SupplyReturnStop>,
     bypass_stop: Option<BypassStop>,
     army: Vec<ArmyTroop>,
@@ -468,6 +440,9 @@ impl UnitBuilder {
         if self.fuel_limited && self.kind != UnitKind::Tank {
             return Err(UnitBuildError::InvalidFuelLimit);
         }
+        if self.road_action_spent && self.movement_units.is_positive() {
+            return Err(UnitBuildError::InvalidRoadActionMovement);
+        }
         let unit = Unit {
             id: self.id,
             owner_player_id: self.owner_player_id,
@@ -476,6 +451,7 @@ impl UnitBuilder {
             position: self.position,
             movement_units: self.movement_units,
             fuel_limited: self.fuel_limited,
+            road_action_spent: self.road_action_spent,
             supply_return_stop: self.supply_return_stop,
             bypass_stop: self.bypass_stop,
             army: self.army.into_boxed_slice(),

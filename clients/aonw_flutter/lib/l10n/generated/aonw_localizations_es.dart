@@ -1863,6 +1863,20 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get pillageRoad => 'Saquear carretera';
+
+  @override
+  String get repairRoad => 'Reparar carretera';
+
+  @override
+  String get pillageRoadEffect =>
+      'Hasta que se repare, este tramo dejará de acelerar el movimiento y de transportar suministros. El enemigo aún puede recibirlos por otras rutas. Las mejoras de la casilla quedarán intactas.';
+
+  @override
+  String get repairRoadEffect =>
+      'Este tramo volverá a acelerar el movimiento. Los suministros podrán llegar si hay una ruta abierta a tu ciudad.';
+
+  @override
   String get workerRoadPlan => 'Planear carretera a una ciudad';
 
   @override

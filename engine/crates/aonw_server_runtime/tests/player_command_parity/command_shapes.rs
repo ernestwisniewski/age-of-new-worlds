@@ -321,6 +321,20 @@ pub(super) fn command_shapes() -> Vec<(&'static str, ClientCommandDto)> {
             },
         ),
         (
+            "pillageRoad",
+            ClientCommandDto::PillageRoad {
+                expected_revision: revision,
+                unit_id: unit_id(),
+            },
+        ),
+        (
+            "repairRoad",
+            ClientCommandDto::RepairRoad {
+                expected_revision: revision,
+                unit_id: unit_id(),
+            },
+        ),
+        (
             "fortifyUnit",
             ClientCommandDto::FortifyUnit {
                 expected_revision: revision,

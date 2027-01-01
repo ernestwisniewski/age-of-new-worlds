@@ -60,10 +60,13 @@ extension MapCoordinatorUnitActionIntents on MapCoordinator {
     );
   }
 
-  void executeUnitActionIntent({required UnitActionIntent intent}) {
+  bool canExecuteUnitActionIntent(UnitActionIntent intent) {
     final current = _unitActionIntentState(intent.action);
-    if (current == null || !_unitActionIntentMatches(current, intent)) return;
-    executeUnitAction(intent.action);
+    return current != null && _unitActionIntentMatches(current, intent);
+  }
+
+  void executeUnitActionIntent({required UnitActionIntent intent}) {
+    if (canExecuteUnitActionIntent(intent)) executeUnitAction(intent.action);
   }
 
   GameSessionReady? _unitActionIntentState(UnitActionKindView action) {

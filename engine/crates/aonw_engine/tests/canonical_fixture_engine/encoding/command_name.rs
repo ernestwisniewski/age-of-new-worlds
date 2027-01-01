@@ -41,6 +41,8 @@ pub(crate) const fn command_name(command: &ReplayCommandDto) -> &'static str {
         ReplayCommandDto::CancelUnitAction { .. } => "CancelUnitAction",
         ReplayCommandDto::SkipUnitTurn { .. } => "SkipUnitTurn",
         ReplayCommandDto::FortifyUnit { .. } => "FortifyUnit",
+        ReplayCommandDto::PillageRoad { .. } => "PillageRoad",
+        ReplayCommandDto::RepairRoad { .. } => "RepairRoad",
         ReplayCommandDto::EndTurn { .. } => "EndTurn",
         ReplayCommandDto::SubmitTurn { .. } => "SubmitTurn",
     }

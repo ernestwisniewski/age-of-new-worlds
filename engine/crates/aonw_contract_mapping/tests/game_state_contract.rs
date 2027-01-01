@@ -58,6 +58,7 @@ fn contract() -> GameStateDto {
             row: 1,
             movement_units: 4,
             fuel_limited: false,
+            road_action_spent: false,
             supply_return_stop: None,
             bypass_stop: None,
             army: vec![ArmyTroopDto {

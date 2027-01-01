@@ -136,6 +136,14 @@ fn dispatch_commands(runtime: &mut LocalRuntime) {
             expected_revision: 3,
             unit_id: "unit-1".to_owned(),
         },
+        ClientCommandDto::PillageRoad {
+            expected_revision: 4,
+            unit_id: "unit-1".to_owned(),
+        },
+        ClientCommandDto::RepairRoad {
+            expected_revision: 4,
+            unit_id: "unit-1".to_owned(),
+        },
         ClientCommandDto::EndTurn {
             expected_revision: 4,
         },

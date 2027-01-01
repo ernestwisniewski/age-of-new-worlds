@@ -3,12 +3,12 @@ mod artifact;
 mod city;
 mod diplomacy;
 mod research;
+mod unit_action;
 
 use crate::command_dispatch::{
-    RuntimeMoveKind, RuntimeUnitActionKind, RuntimeWorkerCommandKind,
-    dispatch_assign_merchant_route, dispatch_attack, dispatch_auto_explore,
-    dispatch_confirm_worker_improvement, dispatch_detach_troop, dispatch_move,
-    dispatch_move_merchant_to_city, dispatch_select_worker_improvement, dispatch_unit_action,
+    RuntimeMoveKind, RuntimeWorkerCommandKind, dispatch_assign_merchant_route, dispatch_attack,
+    dispatch_auto_explore, dispatch_confirm_worker_improvement, dispatch_detach_troop,
+    dispatch_move, dispatch_move_merchant_to_city, dispatch_select_worker_improvement,
     dispatch_worker_unit,
 };
 use crate::query_cache::{QueryCache, QueryCacheStats};
@@ -19,7 +19,7 @@ use crate::turn_dispatch::{
 };
 use crate::{
     AttackHexRequest, AutoExploreUnitRequest, CommandResult, DetachTroopRequest,
-    MerchantCityRequest, MoveUnitRequest, RuntimeQuery, RuntimeQueryResult, UnitActionRequest,
+    MerchantCityRequest, MoveUnitRequest, RuntimeQuery, RuntimeQueryResult,
     WorkerImprovementRequest, WorkerUnitRequest,
 };
 use aonw_projection::PlayerViewSnapshot;
@@ -352,42 +352,6 @@ impl LocalRuntime {
         self.complete_dispatch(result)
     }
 
-    /// Clears cancellable orders owned by one controlled unit.
-    ///
-    /// # Errors
-    ///
-    /// Returns an internal transition or session error.
-    pub fn cancel_unit_action(
-        &mut self,
-        command: &UnitActionRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        self.dispatch_unit_action(command, RuntimeUnitActionKind::Cancel)
-    }
-
-    /// Consumes one controlled unit's movement for the current turn.
-    ///
-    /// # Errors
-    ///
-    /// Returns an internal transition or session error.
-    pub fn skip_unit_turn(
-        &mut self,
-        command: &UnitActionRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        self.dispatch_unit_action(command, RuntimeUnitActionKind::Skip)
-    }
-
-    /// Fortifies one idle controlled unit.
-    ///
-    /// # Errors
-    ///
-    /// Returns an internal transition or session error.
-    pub fn fortify_unit(
-        &mut self,
-        command: &UnitActionRequest,
-    ) -> Result<CommandResult, RuntimeError> {
-        self.dispatch_unit_action(command, RuntimeUnitActionKind::Fortify)
-    }
-
     /// Completes the local actor's sequential turn through the partial T1 kernel.
     ///
     /// # Errors
@@ -449,18 +413,6 @@ impl LocalRuntime {
         let result = {
             let session = self.session_mut()?;
             dispatch_turn(session, command, kind)
-        };
-        self.complete_dispatch(result)
-    }
-
-    fn dispatch_unit_action(
-        &mut self,
-        command: &UnitActionRequest,
-        kind: RuntimeUnitActionKind,
-    ) -> Result<CommandResult, RuntimeError> {
-        let result = {
-            let session = self.session_mut()?;
-            dispatch_unit_action(session, command, kind)
         };
         self.complete_dispatch(result)
     }

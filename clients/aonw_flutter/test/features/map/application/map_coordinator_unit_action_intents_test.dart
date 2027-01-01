@@ -14,6 +14,7 @@ void main() {
       'valid captured ${action.name} dispatches once despite duplicate callback',
       () async {
         final h = UnitActionIntentFixture();
+        if (action.affectsRoad) h.actions.roadAction = action;
         addTearDown(h.controller.dispose);
         await h.load();
         final intent = h.capture(action);
@@ -38,6 +39,7 @@ void main() {
       'retained ${action.name} for A cannot act on freshly queried B',
       () async {
         final h = UnitActionIntentFixture();
+        if (action.affectsRoad) h.actions.roadAction = action;
         addTearDown(h.controller.dispose);
         await h.load();
         final old = h.capture(action);
@@ -55,6 +57,7 @@ void main() {
       'A-B-A rejects old ${action.name} even with identical cached options',
       () async {
         final h = UnitActionIntentFixture();
+        if (action.affectsRoad) h.actions.roadAction = action;
         addTearDown(h.controller.dispose);
         await h.load();
         final old = h.capture(action);
@@ -76,6 +79,7 @@ void main() {
       'same-stamp reload rejects old ${action.name} with reused options',
       () async {
         final h = UnitActionIntentFixture();
+        if (action.affectsRoad) h.actions.roadAction = action;
         addTearDown(h.controller.dispose);
         await h.load();
         final old = h.capture(action);

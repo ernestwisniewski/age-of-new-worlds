@@ -43,6 +43,8 @@ pub fn encode_unit_action_options(
                 .collect(),
         },
         can_fortify: value.can_fortify,
+        can_pillage_road: value.can_pillage_road,
+        can_repair_road: value.can_repair_road,
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,
         can_heal: value.can_heal,
@@ -63,15 +65,6 @@ pub fn encode_unit_action_options(
             recovery_per_turn: supply.recovery_per_turn,
         }),
         supply_map: value.supply_map.as_ref().map(|overlay| {
-            let coordinates = |tiles: &[aonw_domain::HexCoord]| {
-                tiles
-                    .iter()
-                    .map(|hex| CoordinateDto {
-                        col: hex.col(),
-                        row: hex.row(),
-                    })
-                    .collect()
-            };
             Box::new(ArmySupplyMapDto {
                 city: coordinates(&overlay.city),
                 road: coordinates(&overlay.road),
@@ -116,4 +109,14 @@ pub fn encode_unit_action_options(
         maximum_movement_units: value.maximum_movement_units,
         movement_units_per_point: value.movement_units_per_point,
     }
+}
+
+fn coordinates(tiles: &[aonw_domain::HexCoord]) -> Vec<CoordinateDto> {
+    tiles
+        .iter()
+        .map(|hex| CoordinateDto {
+            col: hex.col(),
+            row: hex.row(),
+        })
+        .collect()
 }

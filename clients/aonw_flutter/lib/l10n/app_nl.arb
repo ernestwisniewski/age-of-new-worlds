@@ -772,6 +772,10 @@
       }
     }
   },
+  "pillageRoad": "Weg plunderen",
+  "repairRoad": "Weg herstellen",
+  "pillageRoadEffect": "Tot de reparatie versnelt dit wegdeel de verplaatsing niet meer en stopt de aanvoer hier. De vijand kan via andere routes bevoorraad blijven. Tegelverbeteringen blijven intact.",
+  "repairRoadEffect": "Dit wegdeel versnelt de verplaatsing weer. De bevoorrading kan hervatten als de route naar je stad vrij is.",
   "workerRoadPlan": "Weg naar een stad plannen",
   "workerRoadChoose": "Kies een bestemming",
   "workerRoadConfirm": "Bouw starten",

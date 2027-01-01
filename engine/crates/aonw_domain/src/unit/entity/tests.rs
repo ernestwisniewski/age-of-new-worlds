@@ -340,3 +340,33 @@ fn combat_displacement_is_delivered_after_the_first_reset_only() {
     assert_eq!(reset.after_turn_movement_reset(points).bypass_stop(), None);
     assert_eq!(reset.after_skip_turn().bypass_stop(), None);
 }
+
+#[test]
+fn road_cost_requires_exhaustion_and_survives_even_a_fortified_wake() {
+    assert_eq!(
+        builder().with_road_action_spent(true).build(),
+        Err(UnitBuildError::InvalidRoadActionMovement)
+    );
+    let budget = MovementUnits::new(6);
+    let spent = builder()
+        .build()
+        .unwrap()
+        .after_road_action()
+        .after_fortify();
+    assert!(spent.road_action_spent());
+    assert_eq!(
+        spent.after_movement(spent.position(), budget, None),
+        Err(UnitBuildError::InvalidRoadActionMovement)
+    );
+    for restored in [None, Some(budget)] {
+        let woken = spent.after_cancel_action(budget, restored);
+        assert!(woken.road_action_spent());
+        assert_eq!(woken.movement_units(), MovementUnits::ZERO);
+    }
+    let next = spent.after_turn_movement_reset(budget);
+    assert!(!next.road_action_spent());
+    assert_eq!(
+        next.after_cancel_action(budget, None).movement_units(),
+        budget
+    );
+}

@@ -772,6 +772,10 @@
       }
     }
   },
+  "pillageRoad": "Saquear carretera",
+  "repairRoad": "Reparar carretera",
+  "pillageRoadEffect": "Hasta que se repare, este tramo dejará de acelerar el movimiento y de transportar suministros. El enemigo aún puede recibirlos por otras rutas. Las mejoras de la casilla quedarán intactas.",
+  "repairRoadEffect": "Este tramo volverá a acelerar el movimiento. Los suministros podrán llegar si hay una ruta abierta a tu ciudad.",
   "workerRoadPlan": "Planear carretera a una ciudad",
   "workerRoadChoose": "Elige la ciudad de destino",
   "workerRoadConfirm": "Iniciar construcción",

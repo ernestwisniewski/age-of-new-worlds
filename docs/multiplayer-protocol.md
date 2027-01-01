@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 68 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 32 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 69 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 33 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -277,6 +277,25 @@ Flutter combines `canHeal`, `isTurnSkipped`, `queuedMove` and the cancellation
 results with the matching recipient view. That view already carries the
 unit's activities, `pendingAction` and `cityFoundingDraft`. The client chooses
 which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
+
+### Road actions
+
+Client API 69 and server host API 33 require `canPillageRoad` and
+`canRepairRoad` in every `unitActionOptions` response. At most one can
+be true. Both commands take only `unitId` and `expectedRevision`. The
+engine reads the current tile, the original builder and the diplomatic
+relation from the authoritative position. It checks the same
+[action rules](game-design/road-network.md#pillaging-and-repairing-roads)
+again when it receives `pillageRoad` or `repairRoad`.
+
+The recipient patch updates known roads and units. A builder sees a
+change in road condition even in fog. Other recipients need current
+sight for that road update. The patch discloses neither a hidden attacker
+nor another player's private network status. See the [parity tests](../engine/crates/aonw_server_runtime/tests/player_command_parity/road_actions.rs).
+
+Movement uses the existing [discovered road rules](../engine/crates/aonw_engine/src/movement/route_roads/tests.rs).
+A route across previously explored terrain can still show a change in
+travel cost or road discounts beyond current sight.
 
 ### Army supply map
 

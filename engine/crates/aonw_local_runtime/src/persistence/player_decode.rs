@@ -108,6 +108,14 @@ pub(super) fn decode_command(
             expected_revision,
             unit_id,
         } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::Fortify),
+        ReplayCommandDto::PillageRoad {
+            expected_revision,
+            unit_id,
+        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::PillageRoad),
+        ReplayCommandDto::RepairRoad {
+            expected_revision,
+            unit_id,
+        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::RepairRoad),
         command @ (ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }) => {
             Ok(decode_turn_command(command))
         }

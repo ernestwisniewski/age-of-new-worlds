@@ -317,7 +317,7 @@ pub enum ClientCommandDto {
         unit_id: String,
     },
     /// Starts a single road or confirms a city or supply bypass preview.
-    #[serde(deserialize_with = "road_order")]
+    #[serde(deserialize_with = "road::road_order")]
     BuildRoad {
         expected_revision: u64,
         unit_id: String,
@@ -427,6 +427,16 @@ pub enum ClientCommandDto {
         /// Unit receiving the command.
         unit_id: String,
     },
+    /// Pillages the hostile road under a controlled land combat unit.
+    PillageRoad {
+        expected_revision: u64,
+        unit_id: String,
+    },
+    /// Restores the owned road under a controlled worker.
+    RepairRoad {
+        expected_revision: u64,
+        unit_id: String,
+    },
     /// Completes the authenticated participant's sequential turn.
     EndTurn {
         /// Revision observed by the client.
@@ -439,48 +449,8 @@ pub enum ClientCommandDto {
     },
 }
 
-// Commands enter through client, server and replay documents. Reject an orphan
-// bypass at their shared boundary before any adapter can treat it as a single road.
-type RoadOrder = (u64, String, Option<String>, Option<CoordinateDto>, bool);
-
-fn road_order<'de, D: serde::Deserializer<'de>>(input: D) -> Result<RoadOrder, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(rename_all = "camelCase", deny_unknown_fields)]
-    struct Order {
-        expected_revision: u64,
-        unit_id: String,
-        #[serde(default, deserialize_with = "city_when_present")]
-        destination: Option<String>,
-        #[serde(default, deserialize_with = "CoordinateDto::bypass_when_present")]
-        bypass: Option<CoordinateDto>,
-        #[serde(default, deserialize_with = "crate::supplied")]
-        report_stop: bool,
-    }
-    fn city_when_present<'de, D: serde::Deserializer<'de>>(
-        input: D,
-    ) -> Result<Option<String>, D::Error> {
-        String::deserialize(input).map(Some)
-    }
-
-    let order = Order::deserialize(input)?;
-    if order.bypass.is_some() && order.destination.is_none() {
-        return Err(serde::de::Error::custom(
-            "road bypass requires a destination",
-        ));
-    }
-    if order.report_stop && order.bypass.is_none() {
-        return Err(serde::de::Error::custom("only a bypass can report a stop"));
-    }
-    Ok((
-        order.expected_revision,
-        order.unit_id,
-        order.destination,
-        order.bypass,
-        order.report_stop,
-    ))
-}
-
 mod query;
+mod road;
 pub use query::{CityFoundingPreviewDto, ClientQueryDto};
 
 /// Deterministic planning effort for a local AI turn.

@@ -1874,6 +1874,20 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get pillageRoad => 'Straße plündern';
+
+  @override
+  String get repairRoad => 'Straße reparieren';
+
+  @override
+  String get pillageRoadEffect =>
+      'Bis zur Reparatur entfällt hier der Bewegungsvorteil und der Nachschub fällt aus. Der Gegner kann über andere Routen versorgt bleiben. Feldverbesserungen bleiben erhalten.';
+
+  @override
+  String get repairRoadEffect =>
+      'Dieser Abschnitt beschleunigt die Bewegung wieder. Bei einer offenen Verbindung zu deiner Stadt kann der Nachschub zurückkehren.';
+
+  @override
   String get workerRoadPlan => 'Straße zur Stadt planen';
 
   @override

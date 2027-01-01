@@ -43,7 +43,18 @@ final class AonwQueuedUnitMove {
   final int? futureTurns;
 }
 
+void _validateRoadAction(AonwUnitActionOptionsResult value) {
+  if ((value.canPillageRoad || value.canRepairRoad) &&
+      (value.canPillageRoad == value.canRepairRoad ||
+          value.movementUnits == 0 ||
+          value.hasCancelableOrder ||
+          _orderLifecycleBlockers.contains(value.cancelRejectionCode))) {
+    throw const FormatException('Inconsistent AoNW road action.');
+  }
+}
+
 void _validateUnitOrderFacts(AonwUnitActionOptionsResult value) {
+  _validateRoadAction(value);
   final generic = value.cancelRejectionCode;
   final job = value.workerJobCancelRejectionCode;
   final assignment = value.workerAssignmentCancelRejectionCode;

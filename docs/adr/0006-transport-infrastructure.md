@@ -39,16 +39,19 @@ The binding rules are:
 - an operational road reduces a passable land entry cost but never makes blocked terrain passable;
 - roads do not affect naval or air movement;
 - manual movement, previews, queued paths, auto-explore, workers, merchants, and AI use the same resolver;
-- recipient projections expose roads according to remembered static-map visibility;
+- the builder always sees its roads. Other players need current visibility.
 - road rendering is separate from economic improvements.
 
 Connectivity is derived from segments and city positions. It is not persisted as a second graph.
 
 ## Consequences
 
-The model can add rails, pillage, repair, diplomacy-based transit, and technology discounts without changing field-improvement ownership.
-
-The first slice supports roads and one segment per hex. City connection bonuses, rails, pillage, and repair need their own rules before implementation.
+One road segment occupies a hex. [Pillaging and repair](../game-design/road-network.md#pillaging-and-repairing-roads)
+change its condition while preserving its original builder, originating
+city and any separate field improvement. The current condition determines
+movement discounts, city bonuses and supply reach. A temporary blockade
+only interrupts delivery and city links. A unit leaving the tile cannot
+reverse lasting damage.
 
 ## Verification
 

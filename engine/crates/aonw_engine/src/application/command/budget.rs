@@ -76,6 +76,8 @@ impl PlayerCommand<'_> {
             | Self::CancelUnitAction(_)
             | Self::SkipUnitTurn(_)
             | Self::FortifyUnit(_)
+            | Self::PillageRoad(_)
+            | Self::RepairRoad(_)
             | Self::SelectWorkerImprovement(_)
             | Self::ConfirmWorkerImprovement(_)
             | Self::CancelWorkerJob(_)

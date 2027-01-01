@@ -1,5 +1,5 @@
 {
-  "apiVersion": 68,
+  "apiVersion": 69,
   "outcome": {
     "status": "success",
     "response": {
@@ -14,6 +14,8 @@
         },
         "unitId": "unit-1",
         "canFortify": true,
+        "canPillageRoad": false,
+        "canRepairRoad": false,
         "canSkip": true,
         "canCancel": true,
         "canHeal": false,

@@ -79,7 +79,7 @@ impl RuntimeCapabilities {
         self.features & Self::REPLAY_VERIFICATION != 0
     }
 
-    /// Returns whether cancel, skip, and fortify commands are available.
+    /// Returns whether routine unit commands, including road actions, are available.
     #[must_use]
     pub const fn unit_actions(self) -> bool {
         self.features & Self::UNIT_ACTIONS != 0
