@@ -116,18 +116,24 @@ final class AonwRoadView {
     required this.coordinate,
     required this.condition,
     this.network,
+    this.ownedDamage = false,
   });
 
   factory AonwRoadView.fromJson(Object? source) {
     final value = readObject(source, 'road view');
-    requireKeys(
-      value,
-      value.containsKey('network')
-          ? const {'coordinate', 'condition', 'network'}
-          : const {'coordinate', 'condition'},
-      'road view',
-    );
+    requireKeys(value, {
+      'coordinate',
+      'condition',
+      if (value.containsKey('network')) 'network',
+      if (value.containsKey('ownedDamage')) 'ownedDamage',
+    }, 'road view');
     final condition = AonwTransportCondition.fromJson(value['condition']);
+    final ownedDamage = value.containsKey('ownedDamage');
+    if (ownedDamage &&
+        (value['ownedDamage'] != true ||
+            condition != AonwTransportCondition.pillaged)) {
+      throw const FormatException('Invalid owned road damage.');
+    }
     final network = _optional(value['network'], AonwRoadNetworkStatus.fromJson);
     if (network != null && condition != AonwTransportCondition.operational) {
       throw const FormatException(
@@ -138,12 +144,14 @@ final class AonwRoadView {
       coordinate: AonwCoordinate.fromJson(value['coordinate']),
       condition: condition,
       network: network,
+      ownedDamage: ownedDamage,
     );
   }
 
   final AonwCoordinate coordinate;
   final AonwTransportCondition condition;
   final AonwRoadNetworkStatus? network;
+  final bool ownedDamage;
 }
 
 sealed class AonwWorkerJobView {

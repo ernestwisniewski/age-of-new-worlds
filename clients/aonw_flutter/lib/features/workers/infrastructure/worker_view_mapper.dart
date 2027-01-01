@@ -87,6 +87,7 @@ final class WorkerViewMapper {
   RoadView road(AonwRoadView wire, MapView map) => RoadView(
     coordinate: _coordinate(wire.coordinate, map),
     condition: TransportConditionView.values.byName(wire.condition.name),
+    ownedDamage: wire.ownedDamage,
     network: switch (wire.network) {
       final status? => RoadNetworkStatusView.values.byName(status.name),
       null => null,

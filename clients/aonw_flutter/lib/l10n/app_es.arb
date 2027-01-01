@@ -772,6 +772,15 @@
       }
     }
   },
+  "roadPillageImpact": "Posibles pérdidas tras la retirada",
+  "roadRepairImpact": "Efecto de la reparación",
+  "roadImpactCities": "Ciudades con bonificación por conexión",
+  "roadImpactUnits": "Unidades abastecidas",
+  "roadImpactEstimate": "La estimación solo tiene en cuenta las carreteras y fuerzas enemigas visibles. Puede haber otras rutas.",
+  "roadImpactUnknown": "Las carreteras visibles no permiten confirmar pérdidas.",
+  "roadDamageCount": "Carreteras dañadas · {count}",
+  "roadDamageFocus": "Mostrar daños en {col}, {row}",
+  "roadDamageHint": "Una rotura de color ámbar indica una carretera dañada. Envía un trabajador allí para repararla.",
   "pillageRoad": "Saquear carretera",
   "repairRoad": "Reparar carretera",
   "pillageRoadEffect": "Hasta que se repare, este tramo dejará de acelerar el movimiento y de transportar suministros. El enemigo aún puede recibirlos por otras rutas. Las mejoras de la casilla quedarán intactas.",

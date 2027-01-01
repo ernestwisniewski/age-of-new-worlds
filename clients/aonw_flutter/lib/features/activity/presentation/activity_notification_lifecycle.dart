@@ -2,6 +2,7 @@ part of 'activity_notification_host.dart';
 
 extension _ActivityNotificationLifecycle on _ActivityNotificationHostState {
   void _synchronize() {
+    _damage.observe(widget.session, widget.player);
     final stamp = activityNotificationStamp(widget.player.stamp);
     if (_inbox.synchronize(_scope, widget.player.stamp.revision)) {
       _cancelTimer();
@@ -66,7 +67,10 @@ extension _ActivityNotificationLifecycle on _ActivityNotificationHostState {
 
   void _syncTimer() {
     final item = _inbox.visibleRoutine;
-    if (_paused || widget.deferDisplay || item == null) {
+    if (_paused ||
+        widget.deferDisplay ||
+        _damage.pending.isNotEmpty ||
+        item == null) {
       _cancelTimer();
       _held = false;
       return;

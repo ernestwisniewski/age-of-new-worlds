@@ -772,6 +772,15 @@
       }
     }
   },
+  "roadPillageImpact": "Mogelijke verliezen na terugtrekking",
+  "roadRepairImpact": "Effect van de reparatie",
+  "roadImpactCities": "Steden met een verbindingsbonus",
+  "roadImpactUnits": "Eenheden met bevoorrading",
+  "roadImpactEstimate": "De schatting is gebaseerd op zichtbare wegen en vijandelijke troepen. Er kunnen andere routes zijn.",
+  "roadImpactUnknown": "De zichtbare wegen geven geen uitsluitsel over verliezen.",
+  "roadDamageCount": "Beschadigde wegen · {count}",
+  "roadDamageFocus": "Toon schade op {col}, {row}",
+  "roadDamageHint": "Een oranje onderbreking markeert een beschadigde weg. Stuur er een arbeider heen om de weg te repareren.",
   "pillageRoad": "Weg plunderen",
   "repairRoad": "Weg herstellen",
   "pillageRoadEffect": "Tot de reparatie versnelt dit wegdeel de verplaatsing niet meer en stopt de aanvoer hier. De vijand kan via andere routes bevoorraad blijven. Tegelverbeteringen blijven intact.",

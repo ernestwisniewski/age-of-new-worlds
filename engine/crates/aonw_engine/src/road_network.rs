@@ -1,5 +1,8 @@
 //! Derived city connections and temporary road blockades for one recipient.
 
+mod impact;
+pub use impact::RoadImpact;
+
 use std::collections::{BTreeMap, BTreeSet, btree_map::Entry};
 
 use aonw_content::RulesetDefinition;

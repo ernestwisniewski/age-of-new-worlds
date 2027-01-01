@@ -772,6 +772,15 @@
       }
     }
   },
+  "roadPillageImpact": "Pertes possibles après le retrait",
+  "roadRepairImpact": "Effet de la réparation",
+  "roadImpactCities": "Villes avec un bonus de liaison",
+  "roadImpactUnits": "Unités ravitaillées",
+  "roadImpactEstimate": "L’estimation se fonde sur les routes et les forces ennemies visibles. D’autres itinéraires sont possibles.",
+  "roadImpactUnknown": "Les routes visibles ne permettent de confirmer aucune perte.",
+  "roadDamageCount": "Routes endommagées · {count}",
+  "roadDamageFocus": "Voir les dégâts en {col}, {row}",
+  "roadDamageHint": "Une coupure orange signale une route endommagée. Envoyez un ouvrier sur place pour la réparer.",
   "pillageRoad": "Piller la route",
   "repairRoad": "Réparer la route",
   "pillageRoadEffect": "Jusqu’à sa réparation, ce tronçon ne facilitera plus les déplacements et ne transportera plus de ravitaillement. L’ennemi peut rester ravitaillé par d’autres routes. Les aménagements de la case resteront intacts.",

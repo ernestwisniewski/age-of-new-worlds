@@ -1856,6 +1856,40 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get roadPillageImpact => 'Mogelijke verliezen na terugtrekking';
+
+  @override
+  String get roadRepairImpact => 'Effect van de reparatie';
+
+  @override
+  String get roadImpactCities => 'Steden met een verbindingsbonus';
+
+  @override
+  String get roadImpactUnits => 'Eenheden met bevoorrading';
+
+  @override
+  String get roadImpactEstimate =>
+      'De schatting is gebaseerd op zichtbare wegen en vijandelijke troepen. Er kunnen andere routes zijn.';
+
+  @override
+  String get roadImpactUnknown =>
+      'De zichtbare wegen geven geen uitsluitsel over verliezen.';
+
+  @override
+  String roadDamageCount(int count) {
+    return 'Beschadigde wegen · $count';
+  }
+
+  @override
+  String roadDamageFocus(int col, int row) {
+    return 'Toon schade op $col, $row';
+  }
+
+  @override
+  String get roadDamageHint =>
+      'Een oranje onderbreking markeert een beschadigde weg. Stuur er een arbeider heen om de weg te repareren.';
+
+  @override
   String get pillageRoad => 'Weg plunderen';
 
   @override

@@ -30,6 +30,7 @@ mod pending_turn_actions;
 mod production;
 mod research;
 pub mod road_network;
+pub use road_network::RoadImpact;
 mod state_digest;
 mod technology_unlock;
 mod turn_kernel;

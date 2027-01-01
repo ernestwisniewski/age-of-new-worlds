@@ -264,11 +264,13 @@ final class RoadView {
     required this.coordinate,
     required this.condition,
     this.network,
+    this.ownedDamage = false,
   });
 
   final MapHexCoordinate coordinate;
   final TransportConditionView condition;
   final RoadNetworkStatusView? network;
+  final bool ownedDamage;
 }
 
 sealed class WorkerActionView {

@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 69 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 33 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 70 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 34 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -280,7 +280,7 @@ which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
 
 ### Road actions
 
-Client API 69 and server host API 33 require `canPillageRoad` and
+Client API 70 and server host API 34 require `canPillageRoad` and
 `canRepairRoad` in every `unitActionOptions` response. At most one can
 be true. Both commands take only `unitId` and `expectedRevision`. The
 engine reads the current tile, the original builder and the diplomatic
@@ -288,10 +288,22 @@ relation from the authoritative position. It checks the same
 [action rules](game-design/road-network.md#pillaging-and-repairing-roads)
 again when it receives `pillageRoad` or `repairRoad`.
 
+The response includes `roadImpact` exactly when one of the two flags is
+true. It contains two nonnegative integer counts, `cities` for connection
+bonuses and `units` for army deliveries. Repair counts gains in the
+actor's network. Pillage estimates losses after the raider leaves, using
+visible roads and visible wartime opponents. Two zeroes for pillage mean
+no loss could be inferred. The impact report contains no target IDs,
+road owners or private enemy network state. The client discards a stale preview and
+never sends these counts back with the order.
+
 The recipient patch updates known roads and units. A builder sees a
 change in road condition even in fog. Other recipients need current
-sight for that road update. The patch discloses neither a hidden attacker
-nor another player's private network status. See the [parity tests](../engine/crates/aonw_server_runtime/tests/player_command_parity/road_actions.rs).
+sight for that road update. Only the builder receives `ownedDamage: true`
+on a pillaged road, in both patches and snapshots. Omit the field for
+all other roads. A pillaged road never carries a `network` value. A repair
+replaces that road and clears the marker. The patch discloses neither a
+hidden attacker nor another player's private network status. See the [parity tests](../engine/crates/aonw_server_runtime/tests/player_command_parity/road_actions.rs).
 
 Movement uses the existing [discovered road rules](../engine/crates/aonw_engine/src/movement/route_roads/tests.rs).
 A route across previously explored terrain can still show a change in

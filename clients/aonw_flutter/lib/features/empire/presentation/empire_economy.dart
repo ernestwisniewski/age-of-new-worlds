@@ -30,7 +30,8 @@ List<Widget> empireEconomyItems(
     EmpireGoldBalance(player: player),
     const SizedBox(height: AonwSpacing.sm),
     EmpireGoldSources(player: player, onCity: onCity),
-    if (player.roads.any((road) => road.network != null) ||
+    if (player.damagedRoads.isNotEmpty ||
+        player.roads.any((road) => road.network != null) ||
         player.cities.any(
           (city) => city.ownedDetails?.roadConnection != null,
         )) ...[

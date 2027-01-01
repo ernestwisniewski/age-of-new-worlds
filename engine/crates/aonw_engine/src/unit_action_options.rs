@@ -69,6 +69,8 @@ pub struct UnitActionOptions {
     pub can_pillage_road: bool,
     /// A worker can restore the road under it this turn.
     pub can_repair_road: bool,
+    /// Connection bonuses and army deliveries affected by the available road action.
+    pub road_impact: Option<crate::RoadImpact>,
     /// Current skip command passes canonical preconditions.
     pub can_skip: bool,
     /// Current cancellation command passes canonical preconditions.
@@ -158,6 +160,8 @@ fn options(
     let cancel_rejection_code = rejection(crate::unit_action::UnitActionKind::Cancel);
     let can_change_road =
         |condition| rejection(crate::unit_action::UnitActionKind::Road(condition)).is_none();
+    let can_pillage_road = can_change_road(TransportCondition::Pillaged);
+    let can_repair_road = can_change_road(TransportCondition::Operational);
     let worker_rejection = |kind| {
         blocked.or_else(|| crate::worker::validate_cancellation(state, context, unit, kind).err())
     };
@@ -179,8 +183,15 @@ fn options(
         unit_id: unit.id().clone(),
         attack: crate::combat::unit_attack_options(state, context, unit, blocked),
         can_fortify: fortify_rejection_code.is_none(),
-        can_pillage_road: can_change_road(TransportCondition::Pillaged),
-        can_repair_road: can_change_road(TransportCondition::Operational),
+        can_pillage_road,
+        can_repair_road,
+        road_impact: if can_pillage_road {
+            Some(crate::RoadImpact::pillage(state, context, unit))
+        } else if can_repair_road {
+            Some(crate::RoadImpact::repair(state, context, unit.position()))
+        } else {
+            None
+        },
         can_skip: skip_rejection_code.is_none(),
         can_cancel: cancel_rejection_code.is_none(),
         can_heal: crate::unit_can_heal(state, context.ruleset(), unit),

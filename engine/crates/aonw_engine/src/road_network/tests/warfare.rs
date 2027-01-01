@@ -11,6 +11,9 @@ use crate::{
     UnitActionCommand, UnitActionOptionsQuery, movement,
 };
 
+#[path = "impact.rs"]
+mod impact;
+
 fn actor() -> UnitId {
     UnitId::new("acting-unit").unwrap()
 }
@@ -160,6 +163,7 @@ fn assert_unavailable(builder: GameStateBuilder, expected: Code) {
         GameEngine::unit_action_options(&state, context, UnitActionOptionsQuery::new(rev, &id))
             .unwrap();
     assert!(!options.can_pillage_road && !options.can_repair_road);
+    assert_eq!(options.road_impact, None);
     let action = UnitActionCommand::new(rev, &id);
     for command in [
         PlayerCommand::PillageRoad(action),

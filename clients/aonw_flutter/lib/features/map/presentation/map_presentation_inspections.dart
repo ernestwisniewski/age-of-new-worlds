@@ -41,6 +41,17 @@ extension MapPresentationInspections on MapPresentationController {
   Future<ActivityHistoryView?> latestActivityForNotifications() =>
       _coordinator.latestActivityForNotifications();
 
+  // A route preview temporarily removes the HUD. Keep acknowledgements and
+  // observe repairs even while its notification host is absent.
+  void _observeRoadDamage(GameSessionState state) {
+    if (state is GameSessionReady && !readOnly) {
+      roadDamageInbox.observe(
+        clientSessionIdentity?.instance ?? this,
+        state.recipient,
+      );
+    }
+  }
+
   void inspectEmpire() => _coordinator.inspectEmpire();
   void closeEmpireOverview() => _coordinator.closeEmpireOverview();
   bool get canFollowEmpireAdvice => _coordinator.canFollowEmpireAdvice;

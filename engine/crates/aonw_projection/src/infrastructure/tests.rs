@@ -67,6 +67,10 @@ fn the_recipient_keeps_owned_fields_and_roads_outside_vision() {
         assert!(fields[0].owned_by_recipient());
         assert_eq!(roads.len(), 1);
         assert_eq!(roads[0].coordinate(), SITE);
+        assert_eq!(
+            roads[0].owned_damage(),
+            roads[0].condition() == TransportCondition::Pillaged
+        );
     }
 }
 
@@ -107,8 +111,44 @@ fn discovering_terrain_does_not_subscribe_a_visitor_to_construction_or_damage() 
     assert_eq!(field.improvement(), FieldImprovementKind::Mine);
     assert!(!field.owned_by_recipient());
     assert_eq!(regained.upserted_roads.len(), 1);
+    assert!(!regained.upserted_roads[0].owned_damage());
     assert_eq!(
         regained.upserted_roads[0].condition(),
         TransportCondition::Pillaged
     );
+}
+
+#[test]
+fn only_the_builder_gets_a_damage_marker_and_repairs_clear_it() {
+    let view = |recipient: &str, damaged| {
+        let state = world(true, damaged);
+        let actor = player(recipient);
+        let network = aonw_engine::road_network::RoadNetwork::for_player(
+            &state,
+            &actor,
+            aonw_content::RulesetDefinition::standard(),
+        );
+        ProjectedView::new(
+            PlayerTurnLifecycleView::default(),
+            GameOutcome::ongoing(),
+            PlayerDiplomacyView::default(),
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            visible_infrastructure(&state, &actor, &network),
+        )
+    };
+    for recipient in ["owner", "visitor"] {
+        let operational = view(recipient, false);
+        let damaged = view(recipient, true);
+        let owner = recipient == "owner";
+        let broken = diff_view(1, 2, &operational, &damaged);
+        assert_eq!(broken.upserted_roads.len(), 1);
+        assert_eq!(broken.upserted_roads[0].owned_damage(), owner);
+        assert_eq!(broken.upserted_roads[0].network(), None);
+        let restored = diff_view(2, 3, &damaged, &operational);
+        assert_eq!(restored.upserted_roads.len(), 1);
+        assert!(!restored.upserted_roads[0].owned_damage());
+        assert_eq!(restored.upserted_roads[0].network().is_some(), owner);
+    }
 }

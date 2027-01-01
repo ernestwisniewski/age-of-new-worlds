@@ -11,6 +11,7 @@ import '../../support/localized_test_app.dart';
 import '../../support/map_test_fixture.dart';
 
 const _block = (col: 2, row: 1);
+const _damage = (col: 4, row: 0);
 
 void main() {
   for (final (lang, width, scale) in [
@@ -50,6 +51,7 @@ void main() {
       expect(find.text('${l10n.empireRoadNetwork} · 2/3'), findsOneWidget);
       expect(find.text(l10n.empireRoadBenefit(5, 3)), findsOneWidget);
       expect(find.text(l10n.empireRoadBlockades(1)), findsOneWidget);
+      expect(find.text(l10n.roadDamageCount(1)), findsOneWidget);
       expect(find.text('Roma'), findsNothing);
       await tester.tap(tile);
       await tester.pumpAndSettle();
@@ -57,6 +59,16 @@ void main() {
       expect(find.text('Foreign'), findsNothing);
       expect(find.text(l10n.empireRoadIsolated), findsOneWidget);
       expect(find.text(l10n.empireRoadBenefit(3, 1)), findsOneWidget);
+      expect(find.text(l10n.roadDamageHint), findsOneWidget);
+      expect(find.text(l10n.roadDamageFocus(3, 0)), findsNothing);
+      final damage = find.byKey(
+        const ValueKey(('empire-road-damage', _damage)),
+      );
+      await tester.ensureVisible(damage);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(damage).height, greaterThanOrEqualTo(48));
+      await tester.tap(damage);
+      expect(hexes, [_damage]);
       final blockade = find.byKey(
         const ValueKey(('empire-road-blockade', _block)),
       );
@@ -64,7 +76,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.getSize(blockade).height, greaterThanOrEqualTo(48));
       await tester.tap(blockade);
-      expect(hexes, [_block]);
+      expect(hexes, [_damage, _block]);
       expect(cities, isEmpty);
       final city = find.byKey(const ValueKey(('empire-road-city', 'city-b')));
       await tester.ensureVisible(city);
@@ -100,6 +112,15 @@ MapScene _network() => testMapScene(
     ),
   ],
   roads: const [
+    RoadView(
+      coordinate: _damage,
+      condition: TransportConditionView.pillaged,
+      ownedDamage: true,
+    ),
+    RoadView(
+      coordinate: (col: 3, row: 0),
+      condition: TransportConditionView.pillaged,
+    ),
     RoadView(
       coordinate: _block,
       condition: TransportConditionView.operational,

@@ -151,7 +151,16 @@ fn diplomatic_world(
     units: impl IntoIterator<Item = Unit>,
     status: DiplomaticRelationStatus,
 ) -> GameStateBuilder {
-    let participants = [owner(), visitor()].map(|id| {
+    world_with_opponents(units, &[owner()], status)
+}
+
+fn world_with_opponents(
+    units: impl IntoIterator<Item = Unit>,
+    opponents: &[PlayerId],
+    status: DiplomaticRelationStatus,
+) -> GameStateBuilder {
+    let players: Vec<_> = opponents.iter().cloned().chain([visitor()]).collect();
+    let participants = players.iter().cloned().map(|id| {
         Participant::try_new(
             id,
             "Player",
@@ -166,11 +175,12 @@ fn diplomatic_world(
         MatchIdentity::try_new(MatchRules::default(), participants, GameMode::Multiplayer).unwrap();
     let turn = TurnLifecycle::try_new(
         &identity,
-        BTreeMap::from([
-            (owner(), PlayerTurnState::Active),
-            (visitor(), PlayerTurnState::Active),
-        ]),
-        [owner(), visitor()],
+        players
+            .iter()
+            .cloned()
+            .map(|id| (id, PlayerTurnState::Active))
+            .collect(),
+        players,
         [],
         BTreeMap::new(),
         [],
@@ -178,9 +188,13 @@ fn diplomatic_world(
         None,
     )
     .unwrap();
-    let pair = PlayerPair::new(owner(), visitor()).unwrap();
-    let relation = DiplomaticRelation::try_new(pair.clone(), status, 0, None, None, None).unwrap();
-    let diplomacy = DiplomacyState::try_new(&identity, [pair], [relation], [], [], [], []).unwrap();
+    let pairs = opponents
+        .iter()
+        .map(|id| PlayerPair::new(id.clone(), visitor()).unwrap());
+    let relations = pairs
+        .clone()
+        .map(|pair| DiplomaticRelation::try_new(pair, status, 0, None, None, None).unwrap());
+    let diplomacy = DiplomacyState::try_new(&identity, pairs, relations, [], [], [], []).unwrap();
     world(units)
         .with_match_lifecycle(MatchLifecycle::new(identity, turn))
         .with_diplomacy(diplomacy)

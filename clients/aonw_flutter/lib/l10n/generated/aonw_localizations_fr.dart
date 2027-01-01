@@ -1862,6 +1862,40 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get roadPillageImpact => 'Pertes possibles après le retrait';
+
+  @override
+  String get roadRepairImpact => 'Effet de la réparation';
+
+  @override
+  String get roadImpactCities => 'Villes avec un bonus de liaison';
+
+  @override
+  String get roadImpactUnits => 'Unités ravitaillées';
+
+  @override
+  String get roadImpactEstimate =>
+      'L’estimation se fonde sur les routes et les forces ennemies visibles. D’autres itinéraires sont possibles.';
+
+  @override
+  String get roadImpactUnknown =>
+      'Les routes visibles ne permettent de confirmer aucune perte.';
+
+  @override
+  String roadDamageCount(int count) {
+    return 'Routes endommagées · $count';
+  }
+
+  @override
+  String roadDamageFocus(int col, int row) {
+    return 'Voir les dégâts en $col, $row';
+  }
+
+  @override
+  String get roadDamageHint =>
+      'Une coupure orange signale une route endommagée. Envoyez un ouvrier sur place pour la réparer.';
+
+  @override
   String get pillageRoad => 'Piller la route';
 
   @override

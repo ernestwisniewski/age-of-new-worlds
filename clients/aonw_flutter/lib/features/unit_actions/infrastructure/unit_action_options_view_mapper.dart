@@ -35,6 +35,7 @@ final class UnitActionOptionsViewMapper {
       canCancel: wire.canCancel,
       canHeal: wire.canHeal,
       roadAction: _roadAction(wire, unit, expectedPlayer),
+      roadImpact: wire.roadImpact,
       supply: _supply(wire.supply, unit, map),
       supplyMap: _ArmySupplyMapMapper(expectedPlayer, map).fromWire(wire, unit),
       hitPoints: wire.hitPoints,
@@ -70,7 +71,11 @@ final class UnitActionOptionsViewMapper {
     VisibleUnitView unit,
     PlayerMapView player,
   ) {
-    if (!wire.canPillageRoad && !wire.canRepairRoad) return null;
+    final offered = wire.canPillageRoad || wire.canRepairRoad;
+    if (offered != (wire.roadImpact != null)) {
+      throw const FormatException('Inconsistent road action forecast.');
+    }
+    if (!offered) return null;
     if (wire.canPillageRoad == wire.canRepairRoad ||
         wire.movementUnits == 0 ||
         wire.canRepairRoad != (unit.kind == VisibleUnitKind.worker) ||
@@ -92,7 +97,9 @@ final class UnitActionOptionsViewMapper {
     }
     // Only the owner's operational segments carry network status.
     final road = player.roadAt(hex);
-    if (road == null || road.network != null) return false;
+    if (road == null || road.network != null || road.ownedDamage != repair) {
+      return false;
+    }
     return road.condition ==
         (repair
             ? TransportConditionView.pillaged

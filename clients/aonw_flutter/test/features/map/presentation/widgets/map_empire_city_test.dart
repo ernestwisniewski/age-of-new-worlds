@@ -5,11 +5,14 @@ import 'package:aonw_flutter/features/map/application/game_session_capabilities.
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/production/presentation/production_overlay.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
+import 'package:aonw_flutter/features/turns/presentation/turn_banner.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +20,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
+
+part 'map_road_damage_navigation_checks.dart';
 
 const _cityId = 'preview-city';
 const _center = (col: 1, row: 1);
@@ -30,6 +35,7 @@ final _focus = find.byKey(const ValueKey(('empire-city', _cityId)));
 final _production = find.byKey(const ValueKey(('empire-production', _cityId)));
 
 void main() {
+  _roadDamageNavigation();
   for (final section in [_idle, _economy]) {
     group(section, () => _cityActions(section));
   }
@@ -295,9 +301,17 @@ final class _Harness {
     WidgetTester tester, {
     bool readOnly = false,
     bool manual = false,
+    bool researchOnly = false,
     bool gamepad = true,
+    List<RoadView> roads = const [],
   }) async {
-    final scene = testMapScene(cols: 10, rows: 6, cities: [testCityView()]);
+    final scene = testMapScene(
+      cols: 10,
+      rows: 6,
+      cities: [testCityView()],
+      pendingAction: researchOnly ? const PendingResearchSelectionView() : null,
+      roads: roads,
+    );
     final session = FakeGameSession.success(
       scene,
       cityInspection: testCityInspectionView(),
@@ -306,12 +320,13 @@ final class _Harness {
       stamp: scene.player.stamp,
       actorPlayerId: scene.player.actorPlayerId,
       canActivate: true,
-      actions: const [
-        PendingResearchTurnActionView(),
-        PendingCityProductionTurnActionView(
-          cityId: _cityId,
-          coordinate: _center,
-        ),
+      actions: [
+        const PendingResearchTurnActionView(),
+        if (!researchOnly)
+          const PendingCityProductionTurnActionView(
+            cityId: _cityId,
+            coordinate: _center,
+          ),
       ],
     );
     final capabilities = testGameSessionCapabilities(

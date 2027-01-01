@@ -1822,6 +1822,39 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get roadPillageImpact => 'Potential losses after withdrawal';
+
+  @override
+  String get roadRepairImpact => 'Restored by this repair';
+
+  @override
+  String get roadImpactCities => 'Cities with a connection bonus';
+
+  @override
+  String get roadImpactUnits => 'Supplied units';
+
+  @override
+  String get roadImpactEstimate =>
+      'Estimate based on visible roads and enemy forces. Other routes may exist.';
+
+  @override
+  String get roadImpactUnknown => 'Visible roads alone show no clear losses.';
+
+  @override
+  String roadDamageCount(int count) {
+    return 'Damaged roads · $count';
+  }
+
+  @override
+  String roadDamageFocus(int col, int row) {
+    return 'Show damage at $col, $row';
+  }
+
+  @override
+  String get roadDamageHint =>
+      'An amber break marks a damaged road. Send a worker there to repair it.';
+
+  @override
   String get pillageRoad => 'Pillage road';
 
   @override

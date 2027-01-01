@@ -66,6 +66,11 @@ fortification followed by cancellation from refunding movement after
 loading a save. Only a set flag contributes to the digest. Older units
 omit the field and keep their original digest.
 
+Client API 70 and host API 34 derive [road previews and damage markers](multiplayer-protocol.md#road-actions)
+from the current position. Neither is stored in the save or submitted as
+a command. Archived projection-2 receipts keep their original digest by
+omitting the new ownership marker. Engine behavior remains at 12.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

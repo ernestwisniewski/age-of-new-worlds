@@ -15,7 +15,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
       onRetry: widget.controller.inspectEmpire,
       onUnit: (id) => _visitEmpireUnit(state, id),
       onCity: (id) => _visitEmpireCity(state, id),
-      onRoad: locked ? null : (hex) => _visitBlockade(state, hex),
+      onRoad: locked ? null : (hex) => _visitRoad(state, hex),
       stabilityActions: advice == null ? null : _stabilityActions(advice),
       onContact: advice == null ? null : (id) => _visitContact(advice, id),
       onResearch: advice != null && _researchSelectionRequired
@@ -88,16 +88,16 @@ extension _MapHudEmpire on _MapHudPanelsState {
     return current;
   }
 
-  void _visitBlockade(GameSessionState source, MapHexCoordinate hex) {
+  void _visitRoad(GameSessionState source, MapHexCoordinate hex) {
     final current = _currentEmpire(source);
-    if (current == null ||
-        !identical(current.recipient, widget.scene.player) ||
-        current.recipient.fog.visibilityAt(hex) !=
-            MapFogVisibilityView.visible ||
-        current.recipient.roadAt(hex)?.network !=
-            RoadNetworkStatusView.blockaded) {
+    if (current == null || !identical(current.recipient, widget.scene.player)) {
       return;
     }
+    final player = current.recipient;
+    final blockade =
+        player.fog.visibilityAt(hex) == MapFogVisibilityView.visible &&
+        player.roadAt(hex)?.network == RoadNetworkStatusView.blockaded;
+    if (!blockade && !player.damagedRoads.contains(hex)) return;
     _setEmpireOpen(false);
     widget.onFocus(hex);
   }

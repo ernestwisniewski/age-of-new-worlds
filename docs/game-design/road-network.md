@@ -216,7 +216,7 @@ It uses an 8,192-tile search budget and limits routes to 1,200 coordinates.
 
 Open **Empire** > **Economy** and expand **Road network**. Compare each
 city's contribution with the total before the supply cap. Select a city
-name or the coordinates of a visible blockade to find it on the map.
+name, a visible blockade or a damaged road to find it on the map.
 
 - **Gold lines** show roads in a network linking at least two of your
   cities. Only operational roads you built count. A segment in visible
@@ -240,15 +240,35 @@ cost before confirming. The damaged segment immediately loses its movement
 discount for everyone. It can no longer connect cities or deliver supplies.
 An alternative route can keep the enemy's network running.
 
+Your unit may already be blocking traffic. The preview estimates what
+the enemy could lose **after your unit moves away**. It compares the
+visible routes with and without that segment. It counts cities that
+would lose their last link to another city and land combat units that
+would lose their last source of supply. Hidden routes, road ownership
+and unseen forces can change the outcome. If the preview cannot identify
+a loss, the road may still matter.
+
 To restore a road you built, send a worker onto the damaged hex and
 confirm **Repair road**. The segment works immediately. A blockade or
 another damaged segment elsewhere can still interrupt the connection.
-You can repair roads in peacetime.
+The preview counts your cities that would regain the connection bonus
+and units that would regain supply at their current positions. A repair
+with both counts at zero still restores the movement discount. You can
+repair roads in peacetime.
 
 Both orders require an idle unit with movement left and the tile in
 sight. Each spends all remaining movement. Repair costs no improvement
 charge. Neither action changes the builder, removes a farm or mine,
 or awards loot.
+
+### Finding damaged roads
+
+When it is your turn, the game groups damage to your roads in one
+notification. Choose a location to center the map on that hex. Your
+own damage is reported even in fog, without revealing who caused it.
+After closing the notification, open **Empire** > **Economy** and expand
+**Road network** to find any unrepaired segment. Repairing a road
+removes it from the list. New damage at that location can trigger another alert.
 
 ## Moving on a road
 

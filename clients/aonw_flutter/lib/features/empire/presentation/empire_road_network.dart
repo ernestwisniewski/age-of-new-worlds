@@ -29,13 +29,7 @@ final class EmpireRoadNetwork extends StatelessWidget {
             city.ownedDetails != null)
           city,
     ];
-    final blocks = [
-      for (final road in player.roads)
-        if (road.network == RoadNetworkStatusView.blockaded &&
-            player.fog.visibilityAt(road.coordinate) ==
-                MapFogVisibilityView.visible)
-          road.coordinate,
-    ];
+    final blocks = _visibleBlockades();
     final l10n = context.aonwL10n;
     return Material(
       key: PageStorageKey(('empire-roads', player.actorPlayerId)),
@@ -55,14 +49,26 @@ final class EmpireRoadNetwork extends StatelessWidget {
         collapsedIconColor: AonwColorTokens.brand,
         title: _summary(l10n, cities, blocks.length),
         children: [
-          for (final hex in blocks) _blockade(l10n, hex),
+          for (final hex in player.damagedRoads)
+            _road(l10n, hex, damaged: true),
+          for (final hex in blocks) _road(l10n, hex, damaged: false),
           for (final city in cities) _city(l10n, city),
           const SizedBox(height: AonwSpacing.sm),
           Text(l10n.empireRoadLegend, style: AonwTextStyles.body),
+          if (player.damagedRoads.isNotEmpty)
+            Text(l10n.roadDamageHint, style: AonwTextStyles.body),
         ],
       ),
     );
   }
+
+  List<MapHexCoordinate> _visibleBlockades() => [
+    for (final road in player.roads)
+      if (road.network == RoadNetworkStatusView.blockaded &&
+          player.fog.visibilityAt(road.coordinate) ==
+              MapFogVisibilityView.visible)
+        road.coordinate,
+  ];
 
   Widget _summary(AonwLocalizations l10n, List<CityView> cities, int blocks) {
     var count = 0;
@@ -101,25 +107,35 @@ final class EmpireRoadNetwork extends StatelessWidget {
             l10n.empireRoadBenefit(gold, supply),
             style: AonwTextStyles.body,
           ),
-        if (blocks > 0)
-          Text(
-            l10n.empireRoadBlockades(blocks),
-            style: AonwTextStyles.bodyStrong.copyWith(
-              color: AonwColorTokens.warning,
-            ),
-          ),
+        if (player.damagedRoads.isNotEmpty)
+          _warning(l10n.roadDamageCount(player.damagedRoads.length)),
+        if (blocks > 0) _warning(l10n.empireRoadBlockades(blocks)),
       ],
     );
   }
 
-  Widget _blockade(AonwLocalizations l10n, MapHexCoordinate hex) {
+  Widget _warning(String message) => Text(
+    message,
+    style: AonwTextStyles.bodyStrong.copyWith(color: AonwColorTokens.warning),
+  );
+
+  Widget _road(
+    AonwLocalizations l10n,
+    MapHexCoordinate hex, {
+    required bool damaged,
+  }) {
     final focus = onRoad;
     return _row(
-      key: ValueKey(('empire-road-blockade', hex)),
+      key: ValueKey((
+        damaged ? 'empire-road-damage' : 'empire-road-blockade',
+        hex,
+      )),
       onTap: focus == null ? null : () => focus(hex),
       icon: AonwToolbarIconData.warning,
       color: AonwColorTokens.warning,
-      title: l10n.empireRoadFocus(hex.col, hex.row),
+      title: damaged
+          ? l10n.roadDamageFocus(hex.col, hex.row)
+          : l10n.empireRoadFocus(hex.col, hex.row),
     );
   }
 

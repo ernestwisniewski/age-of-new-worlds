@@ -772,6 +772,15 @@
       }
     }
   },
+  "roadPillageImpact": "Mögliche Verluste nach dem Abzug",
+  "roadRepairImpact": "Durch die Reparatur wiederhergestellt",
+  "roadImpactCities": "Städte mit Verbindungsbonus",
+  "roadImpactUnits": "Versorgte Einheiten",
+  "roadImpactEstimate": "Die Schätzung berücksichtigt nur sichtbare Straßen und feindliche Truppen. Es kann weitere Routen geben.",
+  "roadImpactUnknown": "Anhand der sichtbaren Straßen lassen sich keine Verluste bestätigen.",
+  "roadDamageCount": "Beschädigte Straßen · {count}",
+  "roadDamageFocus": "Schaden auf Feld {col}, {row} anzeigen",
+  "roadDamageHint": "Eine orangefarbene Lücke markiert eine beschädigte Straße. Schicke einen Arbeiter zur Reparatur dorthin.",
   "pillageRoad": "Straße plündern",
   "repairRoad": "Straße reparieren",
   "pillageRoadEffect": "Bis zur Reparatur entfällt hier der Bewegungsvorteil und der Nachschub fällt aus. Der Gegner kann über andere Routen versorgt bleiben. Feldverbesserungen bleiben erhalten.",

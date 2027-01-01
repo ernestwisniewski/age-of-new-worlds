@@ -31,6 +31,7 @@ extension _MapHudActivity on _MapHudPanelsState {
                 maxHeight: size.height * .3,
               ),
               child: ActivityNotificationHost(
+                roadDamageInbox: widget.controller.roadDamageInbox,
                 session:
                     widget.controller.clientSessionIdentity?.instance ??
                     widget.controller,

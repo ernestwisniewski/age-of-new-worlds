@@ -22,6 +22,42 @@ void main() {
     expect(_button(UnitActionKindView.pillageRoad), findsNothing);
     expect(_button(UnitActionKindView.repairRoad), findsNothing);
   });
+  testWidgets('lack of evidence does not promise zero enemy losses', (
+    tester,
+  ) async {
+    final h = UnitActionToolbarFixture(
+      action: UnitActionKindView.pillageRoad,
+      roadImpact: (cities: 0, units: 0),
+    );
+    await h.pump(tester);
+    await tester.tap(_button(UnitActionKindView.pillageRoad));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Visible roads alone show no clear losses.'),
+      findsOneWidget,
+    );
+    expect(find.text('Supplied units'), findsNothing);
+    expect(find.text('Cities with a connection bonus'), findsNothing);
+    await tester.tap(_cancel);
+    await tester.pumpAndSettle();
+  });
+  testWidgets('a repair can restore movement without restoring any supply', (
+    tester,
+  ) async {
+    final h = UnitActionToolbarFixture(
+      action: UnitActionKindView.repairRoad,
+      roadImpact: (cities: 0, units: 0),
+    );
+    await h.pump(tester);
+    await tester.tap(_button(UnitActionKindView.repairRoad));
+    await tester.pumpAndSettle();
+    expect(find.text('Restored by this repair'), findsOneWidget);
+    expect(find.text('Supplied units'), findsOneWidget);
+    expect(find.text('0'), findsAtLeastNWidgets(2));
+    expect(find.textContaining('Estimate based'), findsNothing);
+    await tester.tap(_cancel);
+    await tester.pumpAndSettle();
+  });
   for (final (action, other, label, effect) in [
     (
       UnitActionKindView.pillageRoad,
@@ -53,6 +89,15 @@ void main() {
       await tester.tap(_button(action));
       await tester.pumpAndSettle();
       expect(find.textContaining(effect), findsOneWidget);
+      final repair = action == UnitActionKindView.repairRoad;
+      expect(find.text('Miasta z premią za połączenie'), findsOneWidget);
+      expect(find.text('Zaopatrywane jednostki'), findsOneWidget);
+      expect(find.text(repair ? '+2' : '−2'), findsOneWidget);
+      expect(find.text(repair ? '+3' : '−3'), findsOneWidget);
+      expect(
+        find.textContaining('Szacunek'),
+        repair ? findsNothing : findsOneWidget,
+      );
       expect(find.text('Ruch · 6 → 0'), findsOneWidget);
       expect(find.text('(0, 0)'), findsOneWidget);
       expect(tester.widget<AonwButton>(_confirm).label, label);
@@ -76,6 +121,7 @@ void main() {
         await h.selectWithoutRebuild(tester, [intentUnitB, intentUnitA]);
         await tester.pumpAndSettle();
         expect(_confirm, findsNothing);
+        expect(find.text('Supplied units'), findsNothing);
         expect(find.textContaining('The game state changed'), findsOneWidget);
         await tester.tap(_cancel);
         await tester.pumpAndSettle();

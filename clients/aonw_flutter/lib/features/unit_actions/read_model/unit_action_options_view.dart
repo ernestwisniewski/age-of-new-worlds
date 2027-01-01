@@ -28,6 +28,7 @@ final class UnitActionOptionsView {
     required this.canHeal,
     required this.movementUnitsPerPoint,
     this.roadAction,
+    this.roadImpact,
     List<ActiveUnitOrderView> activeOrders = const [],
     this.supply,
     this.supplyMap,
@@ -43,6 +44,7 @@ final class UnitActionOptionsView {
     this.maximumMovementUnits,
     this.attack = const UnitAttackOptionsView.unavailable(),
   }) : assert(roadAction == null || roadAction.affectsRoad),
+       assert((roadAction == null) == (roadImpact == null)),
        activeOrders = List.unmodifiable(activeOrders);
 
   final SessionStampView stamp;
@@ -52,6 +54,7 @@ final class UnitActionOptionsView {
   final bool canCancel;
   final bool canHeal;
   final UnitActionKindView? roadAction;
+  final ({int cities, int units})? roadImpact;
   final ArmySupplyView? supply;
   final ArmySupplyMapView? supplyMap;
   final int? hitPoints;

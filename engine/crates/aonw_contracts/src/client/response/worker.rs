@@ -16,7 +16,7 @@ pub struct FieldImprovementViewDto {
 
 /// Recipient-safe dynamic road segment.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(remote = "Self", rename_all = "camelCase", deny_unknown_fields)]
 pub struct RoadViewDto {
     /// Road coordinate.
     pub coordinate: CoordinateDto,
@@ -25,6 +25,33 @@ pub struct RoadViewDto {
     /// Absent for another player's roads and non-operational segments.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub network: Option<RoadNetworkStatusDto>,
+    /// Present only on the builder's damaged road, including outside current sight.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "crate::supplied"
+    )]
+    pub owned_damage: bool,
+}
+
+impl Serialize for RoadViewDto {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for RoadViewDto {
+    fn deserialize<D: serde::Deserializer<'de>>(input: D) -> Result<Self, D::Error> {
+        let road = Self::deserialize(input)?;
+        let invalid = match road.condition {
+            TransportConditionDto::Operational => road.owned_damage,
+            TransportConditionDto::Pillaged => road.network.is_some(),
+        };
+        if invalid {
+            return Err(serde::de::Error::custom("inconsistent road condition"));
+        }
+        Ok(road)
+    }
 }
 
 /// Role of an owned operational road in the current player's network.

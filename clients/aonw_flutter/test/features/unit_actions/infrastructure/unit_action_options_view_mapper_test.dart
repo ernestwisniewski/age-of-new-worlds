@@ -187,6 +187,7 @@ AonwUnitActionOptionsResult _wire({
   canFortify: canFortify,
   canPillageRoad: canPillageRoad,
   canRepairRoad: canRepairRoad,
+  roadImpact: canPillageRoad || canRepairRoad ? (cities: 2, units: 1) : null,
   canSkip: true,
   canCancel: canCancel,
   canHeal: canHeal,
@@ -233,6 +234,7 @@ void _roadActionMapperCases() {
         bool repair = false,
         bool pillage = false,
         bool missing = false,
+        bool? ownedDamage,
         RoadNetworkStatusView? network,
       }) {
         final scene = testMapScene(
@@ -242,6 +244,8 @@ void _roadActionMapperCases() {
               RoadView(
                 coordinate: unit.coordinate,
                 condition: condition,
+                ownedDamage:
+                    ownedDamage ?? condition == TransportConditionView.pillaged,
                 network: network,
               ),
           ],
@@ -262,6 +266,14 @@ void _roadActionMapperCases() {
       final repair = action == UnitActionKindView.repairRoad;
       expect(map().roadAction, isNull);
       expect(map(repair: repair, pillage: !repair).permits(action), isTrue);
+      expect(map(repair: repair, pillage: !repair).roadImpact, (
+        cities: 2,
+        units: 1,
+      ));
+      expect(
+        () => map(repair: repair, pillage: !repair, ownedDamage: !repair),
+        throwsFormatException,
+      );
       expect(
         () => map(repair: !repair, pillage: repair),
         throwsFormatException,

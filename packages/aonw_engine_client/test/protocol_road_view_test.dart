@@ -31,4 +31,20 @@ void main() {
       expect(() => AonwRoadView.fromJson(invalid), throwsFormatException);
     }
   });
+
+  test('damage is private and can only be marked on a pillaged road', () {
+    final broken = {...segment, 'condition': 'pillaged'};
+    expect(AonwRoadView.fromJson(broken).ownedDamage, isFalse);
+    final own = AonwRoadView.fromJson({...broken, 'ownedDamage': true});
+    expect(own.ownedDamage, isTrue);
+    expect(own.network, isNull);
+    for (final invalid in [
+      {...segment, 'ownedDamage': true},
+      {...broken, 'ownedDamage': true, 'network': 'blocked'},
+      for (final flag in [null, false, 1, 'true'])
+        {...broken, 'ownedDamage': flag},
+    ]) {
+      expect(() => AonwRoadView.fromJson(invalid), throwsFormatException);
+    }
+  });
 }

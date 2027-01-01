@@ -1874,6 +1874,40 @@ class AonwLocalizationsDe extends AonwLocalizations {
   }
 
   @override
+  String get roadPillageImpact => 'Mögliche Verluste nach dem Abzug';
+
+  @override
+  String get roadRepairImpact => 'Durch die Reparatur wiederhergestellt';
+
+  @override
+  String get roadImpactCities => 'Städte mit Verbindungsbonus';
+
+  @override
+  String get roadImpactUnits => 'Versorgte Einheiten';
+
+  @override
+  String get roadImpactEstimate =>
+      'Die Schätzung berücksichtigt nur sichtbare Straßen und feindliche Truppen. Es kann weitere Routen geben.';
+
+  @override
+  String get roadImpactUnknown =>
+      'Anhand der sichtbaren Straßen lassen sich keine Verluste bestätigen.';
+
+  @override
+  String roadDamageCount(int count) {
+    return 'Beschädigte Straßen · $count';
+  }
+
+  @override
+  String roadDamageFocus(int col, int row) {
+    return 'Schaden auf Feld $col, $row anzeigen';
+  }
+
+  @override
+  String get roadDamageHint =>
+      'Eine orangefarbene Lücke markiert eine beschädigte Straße. Schicke einen Arbeiter zur Reparatur dorthin.';
+
+  @override
   String get pillageRoad => 'Straße plündern';
 
   @override

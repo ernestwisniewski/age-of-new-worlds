@@ -2,7 +2,8 @@ use aonw_contracts::{
     CombatTargetDto, CoordinateDto,
     client::{
         ArmySupplyDto, ArmySupplyMapDto, ArmySupplyRecoveryDto, ArmySupplyStatusDto,
-        ClientQueryResultDto, QueuedUnitMoveDto, UnitAttackOptionsDto, UnitAttackTargetDto,
+        ClientQueryResultDto, QueuedUnitMoveDto, RoadImpactDto, UnitAttackOptionsDto,
+        UnitAttackTargetDto,
     },
 };
 use aonw_engine::{ArmySupplyStatus, UnitActionOptions};
@@ -45,6 +46,10 @@ pub fn encode_unit_action_options(
         can_fortify: value.can_fortify,
         can_pillage_road: value.can_pillage_road,
         can_repair_road: value.can_repair_road,
+        road_impact: value.road_impact.map(|impact| RoadImpactDto {
+            cities: impact.cities,
+            units: impact.units,
+        }),
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,
         can_heal: value.can_heal,

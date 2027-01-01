@@ -8,8 +8,10 @@ import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../application/activity_notification_inbox.dart';
+import '../application/road_damage_inbox.dart';
 import '../read_model/activity_history_view.dart';
 import 'activity_notification_card.dart';
+import 'road_damage_notification.dart';
 
 part 'activity_notification_lifecycle.dart';
 
@@ -20,6 +22,7 @@ final class ActivityNotificationHost extends StatefulWidget {
     required this.readLatest,
     required this.onHistory,
     required this.onFocus,
+    this.roadDamageInbox,
     this.blocked = false,
     this.deferDisplay = false,
     this.enabled = true,
@@ -32,6 +35,7 @@ final class ActivityNotificationHost extends StatefulWidget {
   final Future<ActivityHistoryView?> Function() readLatest;
   final VoidCallback onHistory;
   final ValueChanged<MapHexCoordinate> onFocus;
+  final RoadDamageInbox? roadDamageInbox;
   final bool blocked;
 
   /// Keep collecting events while the map announces a turn. Only their
@@ -49,6 +53,8 @@ final class _ActivityNotificationHostState
     extends State<ActivityNotificationHost>
     with WidgetsBindingObserver {
   final _inbox = ActivityNotificationInbox();
+  late final _localDamage = RoadDamageInbox();
+  RoadDamageInbox get _damage => widget.roadDamageInbox ?? _localDamage;
   Timer? _timer;
   ActivityNotification? _timed;
   var _held = false;
@@ -109,7 +115,8 @@ final class _ActivityNotificationHostState
   @override
   Widget build(BuildContext context) {
     final items = _inbox.items;
-    if (_paused || widget.deferDisplay || items.isEmpty) {
+    final damage = _damage.pending;
+    if (_paused || widget.deferDisplay || (items.isEmpty && damage.isEmpty)) {
       return const SizedBox.shrink();
     }
     return MapGamepadRegion(
@@ -119,6 +126,16 @@ final class _ActivityNotificationHostState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (damage.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+                child: RoadDamageNotification(
+                  key: ValueKey(_scope),
+                  roads: damage,
+                  onFocus: (hex) => _resolveDamage(damage, hex),
+                  onDismiss: () => _resolveDamage(damage, null),
+                ),
+              ),
             for (final item in items)
               Padding(
                 key: ValueKey((
@@ -132,6 +149,18 @@ final class _ActivityNotificationHostState
         ),
       ),
     );
+  }
+
+  void _resolveDamage(List<MapHexCoordinate> damage, MapHexCoordinate? hex) {
+    if (!mounted ||
+        _paused ||
+        widget.deferDisplay ||
+        !identical(damage, _damage.pending)) {
+      return;
+    }
+    _change(() => _damage.dismiss(hex));
+    _syncTimer();
+    if (hex != null) widget.onFocus(hex);
   }
 
   Widget _card(ActivityNotification item) {

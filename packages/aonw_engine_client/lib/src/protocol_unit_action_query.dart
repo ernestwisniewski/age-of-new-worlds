@@ -25,22 +25,13 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     required this.attack,
     this.canPillageRoad = false,
     this.canRepairRoad = false,
+    this.roadImpact,
     this.supply,
     this.supplyMap,
   });
 
   factory AonwUnitActionOptionsResult.fromJson(Map<String, Object?> value) {
-    requireKeys(value, {
-      ..._unitActionOptionFields,
-      if (value.containsKey('supply')) ...{'supply', 'supplyMap'},
-    }, 'unit action options');
-    final scale = readUnsigned(
-      value['movementUnitsPerPoint'],
-      'movement scale',
-    );
-    if (scale == 0) {
-      throw const FormatException('AoNW movement scale must be positive.');
-    }
+    final scale = _validateOptionsAndReadScale(value);
     final (current, maximum) = _selectedUnitHealth(value);
     final unitId = readString(value['unitId'], 'unit action options unit id');
     final (supply, supplyMap) = _selectedUnitSupply(value, unitId);
@@ -50,6 +41,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       canFortify: readBool(value['canFortify'], 'fortification availability'),
       canPillageRoad: readBool(value['canPillageRoad'], 'road pillage'),
       canRepairRoad: readBool(value['canRepairRoad'], 'road repair'),
+      roadImpact: _readRoadImpact(value),
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
@@ -95,6 +87,9 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final bool canFortify;
   final bool canPillageRoad;
   final bool canRepairRoad;
+
+  /// Visible potential losses for pillage, exact gains for repair.
+  final ({int cities, int units})? roadImpact;
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
@@ -116,6 +111,32 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
   final int? maximumMovementUnits;
   final int movementUnitsPerPoint;
   final AonwUnitAttackOptions attack;
+}
+
+int _validateOptionsAndReadScale(Map<String, Object?> value) {
+  requireKeys(value, {
+    ..._unitActionOptionFields,
+    if (value['canPillageRoad'] == true || value['canRepairRoad'] == true)
+      'roadImpact',
+    if (value.containsKey('supply')) ...{'supply', 'supplyMap'},
+  }, 'unit action options');
+  final scale = readUnsigned(value['movementUnitsPerPoint'], 'movement scale');
+  if (scale == 0) {
+    throw const FormatException('AoNW movement scale must be positive.');
+  }
+  return scale;
+}
+
+({int cities, int units})? _readRoadImpact(Map<String, Object?> value) {
+  if (!value.containsKey('roadImpact')) return null;
+  final impact = readObject(value['roadImpact'], 'road impact');
+  requireKeys(impact, const {'cities', 'units'}, 'road impact');
+  final cities = readUnsigned(impact['cities'], 'road impact cities');
+  final units = readUnsigned(impact['units'], 'road impact units');
+  if (cities > 0xffffffff || units > 4096) {
+    throw const FormatException('Road impact exceeds the supported range.');
+  }
+  return (cities: cities, units: units);
 }
 
 (AonwArmySupply?, AonwArmySupplyMap?) _selectedUnitSupply(

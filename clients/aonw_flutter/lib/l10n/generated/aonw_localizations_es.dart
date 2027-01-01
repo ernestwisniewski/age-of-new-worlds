@@ -1863,6 +1863,40 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get roadPillageImpact => 'Posibles pérdidas tras la retirada';
+
+  @override
+  String get roadRepairImpact => 'Efecto de la reparación';
+
+  @override
+  String get roadImpactCities => 'Ciudades con bonificación por conexión';
+
+  @override
+  String get roadImpactUnits => 'Unidades abastecidas';
+
+  @override
+  String get roadImpactEstimate =>
+      'La estimación solo tiene en cuenta las carreteras y fuerzas enemigas visibles. Puede haber otras rutas.';
+
+  @override
+  String get roadImpactUnknown =>
+      'Las carreteras visibles no permiten confirmar pérdidas.';
+
+  @override
+  String roadDamageCount(int count) {
+    return 'Carreteras dañadas · $count';
+  }
+
+  @override
+  String roadDamageFocus(int col, int row) {
+    return 'Mostrar daños en $col, $row';
+  }
+
+  @override
+  String get roadDamageHint =>
+      'Una rotura de color ámbar indica una carretera dañada. Envía un trabajador allí para repararla.';
+
+  @override
   String get pillageRoad => 'Saquear carretera';
 
   @override

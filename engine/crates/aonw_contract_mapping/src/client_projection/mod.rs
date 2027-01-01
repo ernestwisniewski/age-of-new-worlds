@@ -279,6 +279,7 @@ fn field_improvement(value: PlayerFieldImprovementView) -> FieldImprovementViewD
 fn road(value: PlayerRoadView) -> RoadViewDto {
     RoadViewDto {
         coordinate: coordinate(value.coordinate()),
+        owned_damage: value.owned_damage(),
         network: value.network().map(|status| match status {
             aonw_engine::road_network::RoadStatus::Connected => RoadNetworkStatusDto::Connected,
             aonw_engine::road_network::RoadStatus::Blockaded => RoadNetworkStatusDto::Blockaded,

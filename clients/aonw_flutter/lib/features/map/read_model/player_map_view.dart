@@ -341,6 +341,15 @@ final class PlayerMapView {
   late final Map<MapHexCoordinate, FieldImprovementView>
   _fieldImprovementsByCoordinate;
   late final Map<MapHexCoordinate, RoadView> _roadsByCoordinate;
+  // Ownership comes from the recipient projection, never from territory or
+  // fog visibility. A visible pillaged road can belong to another player.
+  late final Set<MapHexCoordinate> damagedRoads = Set.unmodifiable({
+    for (final road in _roadsByCoordinate.values)
+      if (road.ownedDamage &&
+          road.condition == TransportConditionView.pillaged &&
+          road.network == null)
+        road.coordinate,
+  });
 
   int get turn => turnView.number;
 

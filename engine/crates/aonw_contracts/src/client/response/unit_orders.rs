@@ -5,6 +5,35 @@ use serde::{Deserialize, Deserializer, Serialize};
 use super::{ClientOutcomeDto, ClientQueryResultDto, ClientResponseBodyDto, ClientResponseDto};
 use crate::{CoordinateDto, client::ClientCodecError};
 
+/// Visible potential losses for pillage, or the owner's restored access for repair.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RoadImpactDto {
+    /// Cities whose connection would change.
+    pub cities: u32,
+    /// Land combat units whose supply would change.
+    pub units: u32,
+}
+
+impl RoadImpactDto {
+    pub(super) fn when_present<'de, D: Deserializer<'de>>(
+        input: D,
+    ) -> Result<Option<Self>, D::Error> {
+        crate::canonical::deserialize_object(input, "a road impact object").map(Some)
+    }
+
+    fn consistent(impact: Option<Self>, pillage: bool, repair: bool) -> bool {
+        match impact {
+            None => !pillage && !repair,
+            Some(value) => {
+                pillage != repair
+                    && usize::try_from(value.units)
+                        .is_ok_and(|n| n <= crate::MAX_GAME_STATE_UNIT_COUNT)
+            }
+        }
+    }
+}
+
 /// Independent saved movement timing; ordinary movement and skip may coexist.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -251,11 +280,14 @@ fn neighbors(a: CoordinateDto, b: CoordinateDto) -> bool {
 }
 
 impl ClientResponseDto {
-    pub(crate) fn validate_supply_map(&self) -> Result<(), ClientCodecError> {
+    pub(crate) fn validate_unit_options(&self) -> Result<(), ClientCodecError> {
         if let ClientOutcomeDto::Success { response } = &self.outcome
             && let ClientResponseBodyDto::Query {
                 result:
                     ClientQueryResultDto::UnitActionOptions {
+                        can_pillage_road,
+                        can_repair_road,
+                        road_impact,
                         supply,
                         supply_map,
                         unit_id,
@@ -263,6 +295,9 @@ impl ClientResponseDto {
                     },
             } = response.as_ref()
         {
+            if !RoadImpactDto::consistent(*road_impact, *can_pillage_road, *can_repair_road) {
+                return Err(ClientCodecError::InvalidRoadImpact);
+            }
             match (supply, supply_map) {
                 (Some(report), Some(layer)) if layer.consistent(report, unit_id) => (),
                 (None, None) => (),

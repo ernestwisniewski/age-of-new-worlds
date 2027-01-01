@@ -1832,6 +1832,40 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get roadPillageImpact => 'Możliwe straty po odejściu wojska';
+
+  @override
+  String get roadRepairImpact => 'Efekt naprawy';
+
+  @override
+  String get roadImpactCities => 'Miasta z premią za połączenie';
+
+  @override
+  String get roadImpactUnits => 'Zaopatrywane jednostki';
+
+  @override
+  String get roadImpactEstimate =>
+      'Szacunek uwzględnia tylko widoczne drogi i siły wroga. Mogą istnieć inne trasy.';
+
+  @override
+  String get roadImpactUnknown =>
+      'Na podstawie widocznych dróg nie da się potwierdzić strat.';
+
+  @override
+  String roadDamageCount(int count) {
+    return 'Uszkodzone drogi · $count';
+  }
+
+  @override
+  String roadDamageFocus(int col, int row) {
+    return 'Pokaż uszkodzenie na polu $col, $row';
+  }
+
+  @override
+  String get roadDamageHint =>
+      'Bursztynowa przerwa oznacza uszkodzoną drogę. Wyślij tam robotnika, aby ją naprawić.';
+
+  @override
   String get pillageRoad => 'Splądruj drogę';
 
   @override

@@ -1,74 +1,16 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    CityProductionTargetDto, CombatExecutionDto, CombatPreviewDto, CoordinateDto, TechnologyIdDto,
-};
+use crate::{CityProductionTargetDto, CombatPreviewDto, CoordinateDto, TechnologyIdDto};
 
 use super::{
     AutoExploreOptionDto, CityExpansionCandidateDto, CitySpecializationOptionDto,
-    CityYieldContributionDto, ClientLogisticsEvidenceDto, ClientSessionStampDto,
-    DetachmentOptionDto, MerchantActionAvailabilityDto, MerchantDestinationOptionDto,
-    MovementStepViewDto, ProductionOptionDto, ProductionRushQuoteDto, StrategicResourceAmountDto,
-    StrategicResourceSourceDto, UnitMovementExecutionDto, UnitProductionOptionDto,
-    WorkerAutomationOptionDto, WorkerImprovementOptionDto, YieldValueDto,
+    CityYieldContributionDto, ClientSessionStampDto, DetachmentOptionDto,
+    MerchantActionAvailabilityDto, MerchantDestinationOptionDto, MovementStepViewDto,
+    ProductionOptionDto, ProductionRushQuoteDto, StrategicResourceAmountDto,
+    StrategicResourceSourceDto, UnitProductionOptionDto, WorkerAutomationOptionDto,
+    WorkerImprovementOptionDto, YieldValueDto,
 };
 use super::{ResearchOptionDto, ScienceYieldBreakdownDto};
-
-/// Exact client-visible execution evidence.
-#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(
-    tag = "type",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase",
-    deny_unknown_fields
-)]
-pub enum ClientEvidenceDto {
-    /// Exact combat seed, rolls, modifiers and result.
-    Combat {
-        /// Exact combat execution.
-        execution: CombatExecutionDto,
-    },
-    /// Exact executed movement prefix.
-    UnitMovement {
-        /// Moved unit.
-        unit_id: String,
-        /// Position before execution.
-        from: CoordinateDto,
-        /// Executed steps excluding the origin.
-        steps: Vec<MovementStepViewDto>,
-    },
-    /// Exact auto-exploration, merchant, or detachment execution.
-    Logistics {
-        /// Typed logistics execution.
-        execution: ClientLogisticsEvidenceDto,
-    },
-    /// Exact worker automation target, counters, and movement.
-    WorkerAutomation {
-        /// Worker receiving the automation command.
-        unit_id: String,
-        /// Engine-selected action.
-        option: WorkerAutomationOptionDto,
-        /// Executed movement prefix when the target was remote.
-        movement: Option<UnitMovementExecutionDto>,
-    },
-    /// Exact capability-gated turn processors executed.
-    TurnKernel {
-        /// Processors executed in canonical order.
-        processors: Vec<String>,
-        /// Cities founded during the pipeline and visible to the recipient.
-        founded_city_ids: Vec<String>,
-        /// Exact intended-attack resolutions in execution order.
-        combat_executions: Vec<CombatExecutionDto>,
-        /// Units whose movement allowance was reset.
-        reset_unit_ids: Vec<String>,
-        /// Exact movements performed by queued, merchant, and auto processors.
-        movement_executions: Vec<UnitMovementExecutionDto>,
-        /// Units whose stored movement order became invalid.
-        invalidated_order_unit_ids: Vec<String>,
-        /// Scouts whose auto-exploration ended without another target.
-        finished_auto_explore_unit_ids: Vec<String>,
-    },
-}
 
 /// Recipient-safe query result.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -399,6 +341,13 @@ pub enum ClientQueryResultDto {
         can_pillage_road: bool,
         /// Repairing the road at this unit's current position is legal.
         can_repair_road: bool,
+        /// Predicted effects of the one available road action at this revision.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "super::RoadImpactDto::when_present"
+        )]
+        road_impact: Option<super::RoadImpactDto>,
         /// Skip passes current command preconditions.
         can_skip: bool,
         /// Cancellation passes current command preconditions.

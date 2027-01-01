@@ -7,6 +7,63 @@ const RESPONSE: &str =
     include_str!("../../../../fixtures/client_protocol/unit_action_options_response.json");
 
 #[test]
+fn road_impact_is_bounded_and_present_for_exactly_one_available_action() {
+    for action in ["canPillageRoad", "canRepairRoad"] {
+        let mut document: Value = serde_json::from_str(RESPONSE).unwrap();
+        document["outcome"]["response"]["result"][action] = json!(true);
+        assert!(ClientResponseDto::from_json(&document.to_string()).is_err());
+        for invalid in [
+            Value::Null,
+            json!([1, 2]),
+            json!({"cities": 1}),
+            json!({"cities": -1, "units": 2}),
+            json!({"cities": u64::from(u32::MAX) + 1, "units": 0}),
+            json!({"cities": 1, "units": 4097}),
+            json!({"cities": 1, "units": 1, "owner": "secret"}),
+        ] {
+            document["outcome"]["response"]["result"]["roadImpact"] = invalid;
+            assert!(ClientResponseDto::from_json(&document.to_string()).is_err());
+        }
+        for valid in [
+            json!({"cities": 0, "units": 0}),
+            json!({"cities": 2, "units": 3}),
+            json!({"cities": u32::MAX, "units": 4096}),
+        ] {
+            document["outcome"]["response"]["result"]["roadImpact"] = valid;
+            let parsed = ClientResponseDto::from_json(&document.to_string()).unwrap();
+            assert_eq!(serde_json::to_value(parsed).unwrap(), document);
+        }
+        for enabled in [false, true] {
+            let result = &mut document["outcome"]["response"]["result"];
+            result["canPillageRoad"] = json!(enabled);
+            result["canRepairRoad"] = json!(enabled);
+            assert!(ClientResponseDto::from_json(&document.to_string()).is_err());
+        }
+    }
+}
+
+#[test]
+fn only_pillaged_roads_accept_the_sparse_private_damage_marker() {
+    use aonw_contracts::client::RoadViewDto;
+    let mut road = json!({"coordinate":{"col":3,"row":1},"condition":"pillaged"});
+    let other: RoadViewDto = serde_json::from_value(road.clone()).unwrap();
+    assert!(!other.owned_damage);
+    assert_eq!(serde_json::to_value(other).unwrap(), road);
+    for invalid in [Value::Null, json!(false), json!(1)] {
+        road["ownedDamage"] = invalid;
+        assert!(serde_json::from_value::<RoadViewDto>(road.clone()).is_err());
+    }
+    road["ownedDamage"] = json!(true);
+    let own: RoadViewDto = serde_json::from_value(road.clone()).unwrap();
+    assert!(own.owned_damage);
+    assert_eq!(serde_json::to_value(own).unwrap(), road);
+    road["network"] = json!("isolated");
+    assert!(serde_json::from_value::<RoadViewDto>(road.clone()).is_err());
+    road["condition"] = json!("operational");
+    assert!(serde_json::from_value::<RoadViewDto>(road).is_err());
+}
+
+#[test]
 fn routine_action_query_documents_round_trip_exactly() {
     let request = ClientRequestDto::from_json(REQUEST).expect("request");
     let response = ClientResponseDto::from_json(RESPONSE).expect("response");

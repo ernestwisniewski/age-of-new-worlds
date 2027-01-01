@@ -26,6 +26,7 @@ pub use empire::{
     EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto, UnitWorkStateDto,
 };
 mod event;
+mod evidence;
 mod pending_action;
 pub use pending_action::PendingActionViewDto;
 mod pending_turn_actions;
@@ -59,6 +60,7 @@ pub use unit_attack::{UnitAttackOptionsDto, UnitAttackTargetDto};
 mod unit_orders;
 pub use unit_orders::{
     ArmySupplyDto, ArmySupplyMapDto, ArmySupplyRecoveryDto, ArmySupplyStatusDto, QueuedUnitMoveDto,
+    RoadImpactDto,
 };
 mod victory;
 mod worker;
@@ -77,6 +79,7 @@ pub use economy::{
     StrategicResourceSourceDto, UnitUpkeepBreakdownDto, UnitUpkeepSourceDto, YieldValueDto,
 };
 pub use event::ClientEventDto;
+pub use evidence::ClientEvidenceDto;
 pub use logistics::{
     AutoExploreOptionDto, ClientLogisticsEvidenceDto, DetachmentOptionDto,
     MerchantActionAvailabilityDto, MerchantDestinationOptionDto, MovementSearchMetricsDto,
@@ -86,7 +89,7 @@ pub use production::{
     CitySpecializationOptionDto, ProductionAvailabilityDto, ProductionForecastDto,
     ProductionOptionDto, ProductionRushQuoteDto, UnitProductionOptionDto,
 };
-pub use query::{ClientEvidenceDto, ClientQueryResultDto};
+pub use query::ClientQueryResultDto;
 pub use rejection::ClientCommandRejectionCodeDto;
 pub use research::{
     CompletedTechnologyDto, PlayerResearchViewDto, ResearchOptionDto, ResearchRecommendationDto,

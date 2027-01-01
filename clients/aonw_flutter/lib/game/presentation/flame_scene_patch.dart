@@ -421,7 +421,8 @@ bool _sameFlameArmy(
 bool _sameFlameRoad(RoadView? left, RoadView right) =>
     left != null &&
     left.condition == right.condition &&
-    left.network == right.network;
+    left.network == right.network &&
+    left.ownedDamage == right.ownedDamage;
 
 bool _sameFlameImprovement(
   FieldImprovementView? left,

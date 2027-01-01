@@ -6,7 +6,7 @@ use aonw_content::{GridLayout, MapDefinition, RulesetDefinition, TerrainType, Ti
 use aonw_contract_mapping::{encode_player_view_patch, encode_player_view_snapshot};
 use aonw_contracts::{
     TransportConditionDto,
-    client::{RoadConnectionDto, RoadNetworkStatusDto},
+    client::{RoadConnectionDto, RoadNetworkStatusDto, RoadViewDto},
 };
 use aonw_domain::{
     City, CityId, GameMode, GameState, HexCoord, MatchIdentity, MatchLifecycle, MatchRules,
@@ -157,11 +157,13 @@ fn pillaging_middle_road_updates_untouched_segments_and_both_cities_for_owner_on
         [1, 2, 3]
     );
     for road in [west, east] {
+        assert!(!road.owned_damage);
         assert_eq!(road.condition, TransportConditionDto::Operational);
         assert_eq!(road.network, Some(RoadNetworkStatusDto::Isolated));
     }
     assert_eq!(middle.condition, TransportConditionDto::Pillaged);
     assert_eq!(middle.network, None);
+    assert!(middle.owned_damage);
 
     let (other, public_changes) = views(visitor);
     assert_eq!(other.cities.len(), 2);
@@ -169,5 +171,11 @@ fn pillaging_middle_road_updates_untouched_segments_and_both_cities_for_owner_on
     assert_eq!(other.roads.len(), 3);
     assert!(other.roads.iter().all(|road| road.network.is_none()));
     assert!(public_changes.upserted_cities.is_empty());
-    assert_eq!(public_changes.upserted_roads, [*middle]);
+    assert_eq!(
+        public_changes.upserted_roads,
+        [RoadViewDto {
+            owned_damage: false,
+            ..*middle
+        }]
+    );
 }

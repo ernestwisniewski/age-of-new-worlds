@@ -19,6 +19,7 @@ import '../../application/map_unit_action_intent_fixture.dart';
 final class UnitActionToolbarFixture {
   UnitActionToolbarFixture({
     required UnitActionKindView action,
+    ({int cities, int units}) roadImpact = (cities: 2, units: 3),
     bool attackAvailable = false,
   }) {
     final hasOrder = action == UnitActionKindView.cancel;
@@ -40,6 +41,7 @@ final class UnitActionToolbarFixture {
               for (final col in [0, 1])
                 RoadView(
                   coordinate: (col: col, row: 0),
+                  ownedDamage: repair,
                   condition: repair
                       ? TransportConditionView.pillaged
                       : TransportConditionView.operational,
@@ -54,6 +56,7 @@ final class UnitActionToolbarFixture {
         unitId: id,
         hasCancelableOrder: hasOrder,
         roadAction: action.affectsRoad ? action : null,
+        roadImpact: roadImpact,
         activeOrder: hasOrder
             ? const ActiveUnitOrderView(
                 kind: ActiveUnitOrderKindView.other,

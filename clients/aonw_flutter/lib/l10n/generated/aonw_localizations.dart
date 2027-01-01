@@ -2218,6 +2218,60 @@ abstract class AonwLocalizations {
   /// **'{reason, select, unavailable{Unavailable here} notControlled{Outside city territory} cityCenter{City center} alreadyImproved{Already improved} requiresResearch{Research required} requiresTerrain{Unsuitable terrain} requiresRiver{River required} requiresResource{Required resource missing} other{Unavailable here}}'**
   String workerImprovementBlock(String reason);
 
+  /// No description provided for @roadPillageImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Potential losses after withdrawal'**
+  String get roadPillageImpact;
+
+  /// No description provided for @roadRepairImpact.
+  ///
+  /// In en, this message translates to:
+  /// **'Restored by this repair'**
+  String get roadRepairImpact;
+
+  /// No description provided for @roadImpactCities.
+  ///
+  /// In en, this message translates to:
+  /// **'Cities with a connection bonus'**
+  String get roadImpactCities;
+
+  /// No description provided for @roadImpactUnits.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplied units'**
+  String get roadImpactUnits;
+
+  /// No description provided for @roadImpactEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate based on visible roads and enemy forces. Other routes may exist.'**
+  String get roadImpactEstimate;
+
+  /// No description provided for @roadImpactUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible roads alone show no clear losses.'**
+  String get roadImpactUnknown;
+
+  /// No description provided for @roadDamageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged roads · {count}'**
+  String roadDamageCount(int count);
+
+  /// No description provided for @roadDamageFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Show damage at {col}, {row}'**
+  String roadDamageFocus(int col, int row);
+
+  /// No description provided for @roadDamageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'An amber break marks a damaged road. Send a worker there to repair it.'**
+  String get roadDamageHint;
+
   /// No description provided for @pillageRoad.
   ///
   /// In en, this message translates to:

@@ -1,5 +1,7 @@
 use super::*;
-use aonw_contracts::{SaveGameDto, TransportConditionDto, UnitKindDto, UnitPostureDto};
+use aonw_contracts::{
+    SaveGameDto, TransportConditionDto, UnitKindDto, UnitPostureDto, client::RoadImpactDto,
+};
 
 const SITE: CoordinateDto = CoordinateDto { col: 2, row: 0 };
 
@@ -31,6 +33,53 @@ fn ready(action: TransportConditionDto) -> support::Fixture {
 }
 
 #[test]
+fn previews_match_for_a_single_supply_spur_on_both_hosts() {
+    use TransportConditionDto::{Operational, Pillaged};
+    for action in [Pillaged, Operational] {
+        let mut fixture = ready(action);
+        let mut state = encode_game_state(&fixture.state);
+        // City at 0, dispatch road at 1, target road at 2, army at 3.
+        // The last tile depends on the spur, outside direct city range.
+        let builder = if action == Pillaged {
+            "player-2"
+        } else {
+            "player-1"
+        };
+        state.cities[0].owner_player_id = builder.into();
+        let guard = state.units.iter_mut().find(|u| u.id == "blocker").unwrap();
+        guard.col = 3;
+        guard.owner_player_id = builder.into();
+        for road in &mut state.transport_network {
+            road.built_by_player_id = builder.into();
+        }
+        fixture.state = decode_game_state(state).unwrap();
+        let mut local = LocalRuntime::default();
+        local
+            .open(OpenSession::from_state(
+                support::map(4),
+                RulesetDefinition::standard().clone(),
+                fixture.state.clone(),
+                player("player-1"),
+            ))
+            .unwrap();
+        let before = local_snapshot(&mut local);
+        let ClientQueryResultDto::UnitActionOptions { road_impact, .. } =
+            query_private_report(&fixture, &mut local)
+        else {
+            panic!("missing road action options")
+        };
+        assert_eq!(
+            road_impact,
+            Some(RoadImpactDto {
+                cities: 0,
+                units: 1
+            })
+        );
+        assert_eq!(local_snapshot(&mut local), before);
+    }
+}
+
+#[test]
 fn road_actions_match_across_hosts_without_revealing_hidden_work() {
     use TransportConditionDto::{Operational, Pillaged};
     for action in [Pillaged, Operational] {
@@ -48,6 +97,7 @@ fn road_actions_match_across_hosts_without_revealing_hidden_work() {
         let ClientQueryResultDto::UnitActionOptions {
             can_pillage_road,
             can_repair_road,
+            road_impact,
             ..
         } = query_private_report(&fixture, &mut local)
         else {
@@ -55,6 +105,13 @@ fn road_actions_match_across_hosts_without_revealing_hidden_work() {
         };
         assert_eq!(can_pillage_road, action == Pillaged);
         assert_eq!(can_repair_road, action == Operational);
+        assert_eq!(
+            road_impact,
+            Some(RoadImpactDto {
+                cities: 0,
+                units: 0
+            })
+        );
         let expected_revision = fixture.state.revision().get();
         let unit_id = "guard".into();
         let command = match action {
@@ -72,6 +129,13 @@ fn road_actions_match_across_hosts_without_revealing_hidden_work() {
         for delivery in deliveries {
             let actor = delivery.recipient_player_id == "player-1";
             let disclosed = actor || action == Pillaged;
+            let damage = !actor && action == Pillaged;
+            for roads in [&delivery.snapshot.roads, &delivery.patch.upserted_roads] {
+                assert_eq!(
+                    roads.iter().any(|r| r.coordinate == SITE && r.owned_damage),
+                    damage
+                );
+            }
             let road = |roads: &[aonw_contracts::client::RoadViewDto]| {
                 roads
                     .iter()

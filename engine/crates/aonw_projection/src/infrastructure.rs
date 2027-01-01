@@ -37,6 +37,7 @@ pub struct PlayerRoadView {
     coordinate: HexCoord,
     condition: TransportCondition,
     network: Option<RoadStatus>,
+    owned_damage: bool,
 }
 
 impl PlayerRoadView {
@@ -56,6 +57,12 @@ impl PlayerRoadView {
     #[must_use]
     pub const fn condition(self) -> TransportCondition {
         self.condition
+    }
+
+    /// Marks a damaged segment for its builder without identifying a foreign owner.
+    #[must_use]
+    pub const fn owned_damage(self) -> bool {
+        self.owned_damage
     }
 }
 
@@ -94,6 +101,8 @@ pub(crate) fn visible_infrastructure(
             coordinate: segment.coordinate(),
             condition: segment.condition(),
             network: network.status(segment.coordinate()),
+            owned_damage: segment.condition() == TransportCondition::Pillaged
+                && segment.built_by_player_id() == actor,
         })
         .collect::<Vec<_>>();
     (improvements, roads)

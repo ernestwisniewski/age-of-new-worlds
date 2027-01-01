@@ -74,43 +74,58 @@ void _registerRoadNetworkTests() {
     },
   );
 
-  test('road-only updates replace or clear the previous network status', () {
-    final cache = _cache(_snapshot(units: const []));
-    final map = testMapScene().map;
-    for (final (revision, expected) in [
-      (1, RoadNetworkStatusView.isolated),
-      (2, RoadNetworkStatusView.connected),
-      (3, RoadNetworkStatusView.blockaded),
-      (4, null),
-    ]) {
-      final road = AonwRoadView.fromJson({
-        'coordinate': {'col': 1, 'row': 1},
-        'condition': 'operational',
-        if (expected != null) 'network': expected.name,
-      });
-      final before = cache.snapshot;
-      final after = cache.apply(
-        _command(
-          stamp: _stamp(revision: revision, stateDigest: 'd' * 64),
-          patch: _patch(
-            fromRevision: revision - 1,
-            toRevision: revision,
-            turn: 1,
-            upsertedRoads: [road],
+  test(
+    'road patches replace network and private damage status independently',
+    () {
+      final cache = _cache(_snapshot(units: const []));
+      final map = testMapScene().map;
+      for (final (revision, expected, damage) in [
+        (1, RoadNetworkStatusView.isolated, null),
+        (2, RoadNetworkStatusView.connected, null),
+        (3, RoadNetworkStatusView.blockaded, null),
+        (4, null, null),
+        (5, null, true),
+        (6, null, false),
+        (7, null, true),
+        (8, RoadNetworkStatusView.connected, null),
+      ]) {
+        final road = AonwRoadView.fromJson({
+          'coordinate': {'col': 1, 'row': 1},
+          'condition': damage == null ? 'operational' : 'pillaged',
+          if (damage == true) 'ownedDamage': true,
+          if (expected != null) 'network': expected.name,
+        });
+        final before = cache.snapshot;
+        final after = cache.apply(
+          _command(
+            stamp: _stamp(revision: revision, stateDigest: 'd' * 64),
+            patch: _patch(
+              fromRevision: revision - 1,
+              toRevision: revision,
+              turn: 1,
+              upsertedRoads: [road],
+            ),
           ),
-        ),
-      );
-      expect(after.roads.single, same(road));
-      final view = const PlayerMapViewMapper().fromWire(
-        after,
-        map: map,
-        actorPlayerId: 'player-1',
-      );
-      expect(view.roadAt((col: 1, row: 1))?.network, expected);
-      expect(view.roads.single.condition, TransportConditionView.operational);
-      expect(before.stamp.revision, revision - 1);
-    }
-  });
+        );
+        expect(after.roads.single, same(road));
+        final view = const PlayerMapViewMapper().fromWire(
+          after,
+          map: map,
+          actorPlayerId: 'player-1',
+        );
+        expect(view.roadAt((col: 1, row: 1))?.network, expected);
+        expect(view.roads.single.ownedDamage, damage == true);
+        expect(view.damagedRoads.contains((col: 1, row: 1)), damage == true);
+        expect(
+          view.roads.single.condition,
+          damage == null
+              ? TransportConditionView.operational
+              : TransportConditionView.pillaged,
+        );
+        expect(before.stamp.revision, revision - 1);
+      }
+    },
+  );
 }
 
 AonwPlayerUnitView _worker(int? endpoint) => AonwPlayerUnitView(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../activity/application/road_damage_inbox.dart';
 import '../../activity/read_model/activity_history_view.dart';
 import '../../artifacts/read_model/artifact_view.dart';
 import '../../audio/application/game_audio_port.dart';
@@ -115,6 +116,7 @@ final class MapPresentationController extends ChangeNotifier {
     );
     _subscription = _coordinator.changes.listen((state) {
       _observeGuideSession();
+      _observeRoadDamage(state);
       _interactionAudio.observe(state);
       notifyListeners();
     });
@@ -138,6 +140,7 @@ final class MapPresentationController extends ChangeNotifier {
   }
 
   final MapCoordinator _coordinator;
+  final roadDamageInbox = RoadDamageInbox();
   final NetworkGameSessionPort? _networkGame;
   late final StreamSubscription<GameSessionState> _subscription;
   StreamSubscription<NetworkGameConnectionView>? _networkSubscription;

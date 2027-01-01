@@ -40,11 +40,14 @@ pub(super) fn replay_frame(value: &crate::ReplayFrame) -> ClientResponseBodyDto 
     }
 }
 
-/// The projection-2 archive predates supply eligibility and stop messages.
-/// Preserve its unit shape for both export and replay.
+/// The projection-2 archive predates supply eligibility, stop messages and
+/// private damage flags. Preserve its patch shape for both export and replay.
 /// Live command responses and replay frames always use the current API.
 pub(crate) fn replay_receipt(value: &CommandResult) -> ClientCommandResultDto {
     let mut receipt = command_result(value);
+    for road in &mut receipt.view_patch.upserted_roads {
+        road.owned_damage = false;
+    }
     for unit in &mut receipt.view_patch.upserted_units {
         if let Some(details) = &mut unit.owned_details {
             details.needs_army_supply = false;
