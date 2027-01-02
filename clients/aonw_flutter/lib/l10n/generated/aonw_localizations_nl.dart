@@ -1945,6 +1945,9 @@ class AonwLocalizationsNl extends AonwLocalizations {
   }
 
   @override
+  String get improvementDamageStatus => 'Geplunderd';
+
+  @override
   String get pillagedImprovement =>
       'Geplunderd. De bonus keert terug zodra een arbeider de verbetering herstelt.';
 

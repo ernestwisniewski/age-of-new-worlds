@@ -30,22 +30,37 @@ extension _MapHudFuel on _MapHudPanelsState {
   }
 
   MapHexCoordinate? _idleOil(PlayerMapView source) {
+    MapHexCoordinate? undeveloped;
     for (final deposit in source.economy.strategicResourceInventory.deposits) {
       if (deposit.resource != MapResource.oil ||
-          deposit.amountPerTurn != null ||
-          deposit.improvement != null) {
+          deposit.amountPerTurn != null) {
         continue;
       }
-      final city = source.controlledCityById(deposit.cityId);
       final hex = deposit.coordinate;
-      if (city != null &&
-          city.center != hex &&
-          city.visibleControlledHexes.contains(hex) &&
-          source.fog.visibilityAt(hex) == MapFogVisibilityView.visible) {
+      if (!_canInspectOil(source, deposit.cityId, hex)) continue;
+      // Repairing a well costs no build charge. Prefer it over new work.
+      if (deposit.improvement == FieldImprovementKind.oilWell &&
+          source.hasDamagedImprovement(deposit)) {
         return hex;
       }
+      if (deposit.improvement == null &&
+          source.fieldImprovementAt(hex) == null) {
+        undeveloped ??= hex;
+      }
     }
-    return null;
+    return undeveloped;
+  }
+
+  bool _canInspectOil(
+    PlayerMapView source,
+    String cityId,
+    MapHexCoordinate hex,
+  ) {
+    final city = source.controlledCityById(cityId);
+    return city != null &&
+        city.center != hex &&
+        city.visibleControlledHexes.contains(hex) &&
+        source.fog.visibilityAt(hex) == MapFogVisibilityView.visible;
   }
 
   // This is a known contact, not a promise that its current offers include oil.

@@ -11,7 +11,7 @@ List<ResourceSection> _strategicSections(
     for (final city in player.cities)
       if (city.ownerPlayerId == player.actorPlayerId) city.id: city,
   };
-  final sources = _sources(inventory, cities, l10n);
+  final sources = _sources(player, cities, l10n);
   final allocations = _allocations(inventory, cities, l10n);
   return [
     (
@@ -34,20 +34,24 @@ List<ResourceSection> _strategicSections(
 }
 
 List<ResourceLine> _sources(
-  PlayerStrategicResourceInventoryView inventory,
+  PlayerMapView player,
   Map<String, CityView> cities,
   AonwLocalizations l10n,
 ) => [
-  for (final source in inventory.deposits)
+  for (final source in player.economy.strategicResourceInventory.deposits)
     if (cities[source.cityId] case final city?)
       ResourceLine(
         (
-          label:
-              '${city.name} · ${l10n.presentationName(source.resource.name)}',
+          label: [
+            city.name,
+            l10n.presentationName(source.resource.name),
+            if (player.hasDamagedImprovement(source))
+              l10n.improvementDamageStatus,
+          ].join(' · '),
           value: source.amountPerTurn == null
               ? locationDirection(l10n, city.center, source.coordinate)
               : signedResourceAmount(source.amountPerTurn!),
-          warning: false,
+          warning: player.hasDamagedImprovement(source),
         ),
         amount: source.amountPerTurn,
         cityId: source.cityId,

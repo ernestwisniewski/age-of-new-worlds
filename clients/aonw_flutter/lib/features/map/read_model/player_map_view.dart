@@ -435,6 +435,10 @@ final class PlayerMapView {
   Iterable<WorldArtifactView> artifactsAt(MapHexCoordinate coordinate) =>
       _artifactsByCoordinate[coordinate] ?? const <WorldArtifactView>[];
 
+  bool hasDamagedImprovement(PlayerStrategicResourceDepositView deposit) =>
+      deposit.improvement != null &&
+      damagedImprovements[deposit.coordinate] == deposit.improvement;
+
   FieldImprovementView? fieldImprovementAt(MapHexCoordinate coordinate) =>
       _fieldImprovementsByCoordinate[coordinate];
 

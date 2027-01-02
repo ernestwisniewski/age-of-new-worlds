@@ -390,6 +390,7 @@
   "pillageImprovementEffect": "Pole straci premię do czasu naprawy. Jeśli trwa tu wydobycie, zostanie wstrzymane. Straty miasta zależą od wykorzystania pola.",
   "repairImprovementEffect": "Naprawa przywróci premię pola bez zużycia ładunku budowy. Zysk miasta zależy od wykorzystania pola.",
   "improvementPerTurn": "{resource} na turę",
+  "improvementDamageStatus": "Splądrowane",
   "pillagedImprovement": "Splądrowane. Premia pola wróci, gdy robotnik naprawi ulepszenie.",
   "improvementDamageCount": "Uszkodzone ulepszenia · {count}",
   "improvementDamageHint": "Wyślij tam robotnika, by naprawić zniszczenia.",

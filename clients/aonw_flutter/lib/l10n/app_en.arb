@@ -518,6 +518,7 @@
   "repairImprovementEffect": "Restore the tile bonus without spending a build charge. The city’s gain depends on how the tile is used.",
   "improvementPerTurn": "{resource} per turn",
   "@improvementPerTurn": {"placeholders": {"resource": {"type": "String"}}},
+  "improvementDamageStatus": "Pillaged",
   "pillagedImprovement": "Pillaged. The tile bonus is inactive until a worker repairs this improvement.",
   "improvementDamageCount": "Damaged improvements · {count}",
   "@improvementDamageCount": {"placeholders": {"count": {"type": "int"}}},

@@ -797,6 +797,7 @@
   "pillageImprovementEffect": "Bis zur Reparatur verliert das Feld seinen Bonus. Eine laufende Förderung endet. Der Verlust der Stadt hängt von der Nutzung des Feldes ab.",
   "repairImprovementEffect": "Der Feldbonus wird ohne Verbrauch einer Bauladung wiederhergestellt. Der Gewinn der Stadt hängt von der Nutzung des Feldes ab.",
   "improvementPerTurn": "{resource} pro Runde",
+  "improvementDamageStatus": "Geplündert",
   "pillagedImprovement": "Geplündert. Der Feldbonus kehrt zurück, sobald ein Arbeiter den Ausbau repariert.",
   "improvementDamageCount": "Beschädigte Ausbauten · {count}",
   "improvementDamageHint": "Schicke einen Arbeiter zur Reparatur auf das Feld.",

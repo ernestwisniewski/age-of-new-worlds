@@ -2368,6 +2368,12 @@ abstract class AonwLocalizations {
   /// **'{resource} per turn'**
   String improvementPerTurn(String resource);
 
+  /// No description provided for @improvementDamageStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pillaged'**
+  String get improvementDamageStatus;
+
   /// No description provided for @pillagedImprovement.
   ///
   /// In en, this message translates to:

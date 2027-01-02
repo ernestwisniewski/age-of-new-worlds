@@ -1921,6 +1921,9 @@ class AonwLocalizationsPl extends AonwLocalizations {
   }
 
   @override
+  String get improvementDamageStatus => 'Splądrowane';
+
+  @override
   String get pillagedImprovement =>
       'Splądrowane. Premia pola wróci, gdy robotnik naprawi ulepszenie.';
 

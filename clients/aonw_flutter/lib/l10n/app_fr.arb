@@ -797,6 +797,7 @@
   "pillageImprovementEffect": "Jusqu’à la réparation, la case perd son bonus et toute extraction cesse. Les pertes de la ville dépendent de l’utilisation de la case.",
   "repairImprovementEffect": "Rétablissez le bonus sans dépenser de charge de construction. Le gain de la ville dépend de l’utilisation de la case.",
   "improvementPerTurn": "{resource} par tour",
+  "improvementDamageStatus": "Pillage subi",
   "pillagedImprovement": "Aménagement pillé. Le bonus reviendra dès qu’un ouvrier l’aura réparé.",
   "improvementDamageCount": "Aménagements endommagés · {count}",
   "improvementDamageHint": "Envoyez un ouvrier sur place pour effectuer les réparations.",

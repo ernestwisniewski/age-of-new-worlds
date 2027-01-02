@@ -76,9 +76,12 @@ normal movement.
 
 A current movement penalty and a projected deficit can appear together.
 The oil warning offers shortcuts when you have an eligible deposit or
-a trading contact. Inspect an untapped well site on the map or open
-negotiations with oil selected for import. Check the partner and terms
-before sending a proposal. Neither shortcut issues an order.
+a trading contact. The deposit shortcut first looks for a visible
+damaged well you own, then an undeveloped oil deposit in sight. The
+sources list marks pillaged improvements. Selecting a deposit opens
+its map inspection without moving a unit. The import shortcut opens
+negotiations with oil selected. Check the partner and terms before
+sending a proposal.
 
 ## Production and trade
 

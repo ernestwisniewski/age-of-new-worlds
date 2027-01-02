@@ -6,7 +6,9 @@ import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
+import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -16,7 +18,10 @@ import '../../../support/map_test_fixture.dart';
 import 'resource_test_fixture.dart';
 import 'strategic_resource_fixture.dart';
 
+part 'fuel_damage_cases.dart';
+
 void main() {
+  _fuelDamageCases();
   testWidgets('a fuel alert inspects only the idle deposit with no orders', (
     tester,
   ) async {
@@ -248,10 +253,12 @@ PlayerMapView _fuelPlayer({
   bool atWar = false,
   bool hidden = false,
   bool penaltyOnly = false,
+  FieldImprovementView? site,
 }) {
   final base = strategicResourcePlayer();
   return resourcePlayerFixture(
     participants: base.participants,
+    fields: [?site],
     fog: hidden
         ? MapFogView(
             enabled: true,
@@ -302,11 +309,11 @@ PlayerMapView _fuelPlayer({
         ...base.economy.strategicResourceInventory.deposits.where(
           (entry) => entry.resource == MapResource.oil,
         ),
-        const PlayerStrategicResourceDepositView(
+        PlayerStrategicResourceDepositView(
           cityId: 'warsaw',
           coordinate: _oilHex,
           resource: MapResource.oil,
-          improvement: null,
+          improvement: site?.improvement,
           amountPerTurn: null,
         ),
       ],

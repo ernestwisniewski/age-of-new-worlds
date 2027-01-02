@@ -185,6 +185,8 @@ final class _InventorySources extends StatelessWidget {
               ].join(' · '),
               detail: [
                 _cityLabel(player, source.cityId, l10n),
+                if (player.hasDamagedImprovement(source))
+                  l10n.improvementDamageStatus,
                 if (source.amountPerTurn case final amount?)
                   '${signedResourceAmount(amount)} / ${l10n.resourceText('turn')}',
               ].join(' · '),

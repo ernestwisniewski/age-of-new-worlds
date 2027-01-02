@@ -1910,6 +1910,9 @@ class AonwLocalizationsEn extends AonwLocalizations {
   }
 
   @override
+  String get improvementDamageStatus => 'Pillaged';
+
+  @override
   String get pillagedImprovement =>
       'Pillaged. The tile bonus is inactive until a worker repairs this improvement.';
 

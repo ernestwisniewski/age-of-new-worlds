@@ -1951,6 +1951,9 @@ class AonwLocalizationsFr extends AonwLocalizations {
   }
 
   @override
+  String get improvementDamageStatus => 'Pillage subi';
+
+  @override
   String get pillagedImprovement =>
       'Aménagement pillé. Le bonus reviendra dès qu’un ouvrier l’aura réparé.';
 

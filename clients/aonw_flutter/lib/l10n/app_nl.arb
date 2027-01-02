@@ -797,6 +797,7 @@
   "pillageImprovementEffect": "Tot het herstel verliest het vak zijn bonus en stopt eventuele winning. Het verlies van de stad hangt af van het gebruik van dit vak.",
   "repairImprovementEffect": "Herstel de bonus zonder een bouwlading te gebruiken. De winst van de stad hangt af van het gebruik van dit vak.",
   "improvementPerTurn": "{resource} per beurt",
+  "improvementDamageStatus": "Geplunderd",
   "pillagedImprovement": "Geplunderd. De bonus keert terug zodra een arbeider de verbetering herstelt.",
   "improvementDamageCount": "Beschadigde verbeteringen · {count}",
   "improvementDamageHint": "Stuur een arbeider naar het vak om de schade te herstellen.",

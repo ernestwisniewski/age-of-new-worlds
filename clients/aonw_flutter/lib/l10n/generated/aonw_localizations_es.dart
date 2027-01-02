@@ -1952,6 +1952,9 @@ class AonwLocalizationsEs extends AonwLocalizations {
   }
 
   @override
+  String get improvementDamageStatus => 'Saqueado';
+
+  @override
   String get pillagedImprovement =>
       'Mejora saqueada. La bonificación volverá cuando un trabajador la repare.';
 
