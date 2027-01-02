@@ -2,7 +2,10 @@ use std::collections::BTreeSet;
 
 use serde::{Deserialize, Deserializer, Serialize};
 
-use super::{ClientOutcomeDto, ClientQueryResultDto, ClientResponseBodyDto, ClientResponseDto};
+use super::{
+    ClientCommandRejectionCodeDto, ClientOutcomeDto, ClientQueryResultDto, ClientResponseBodyDto,
+    ClientResponseDto, ImprovementActionDto,
+};
 use crate::{CoordinateDto, client::ClientCodecError};
 
 /// Visible potential losses for pillage, or the owner's restored access for repair.
@@ -285,6 +288,9 @@ impl ClientResponseDto {
             && let ClientResponseBodyDto::Query {
                 result:
                     ClientQueryResultDto::UnitActionOptions {
+                        movement_units,
+                        has_cancelable_order,
+                        cancel_rejection_code,
                         can_pillage_road,
                         can_repair_road,
                         road_impact,
@@ -296,10 +302,30 @@ impl ClientResponseDto {
                     },
             } = response.as_ref()
         {
-            if !RoadImpactDto::consistent(*road_impact, *can_pillage_road, *can_repair_road) {
+            let available = *movement_units > 0
+                && !*has_cancelable_order
+                && !matches!(
+                    cancel_rejection_code,
+                    Some(
+                        ClientCommandRejectionCodeDto::MatchFinished
+                            | ClientCommandRejectionCodeDto::TurnPlayerNotActive
+                    )
+                );
+            if !RoadImpactDto::consistent(*road_impact, *can_pillage_road, *can_repair_road)
+                || (road_impact.is_some() && !available)
+            {
                 return Err(ClientCodecError::InvalidRoadImpact);
             }
-            if improvement_impact.is_some_and(|impact| !impact.consistent()) {
+            // The same unit may act on both layers, but cannot be a worker
+            // on one and a raider on the other.
+            if improvement_impact.is_some_and(|impact| {
+                !available
+                    || !impact.consistent()
+                    || match impact.action {
+                        ImprovementActionDto::Repair => *can_pillage_road,
+                        ImprovementActionDto::Pillage => *can_repair_road,
+                    }
+            }) {
                 return Err(ClientCodecError::InvalidImprovementImpact);
             }
             match (supply, supply_map) {

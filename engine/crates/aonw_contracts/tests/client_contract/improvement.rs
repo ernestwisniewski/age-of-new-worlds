@@ -114,3 +114,35 @@ fn previews_are_unsigned_and_never_report_enemy_extraction() {
         }
     }
 }
+
+#[test]
+fn shared_road_and_field_offers_require_the_same_ready_unit() {
+    for (action, compatible, conflicting) in [
+        ("pillage", "canPillageRoad", "canRepairRoad"),
+        ("repair", "canRepairRoad", "canPillageRoad"),
+    ] {
+        let mut document: Value = serde_json::from_str(RESPONSE).unwrap();
+        let options = &mut document["outcome"]["response"]["result"];
+        options["improvementImpact"] = json!({"action":action,"improvement":"farm",
+            "yields":{"food":2,"production":0,"gold":0,"defense":0},"amountPerTurn":0});
+        options[compatible] = json!(true);
+        options["roadImpact"] = json!({"cities":0,"units":1});
+        ClientResponseDto::from_json(&document.to_string()).unwrap();
+        for (field, invalid) in [
+            ("movementUnits", json!(0)),
+            ("hasCancelableOrder", json!(true)),
+            ("cancelRejectionCode", json!("turn_player_not_active")),
+            ("cancelRejectionCode", json!("match_finished")),
+            (conflicting, json!(true)),
+        ] {
+            let mut bad = document.clone();
+            let offer = &mut bad["outcome"]["response"]["result"];
+            offer[compatible] = json!(false);
+            if field != conflicting {
+                offer.as_object_mut().unwrap().remove("roadImpact");
+            }
+            offer[field] = invalid;
+            assert!(ClientResponseDto::from_json(&bad.to_string()).is_err());
+        }
+    }
+}
