@@ -152,9 +152,9 @@ fn hash_unit(writer: &mut DigestWriter, unit: &Unit) {
             SupplyReturnStop::RouteUnavailable => 6,
         });
     }
-    if let Some(stop) = unit.bypass_stop() {
+    if let Some(stop) = unit.bypass_stop().or(unit.repair_stop()) {
         use aonw_domain::BypassStopReason;
-        writer.u8(6);
+        writer.u8(if unit.repair_stop().is_some() { 8 } else { 6 });
         writer.u8(match stop.reason {
             BypassStopReason::LostSight => 0,
             BypassStopReason::Occupied => 1,
@@ -339,6 +339,18 @@ fn hash_activity(writer: &mut DigestWriter, activity: &UnitActivity) {
         }) => {
             writer.u8(2);
             writer.coordinate(*target);
+            writer.u32(*remaining_turns);
+            writer.u32(*total_turns);
+        }
+        Some(WorkerJob::RoadRepair {
+            target,
+            path,
+            remaining_turns,
+            total_turns,
+        }) => {
+            writer.u8(6);
+            writer.coordinate(*target);
+            writer.coordinates(path);
             writer.u32(*remaining_turns);
             writer.u32(*total_turns);
         }

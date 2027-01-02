@@ -9,7 +9,7 @@ use crate::{EngineContext, ExecutionEvidence};
 fn has_road_order(unit: &Unit) -> bool {
     matches!(
         unit.activity().worker_job(),
-        Some(WorkerJob::RoadPlan { .. })
+        Some(WorkerJob::RoadPlan { .. } | WorkerJob::RoadRepair { .. })
     )
 }
 

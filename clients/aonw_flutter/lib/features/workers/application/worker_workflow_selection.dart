@@ -101,7 +101,10 @@ bool _validRoadPlan(
     current.recipient.pendingAction is! PendingWorkerActionSelectionView &&
     plan.path.isNotEmpty &&
     plan.path.first == unit.coordinate &&
-    current.recipient.controlledCityById(plan.destination) != null &&
+    (plan.repair != null
+        ? current.recipient.damagedRoads.contains(plan.repair) &&
+              !current.recipient.repairWorkers.containsKey(plan.repair)
+        : current.recipient.controlledCityById(plan.destination!) != null) &&
     options.canPreviewRoad(unit, plan);
 
 GameSessionReady _previewRoad(GameSessionReady current, RoadPlanView plan) =>

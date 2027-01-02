@@ -136,17 +136,19 @@ final class PlayerMapViewMapper {
     }
   }
 
+  BypassStopView? _workerStop(AonwBypassStop? stop) => stop == null
+      ? null
+      : BypassStopView(
+          reason: BypassStopReasonView.values.byName(stop.reason.name),
+          endpoint: (col: stop.endpoint.col, row: stop.endpoint.row),
+        );
+
   VisibleUnitView _mapUnit(AonwPlayerUnitView unit, MapView map) =>
       VisibleUnitView(
         hasArmySupply: unit.ownedDetails?.hasArmySupply ?? false,
         needsArmySupply: unit.ownedDetails?.needsArmySupply ?? false,
-        bypassStop: switch (unit.ownedDetails?.bypassStop) {
-          null => null,
-          final stop => BypassStopView(
-            reason: BypassStopReasonView.values.byName(stop.reason.name),
-            endpoint: (col: stop.endpoint.col, row: stop.endpoint.row),
-          ),
-        },
+        bypassStop: _workerStop(unit.ownedDetails?.bypassStop),
+        repairStop: _workerStop(unit.ownedDetails?.repairStop),
         supplyReturnStop: switch (unit.ownedDetails?.supplyReturnStop) {
           null => null,
           final reason => SupplyReturnStopView.values.byName(reason.name),

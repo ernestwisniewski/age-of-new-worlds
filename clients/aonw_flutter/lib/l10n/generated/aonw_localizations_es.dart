@@ -1897,6 +1897,42 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'Una rotura de color ámbar indica una carretera dañada. Envía un trabajador allí para repararla.';
 
   @override
+  String get roadRepairFind => 'Planificar reparaciones';
+
+  @override
+  String get roadRepairPriorityArmy => 'Ejército';
+
+  @override
+  String get roadRepairPriorityEconomy => 'Economía';
+
+  @override
+  String get roadRepairUnavailable =>
+      'No hay una ruta segura hasta el tramo dañado. Comprueba la visibilidad y los enemigos cercanos.';
+
+  @override
+  String get roadRepairActive => 'Reparaciones en curso';
+
+  @override
+  String get roadRepairStopped => 'Reparación interrumpida';
+
+  @override
+  String get roadRepairConfirm => 'Enviar trabajador';
+
+  @override
+  String get roadRepairSafety =>
+      'El trabajador avanza una casilla por turno y repara la carretera en el turno siguiente a su llegada. Si hay peligro, interrumpe la tarea.';
+
+  @override
+  String get roadRepairCities => 'Bonificaciones de ciudades recuperadas';
+
+  @override
+  String get roadRepairNow => 'Este turno';
+
+  @override
+  String get roadRepairAllAssigned =>
+      'Todas las carreteras dañadas ya tienen un trabajador asignado.';
+
+  @override
   String get pillageRoad => 'Saquear carretera';
 
   @override

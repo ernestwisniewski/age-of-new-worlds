@@ -124,7 +124,9 @@ pub(super) fn unit_position_indices(
     units: &[Unit],
 ) -> Result<Vec<usize>, GameStateBuildError> {
     for unit in units {
-        if let Some(crate::WorkerJob::RoadPlan { path, .. }) = unit.activity().worker_job()
+        if let Some(
+            crate::WorkerJob::RoadPlan { path, .. } | crate::WorkerJob::RoadRepair { path, .. },
+        ) = unit.activity().worker_job()
             && let Some(&position) = path.iter().find(|&&hex| !bounds.contains(hex))
         {
             return Err(GameStateBuildError::UnitOutOfBounds {
@@ -132,7 +134,7 @@ pub(super) fn unit_position_indices(
                 position,
             });
         }
-        if let Some(stop) = unit.bypass_stop()
+        if let Some(stop) = unit.bypass_stop().or(unit.repair_stop())
             && !bounds.contains(stop.endpoint)
         {
             return Err(GameStateBuildError::UnitOutOfBounds {

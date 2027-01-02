@@ -380,6 +380,31 @@ final class PlayerMapView {
     return null;
   }
 
+  late final Map<MapHexCoordinate, VisibleUnitView> repairWorkers =
+      Map.unmodifiable({
+        for (final unit in _controlledUnitsById.values)
+          if (unit.workerJob case RoadConstructionJobView(
+            repair: true,
+            :final path,
+          ) when path.isNotEmpty)
+            path.last: unit,
+      });
+
+  late final Map<MapHexCoordinate, VisibleUnitView> stoppedRepairWorkers =
+      Map.unmodifiable({
+        for (final unit in _controlledUnitsById.values)
+          if (visibleRepairStop(unit) case final stop?
+              when damagedRoads.contains(stop.endpoint))
+            stop.endpoint: unit,
+      });
+
+  late final Map<MapHexCoordinate, BypassStopView> repairStops =
+      Map.unmodifiable(
+        stoppedRepairWorkers.map(
+          (site, unit) => MapEntry(site, unit.repairStop!),
+        ),
+      );
+
   VisibleUnitView? controlledUnitById(String unitId) =>
       _controlledUnitsById[unitId];
 
@@ -412,7 +437,13 @@ final class PlayerMapView {
 
 extension BypassStopVisibility on PlayerMapView {
   /// Only the owner can inspect the stop on the current, idle worker.
-  BypassStopView? visibleBypassStop(VisibleUnitView unit) {
+  BypassStopView? visibleBypassStop(VisibleUnitView unit) =>
+      _idleWorker(unit) ? unit.bypassStop : null;
+
+  BypassStopView? visibleRepairStop(VisibleUnitView unit) =>
+      _idleWorker(unit) ? unit.repairStop : null;
+
+  bool _idleWorker(VisibleUnitView unit) {
     if (!identical(controlledUnitById(unit.id), unit) ||
         unit.kind != VisibleUnitKind.worker ||
         unit.posture != VisibleUnitPosture.active ||
@@ -420,9 +451,9 @@ extension BypassStopVisibility on PlayerMapView {
         unit.workerAssignment != null ||
         unit.queuedTarget != null ||
         fog.visibilityAt(unit.coordinate) != MapFogVisibilityView.visible) {
-      return null;
+      return false;
     }
-    return unit.bypassStop;
+    return true;
   }
 }
 

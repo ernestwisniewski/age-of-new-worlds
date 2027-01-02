@@ -53,6 +53,7 @@ enum SupplyReturnStopView {
 
 final class VisibleUnitView {
   final BypassStopView? bypassStop;
+  final BypassStopView? repairStop;
   final SupplyReturnStopView? supplyReturnStop;
   final bool hasArmySupply;
   final bool needsArmySupply;
@@ -65,6 +66,7 @@ final class VisibleUnitView {
     this.needsArmySupply = false,
     this.supplyReturnStop,
     this.bypassStop,
+    this.repairStop,
     this.canOfferCityFounding = false,
     this.canExcavateArtifact = false,
     this.canStoreArtifact = false,

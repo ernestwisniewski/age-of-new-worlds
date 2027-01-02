@@ -5,7 +5,7 @@ List<RoadPlanView> _roadPlans(
   MapView map,
   PlayerMapView? player,
 ) {
-  if (wire.roadPlans.isEmpty) return const [];
+  if (wire.roadPlans.isEmpty && wire.repairPlans.isEmpty) return const [];
   if (player == null) throw const FormatException('Missing road recipient.');
   final cities = <String>{};
   final bypasses = <MapHexCoordinate>{};
@@ -15,14 +15,42 @@ List<RoadPlanView> _roadPlans(
     final mapped = _roadPlan(plan, map, player, origin);
     final endpoint = mapped.bypass;
     final unique = endpoint == null
-        ? cities.add(mapped.destination)
+        ? cities.add(mapped.destination!)
         : bypasses.add(endpoint);
     if (!unique || bypasses.length > 3) {
       throw const FormatException('Invalid road destinations.');
     }
     plans.add(mapped);
   }
+  plans.addAll(_repairPlans(wire, map, player, origin));
   return plans;
+}
+
+Iterable<RoadPlanView> _repairPlans(
+  AonwWorkerOptionsResult wire,
+  MapView map,
+  PlayerMapView player,
+  MapHexCoordinate origin,
+) sync* {
+  final endpoints = <MapHexCoordinate>{};
+  for (final plan in wire.repairPlans) {
+    final path = _roadPath(plan.path, map, origin);
+    if (!player.damagedRoads.contains(path.last) ||
+        player.repairWorkers.containsKey(path.last) ||
+        plan.turns != path.length - 1 ||
+        !endpoints.add(path.last) ||
+        path.any(
+          (hex) => player.fog.visibilityAt(hex) != MapFogVisibilityView.visible,
+        )) {
+      throw const FormatException('Invalid road repair route.');
+    }
+    yield RoadPlanView.repair(
+      path: path,
+      turns: plan.turns,
+      restoredCities: plan.cities,
+      restoredUnits: plan.units,
+    );
+  }
 }
 
 RoadPlanView _roadPlan(
@@ -62,7 +90,7 @@ RoadConstructionJobView _roadJob(
   MapView map,
 ) {
   final target = _coordinate(wire.target, map);
-  final path = wire.destination == null
+  final path = wire.destination == null && !wire.repair
       ? const <MapHexCoordinate>[]
       : _roadPath(wire.path, map, target);
   final bypass = wire.bypass == null ? null : _coordinate(wire.bypass!, map);
@@ -71,6 +99,7 @@ RoadConstructionJobView _roadJob(
   }
   return RoadConstructionJobView(
     destination: wire.destination,
+    repair: wire.repair,
     bypass: bypass,
     path: path,
     target: target,
@@ -171,6 +200,7 @@ bool _showRoadHint(
 ) =>
     player != null &&
     options.roadPlans.isEmpty &&
+    options.repairPlans.isEmpty &&
     worker.workerJob == null &&
     worker.workerAssignment == null &&
     worker.queuedTarget == null &&

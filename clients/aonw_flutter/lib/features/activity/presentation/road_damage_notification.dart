@@ -6,18 +6,23 @@ import '../../../design_system/widgets/aonw_hud_surface.dart';
 import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
+import '../../map/read_model/player_map_view.dart';
 
 final class RoadDamageNotification extends StatefulWidget {
   const RoadDamageNotification({
     required this.roads,
     required this.onFocus,
     required this.onDismiss,
+    this.stops = const {},
+    this.onPlan,
     super.key,
   });
 
   final List<MapHexCoordinate> roads;
   final ValueChanged<MapHexCoordinate> onFocus;
   final VoidCallback onDismiss;
+  final VoidCallback? onPlan;
+  final Map<MapHexCoordinate, BypassStopView> stops;
 
   @override
   State<RoadDamageNotification> createState() => _RoadDamageNotificationState();
@@ -59,11 +64,31 @@ final class _RoadDamageNotificationState extends State<RoadDamageNotification> {
                 ),
               ],
             ),
+            ..._stopped(l10n),
             _actions(l10n, material),
+            if (widget.onPlan != null)
+              AonwButton(
+                key: const ValueKey('road-damage-plan'),
+                label: l10n.roadRepairFind,
+                icon: const Icon(Icons.build_outlined, size: 16),
+                onPressed: widget.onPlan,
+              ),
           ],
         ),
       ),
     );
+  }
+
+  Iterable<Widget> _stopped(AonwLocalizations l10n) sync* {
+    for (final hex in _expanded ? widget.roads : widget.roads.take(_limit)) {
+      final stop = widget.stops[hex];
+      if (stop == null) continue;
+      yield Text(
+        '${l10n.roadRepairStopped} · (${hex.col}, ${hex.row})\n'
+        '${l10n.workerBypassStopReason(stop.reason.name)}',
+        style: AonwTextStyles.bodySmall,
+      );
+    }
   }
 
   Widget _actions(AonwLocalizations l10n, MaterialLocalizations material) {

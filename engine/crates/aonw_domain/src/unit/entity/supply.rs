@@ -63,7 +63,7 @@ impl Unit {
     pub(super) fn for_new_order(&self) -> Self {
         let mut updated = self.clone();
         updated.clear_supply_return_stop();
-        updated.clear_bypass_stop();
+        updated.clear_road_stops();
         updated
     }
 

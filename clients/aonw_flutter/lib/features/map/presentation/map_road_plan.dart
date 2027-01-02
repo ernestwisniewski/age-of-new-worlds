@@ -51,7 +51,11 @@ MapRoadPlan? _preview(
       plan.path.firstOrNull != unit.coordinate) {
     return null;
   }
-  final city = player.controlledCityById(plan.destination);
+  if (plan.repair case final target?) {
+    if (!player.damagedRoads.contains(target)) return null;
+    return (path: plan.path, destination: target, buildHexes: plan.buildHexes);
+  }
+  final city = player.controlledCityById(plan.destination!);
   if (city == null) return null;
   return (
     path: plan.path,
@@ -62,6 +66,15 @@ MapRoadPlan? _preview(
 
 MapRoadPlan? _activeRoad(VisibleUnitView unit, PlayerMapView player) {
   final job = unit.workerJob;
+  if (job is RoadConstructionJobView &&
+      job.repair &&
+      job.path.firstOrNull == unit.coordinate) {
+    return (
+      path: job.path,
+      destination: job.path.last,
+      buildHexes: [job.path.last],
+    );
+  }
   if (job is! RoadConstructionJobView ||
       job.destination == null ||
       job.path.firstOrNull != unit.coordinate) {

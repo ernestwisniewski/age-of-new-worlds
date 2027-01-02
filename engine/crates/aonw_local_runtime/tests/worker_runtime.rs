@@ -5,8 +5,6 @@ mod completion;
 #[path = "support/historical_receipts.rs"]
 mod historical_receipts;
 
-use std::collections::BTreeMap;
-
 use aonw_content::{GridLayout, MapDefinition, RulesetDefinition, TerrainType, TileDefinition};
 use aonw_contracts::client::{
     CLIENT_API_VERSION, ClientCommandDto, ClientOutcomeDto, ClientQueryDto, ClientQueryResultDto,
@@ -24,6 +22,7 @@ use aonw_local_runtime::{
     ClientProtocol, LocalRuntime, OpenSession, RuntimeQuery, RuntimeQueryResult,
     TurnCommandRequest, WorkerOptionsRequest, WorkerUnitRequest,
 };
+use std::collections::BTreeMap;
 
 #[test]
 fn road_job_save_reopen_replay_projection_and_query_cache_are_exact() {
@@ -183,6 +182,7 @@ fn worker_commands() -> [ClientCommandDto; 7] {
             unit_id: "worker-1".to_owned(),
         },
         ClientCommandDto::BuildRoad {
+            repair: None,
             report_stop: false,
             bypass: None,
             destination: None,

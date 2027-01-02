@@ -12,6 +12,9 @@ use crate::{EngineContext, road_network::visible_blockader};
 /// interruption on tracked bypasses only, including after a saved turn.
 pub(crate) fn release_stopped(state: &GameState, unit: &Unit, context: EngineContext<'_>) -> Unit {
     let ready = release(unit, context);
+    if let Some(WorkerJob::RoadRepair { path, .. }) = unit.activity().worker_job() {
+        return crate::worker::repair::stopped(state, context, ready, path);
+    }
     let Some(WorkerJob::RoadPlan {
         destination,
         bypass: Some(endpoint),
@@ -53,7 +56,7 @@ pub(super) fn record(
     })
 }
 
-pub(super) fn hazard(
+pub(in crate::worker) fn hazard(
     state: &GameState,
     context: EngineContext<'_>,
     unit: &Unit,

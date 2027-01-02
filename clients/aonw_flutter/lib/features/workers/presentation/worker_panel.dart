@@ -103,6 +103,15 @@ final class WorkerPanel extends StatelessWidget {
       style: Theme.of(context).textTheme.labelLarge,
     ),
     Text('${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}'),
+    if (unit.workerJob case RoadConstructionJobView(
+      repair: true,
+      :final path,
+    ) when path.isNotEmpty)
+      Text(
+        '${context.aonwL10n.roadRepairActive} · (${path.last.col}, ${path.last.row})',
+        key: const ValueKey('worker-repair-active'),
+        style: AonwTextStyles.bodyStrong,
+      ),
     if (state.options?.activeRoadCity case final name?)
       Text(
         copy.activeRoadTarget(name, unit.workerJob),

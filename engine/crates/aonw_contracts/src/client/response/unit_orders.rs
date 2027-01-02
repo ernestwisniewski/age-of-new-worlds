@@ -261,7 +261,7 @@ fn ordered_blockades(path: &[CoordinateDto], blockers: &[CoordinateDto]) -> bool
         .all(|blocker| route.any(|at| at == blocker))
 }
 
-fn valid_path(path: &[CoordinateDto]) -> bool {
+pub(super) fn valid_path(path: &[CoordinateDto]) -> bool {
     valid_tiles(path, &[]) && path.windows(2).all(|pair| neighbors(pair[0], pair[1]))
 }
 

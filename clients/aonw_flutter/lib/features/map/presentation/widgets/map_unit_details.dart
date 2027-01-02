@@ -88,6 +88,8 @@ final class MapUnitDetails extends StatelessWidget {
   }
 
   List<Widget> _stopNotices() => [
+    if (scene.player.visibleRepairStop(unit) case final stop?)
+      _UnitBypassStop(stop: stop, repair: true),
     if (scene.player.visibleBypassStop(unit) case final stop?)
       _UnitBypassStop(stop: stop),
     if (visibleSupplyReturnStop(scene.player, unit) case final stop?)
@@ -184,6 +186,7 @@ final class MapUnitDetails extends StatelessWidget {
           label: switch (job) {
             FieldImprovementJobView(:final improvement) =>
               l10n.presentationName(improvement.name),
+            RoadConstructionJobView(repair: true) => l10n.roadRepairActive,
             RoadConstructionJobView(bypass: != null) => l10n.workerBypassActive,
             RoadConstructionJobView() => l10n.activityText('road'),
           },

@@ -53,6 +53,7 @@ pub(crate) fn replay_receipt(value: &CommandResult) -> ClientCommandResultDto {
             details.needs_army_supply = false;
             details.supply_return_stop = None;
             details.bypass_stop = None;
+            details.repair_stop = None;
         }
     }
     receipt

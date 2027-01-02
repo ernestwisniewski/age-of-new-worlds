@@ -15,6 +15,7 @@ pub struct OwnedUnitDetailsView {
     army_supply: Option<bool>,
     supply_return_stop: Option<SupplyReturnStop>,
     bypass_stop: Option<BypassStop>,
+    repair_stop: Option<BypassStop>,
     actions: aonw_engine::UnitActionAvailability,
     work: aonw_engine::UnitWorkState,
     army: Box<[ArmyTroop]>,
@@ -48,6 +49,12 @@ impl OwnedUnitDetailsView {
     #[must_use]
     pub const fn bypass_stop(&self) -> Option<BypassStop> {
         self.bypass_stop
+    }
+
+    /// Unresolved repair interruption, visible only to this worker's owner.
+    #[must_use]
+    pub const fn repair_stop(&self) -> Option<BypassStop> {
+        self.repair_stop
     }
 
     /// Returns the same work classification used by pending turn actions.
@@ -139,6 +146,7 @@ impl PlayerUnitView {
                 army_supply: None,
                 supply_return_stop: None,
                 bypass_stop: unit.bypass_stop(),
+                repair_stop: unit.repair_stop(),
                 actions: aonw_engine::UnitActionAvailability::default(),
                 work: aonw_engine::unit_work_state(unit),
                 army: unit.army().to_vec().into_boxed_slice(),

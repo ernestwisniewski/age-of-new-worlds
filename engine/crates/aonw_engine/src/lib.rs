@@ -157,7 +157,7 @@ pub use unit_work::{UnitWorkState, unit_work_state};
 pub use worker::{
     AssignWorkerToHexCommand, AutomateWorkerCommand, BlockedWorkerImprovement, BuildRoadCommand,
     BypassReview, BypassReviewReason, CancelWorkerAssignmentCommand, CancelWorkerJobCommand,
-    ConfirmWorkerImprovementCommand, RoadPlan, SelectWorkerImprovementCommand,
+    ConfirmWorkerImprovementCommand, RoadPlan, RoadRepairPlan, SelectWorkerImprovementCommand,
     WorkerAutomationAction, WorkerAutomationExecution, WorkerAutomationMetrics,
     WorkerAutomationOption, WorkerImprovementBlocker, WorkerImprovementOption, WorkerOptions,
     WorkerOptionsQuery,

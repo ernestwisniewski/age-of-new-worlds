@@ -359,3 +359,6 @@ fn newly_revealed_enemy_stops_work_at_once_without_refunding_the_approach() {
         Some(ExecutionEvidence::UnitMovement(_))
     ));
 }
+
+#[path = "repair.rs"]
+mod repair;

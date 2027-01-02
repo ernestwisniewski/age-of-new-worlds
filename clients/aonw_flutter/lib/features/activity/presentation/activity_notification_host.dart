@@ -23,6 +23,7 @@ final class ActivityNotificationHost extends StatefulWidget {
     required this.onHistory,
     required this.onFocus,
     this.roadDamageInbox,
+    this.onPlanRepairs,
     this.blocked = false,
     this.deferDisplay = false,
     this.enabled = true,
@@ -36,6 +37,7 @@ final class ActivityNotificationHost extends StatefulWidget {
   final VoidCallback onHistory;
   final ValueChanged<MapHexCoordinate> onFocus;
   final RoadDamageInbox? roadDamageInbox;
+  final VoidCallback? onPlanRepairs;
   final bool blocked;
 
   /// Keep collecting events while the map announces a turn. Only their
@@ -132,6 +134,8 @@ final class _ActivityNotificationHostState
                 child: RoadDamageNotification(
                   key: ValueKey(_scope),
                   roads: damage,
+                  stops: widget.player.repairStops,
+                  onPlan: widget.onPlanRepairs,
                   onFocus: (hex) => _resolveDamage(damage, hex),
                   onDismiss: () => _resolveDamage(damage, null),
                 ),

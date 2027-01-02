@@ -1,10 +1,10 @@
-use aonw_contract_mapping::decode_improvement;
+use aonw_contract_mapping::{RoadDestination, decode_improvement};
 use aonw_contracts::ReplayCommandDto;
 use aonw_domain::UnitId;
 use aonw_engine::{
-    AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
-    CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
-    EngineContext, GameEngine, PlayerCommand, SelectWorkerImprovementCommand,
+    AssignWorkerToHexCommand, AutomateWorkerCommand, CancelWorkerAssignmentCommand,
+    CancelWorkerJobCommand, ConfirmWorkerImprovementCommand, EngineContext, GameEngine,
+    PlayerCommand, SelectWorkerImprovementCommand,
 };
 
 use super::{ExecutionError, display_error};
@@ -15,6 +15,7 @@ pub(super) fn apply(
     command: &ReplayCommandDto,
 ) -> Result<aonw_engine::DomainTransition, ExecutionError> {
     let unit;
+    let road;
     let command = match command {
         ReplayCommandDto::SelectWorkerImprovement {
             expected_revision,
@@ -73,16 +74,21 @@ pub(super) fn apply(
             destination,
             bypass,
             report_stop,
+            repair,
         } => {
-            return apply_road(
-                state,
-                context,
+            unit = UnitId::new(unit_id.as_str()).map_err(display_error)?;
+            let city = destination
+                .as_deref()
+                .map(aonw_domain::CityId::new)
+                .transpose()
+                .map_err(display_error)?;
+            road = RoadDestination::decode(city, *bypass, *report_stop, *repair)
+                .map_err(display_error)?;
+            PlayerCommand::BuildRoad(RoadDestination::command(
+                road.as_ref(),
                 *expected_revision,
-                unit_id,
-                destination.as_deref(),
-                *bypass,
-                *report_stop,
-            );
+                &unit,
+            ))
         }
         ReplayCommandDto::AutomateWorker {
             expected_revision,
@@ -94,38 +100,4 @@ pub(super) fn apply(
         _ => unreachable!("worker dispatcher received another command family"),
     };
     GameEngine::apply_player_owned(state, context, command).map_err(display_error)
-}
-
-fn apply_road(
-    state: aonw_domain::GameState,
-    context: EngineContext<'_>,
-    expected_revision: u64,
-    unit_id: &str,
-    destination: Option<&str>,
-    bypass: Option<aonw_contracts::CoordinateDto>,
-    report_stop: bool,
-) -> Result<aonw_engine::DomainTransition, ExecutionError> {
-    let unit = UnitId::new(unit_id).map_err(display_error)?;
-    let city = destination
-        .map(aonw_domain::CityId::new)
-        .transpose()
-        .map_err(display_error)?;
-    let command = match (&city, bypass) {
-        (Some(city), Some(hex)) => BuildRoadCommand::bypass(
-            expected_revision,
-            &unit,
-            city,
-            aonw_domain::HexCoord::new(hex.col, hex.row),
-        ),
-        (Some(city), None) => BuildRoadCommand::to_city(expected_revision, &unit, city),
-        (None, None) => BuildRoadCommand::new(expected_revision, &unit),
-        (None, Some(_)) => return Err(display_error("bypass requires a city anchor")),
-    };
-    let command = if report_stop {
-        command.with_stop_report()
-    } else {
-        command
-    };
-    GameEngine::apply_player_owned(state, context, PlayerCommand::BuildRoad(command))
-        .map_err(display_error)
 }

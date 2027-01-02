@@ -14,12 +14,16 @@ final class EmpireRoadNetwork extends StatelessWidget {
     required this.player,
     required this.onCity,
     required this.onRoad,
+    this.onPlanRepairs,
+    this.onUnit,
     super.key,
   });
 
   final PlayerMapView player;
   final ValueChanged<String> onCity;
   final ValueChanged<MapHexCoordinate>? onRoad;
+  final VoidCallback? onPlanRepairs;
+  final ValueChanged<String>? onUnit;
 
   @override
   Widget build(BuildContext context) {
@@ -49,8 +53,17 @@ final class EmpireRoadNetwork extends StatelessWidget {
         collapsedIconColor: AonwColorTokens.brand,
         title: _summary(l10n, cities, blocks.length),
         children: [
-          for (final hex in player.damagedRoads)
+          if (onPlanRepairs != null)
+            TextButton.icon(
+              key: const ValueKey('empire-road-repairs'),
+              icon: const Icon(Icons.build_outlined),
+              label: Text(l10n.roadRepairFind),
+              onPressed: onPlanRepairs,
+            ),
+          for (final hex in player.damagedRoads) ...[
             _road(l10n, hex, damaged: true),
+            ?_repairWorker(l10n, hex),
+          ],
           for (final hex in blocks) _road(l10n, hex, damaged: false),
           for (final city in cities) _city(l10n, city),
           const SizedBox(height: AonwSpacing.sm),
@@ -136,6 +149,30 @@ final class EmpireRoadNetwork extends StatelessWidget {
       title: damaged
           ? l10n.roadDamageFocus(hex.col, hex.row)
           : l10n.empireRoadFocus(hex.col, hex.row),
+    );
+  }
+
+  Widget? _repairWorker(AonwLocalizations l10n, MapHexCoordinate hex) {
+    final unit = player.repairWorkers[hex] ?? player.stoppedRepairWorkers[hex];
+    if (unit == null) return null;
+    final site = unit.coordinate;
+    final job = unit.workerJob;
+    final visit = onUnit;
+    final status = job == null ? l10n.roadRepairStopped : l10n.roadRepairActive;
+    return Padding(
+      padding: const EdgeInsets.only(left: AonwSpacing.md),
+      child: _row(
+        key: ValueKey(('empire-repair-worker', hex)),
+        onTap: visit == null ? null : () => visit(unit.id),
+        icon: AonwToolbarIconData.road,
+        color: job == null
+            ? AonwColorTokens.warning
+            : AonwColorTokens.brandLight,
+        title: '$status · (${site.col}, ${site.row})',
+        detail: job == null
+            ? l10n.workerBypassStopReason(unit.repairStop!.reason.name)
+            : l10n.turnCountLabel(job.remainingTurns),
+      ),
     );
   }
 

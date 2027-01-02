@@ -11,6 +11,7 @@ import 'package:aonw_engine_client/src/protocol_json.dart';
 import 'package:aonw_engine_client/src/protocol_map.dart';
 import 'package:aonw_engine_client/src/protocol_pending_action.dart';
 import 'package:aonw_engine_client/src/protocol_player_view.dart';
+import 'package:aonw_engine_client/src/protocol_repair_path.dart';
 import 'package:aonw_engine_client/src/protocol_research_values.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
@@ -37,6 +38,7 @@ part 'protocol_research_definition.dart';
 part 'protocol_research_recommendation.dart';
 part 'protocol_worker_query.dart';
 part 'protocol_road_plan.dart';
+part 'protocol_road_repair.dart';
 part 'protocol_unit_action_query.dart';
 part 'protocol_army_supply.dart';
 part 'protocol_army_supply_map.dart';

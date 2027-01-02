@@ -8,8 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/map_target_feedback_test_fixture.dart';
 import '../../../support/map_test_fixture.dart';
 
+part 'worker_repair_mapper_checks.dart';
+
 void main() {
   const mapper = WorkerViewMapper();
+
+  _repairMapper(mapper);
 
   test('binds a road preview to its known city and to the worker origin', () {
     final unit = testVisibleUnit(kind: VisibleUnitKind.worker);

@@ -351,6 +351,7 @@ fn complete_unit() -> UnitDto {
         road_action_spent: false,
         supply_return_stop: None,
         bypass_stop: None,
+        repair_stop: None,
         army: vec![ArmyTroopDto {
             kind: TroopKindDto::Settler,
             count: 2,

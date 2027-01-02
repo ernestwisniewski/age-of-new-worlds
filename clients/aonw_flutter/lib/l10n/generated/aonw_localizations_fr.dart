@@ -1896,6 +1896,42 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'Une coupure orange signale une route endommagée. Envoyez un ouvrier sur place pour la réparer.';
 
   @override
+  String get roadRepairFind => 'Planifier les réparations';
+
+  @override
+  String get roadRepairPriorityArmy => 'Armée';
+
+  @override
+  String get roadRepairPriorityEconomy => 'Économie';
+
+  @override
+  String get roadRepairUnavailable =>
+      'Aucun trajet sûr vers le tronçon endommagé. Vérifiez la visibilité et les ennemis proches.';
+
+  @override
+  String get roadRepairActive => 'Réparations en cours';
+
+  @override
+  String get roadRepairStopped => 'Réparation interrompue';
+
+  @override
+  String get roadRepairConfirm => 'Envoyer un ouvrier';
+
+  @override
+  String get roadRepairSafety =>
+      'L’ouvrier avance d’une case par tour et répare la route au tour suivant son arrivée. En cas de danger, il interrompt sa mission.';
+
+  @override
+  String get roadRepairCities => 'Bonus de ville rétablis';
+
+  @override
+  String get roadRepairNow => 'Ce tour';
+
+  @override
+  String get roadRepairAllAssigned =>
+      'Un ouvrier est déjà affecté à chaque route endommagée.';
+
+  @override
   String get pillageRoad => 'Piller la route';
 
   @override

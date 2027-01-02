@@ -432,6 +432,13 @@ pub enum ClientQueryResultDto {
             deserialize_with = "super::worker::road_plans"
         )]
         road_plans: Vec<super::RoadPlanDto>,
+        /// Safe plans for this worker to repair owned damaged roads.
+        #[serde(
+            default,
+            skip_serializing_if = "Vec::is_empty",
+            deserialize_with = "super::worker::repair_plans"
+        )]
+        repair_plans: Vec<super::RoadRepairPlanDto>,
         /// Whether road construction can start here.
         can_build_road: bool,
         /// Pace-adjusted duration when road construction can start.

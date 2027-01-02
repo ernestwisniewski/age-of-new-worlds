@@ -9,6 +9,7 @@ fn submit(fixture: &support::Fixture) -> ClientCommandDto {
 
 fn reported_order(expected_revision: u64) -> ClientCommandDto {
     ClientCommandDto::BuildRoad {
+        repair: None,
         expected_revision,
         unit_id: "worker".into(),
         destination: Some("home".into()),

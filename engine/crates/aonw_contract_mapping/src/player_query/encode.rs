@@ -247,6 +247,16 @@ pub fn encode_worker_options(stamp: SessionStamp, options: &WorkerOptions) -> Cl
         can_assign: options.can_assign(),
         can_build_road: options.can_build_road(),
         bypass_review: options.bypass_review().map(bypass_review),
+        repair_plans: options
+            .repair_plans()
+            .iter()
+            .map(|plan| aonw_contracts::client::RoadRepairPlanDto {
+                path: plan.path.iter().copied().map(coordinate).collect(),
+                turns: plan.turns,
+                cities: plan.cities,
+                units: plan.units,
+            })
+            .collect(),
         road_plans: options
             .road_plans()
             .iter()

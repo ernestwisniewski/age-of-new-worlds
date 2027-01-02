@@ -55,6 +55,11 @@ final class WorkerCopy {
   String roadPlanLabel(WorkerOptionsView options) {
     if (options.bypassReview != null) return _l10n.workerBypassChange;
     final plans = options.roadPlans;
+    if (plans.any((plan) => plan.repair != null)) {
+      return plans.every((plan) => plan.repair != null)
+          ? _l10n.roadRepairFind
+          : _l10n.workerRoadRoutes;
+    }
     if (!plans.any((plan) => plan.bypass != null)) return _l10n.workerRoadPlan;
     if (plans.every((plan) => plan.bypass != null)) {
       return _l10n.workerBypassPlan;
@@ -63,14 +68,36 @@ final class WorkerCopy {
   }
 
   String roadConfirmationLabel(WorkerOptionsView options, RoadPlanView plan) {
+    if (plan.repair != null) {
+      return plan.turns == 0 ? _l10n.repairRoad : _l10n.roadRepairConfirm;
+    }
     if (options.bypassReview != null) return _l10n.workerBypassReplace;
     return plan.bypass == null
         ? _l10n.workerRoadConfirm
         : _l10n.workerBypassConfirm;
   }
 
-  String roadTarget(RoadPlanView plan) =>
-      _roadTarget(plan.destinationName, plan.bypass);
+  String roadTarget(RoadPlanView plan) => plan.repair == null
+      ? _roadTarget(plan.destinationName, plan.bypass)
+      : '${_l10n.repairRoad} ${plan.destinationName}';
+
+  String roadTime(RoadPlanView plan) => plan.repair != null && plan.turns == 0
+      ? _l10n.roadRepairNow
+      : _l10n.turnCountLabel(plan.turns);
+
+  String roadSafety(RoadPlanView plan) {
+    if (plan.repair != null) {
+      return plan.turns == 0 ? _l10n.repairRoadEffect : _l10n.roadRepairSafety;
+    }
+    return plan.bypass == null
+        ? _l10n.workerRoadSafety
+        : _l10n.workerBypassSafety;
+  }
+
+  List<String> repairBenefits(RoadPlanView plan) => [
+    _l10n.workerBypassRestored(plan.restoredUnits),
+    '${_l10n.roadRepairCities} · ${plan.restoredCities}',
+  ];
 
   String activeRoadTarget(String city, WorkerJobView? job) =>
       _roadTarget(city, job is RoadConstructionJobView ? job.bypass : null);

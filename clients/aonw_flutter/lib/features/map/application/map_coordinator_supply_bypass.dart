@@ -1,10 +1,12 @@
 part of 'map_coordinator.dart';
 
-typedef SupplyBypassChoice = ({VisibleUnitView worker, RoadPlanView plan});
-typedef SupplyBypassResult = ({
+typedef SupplyBypassChoice = WorkerRoadChoice;
+typedef SupplyBypassResult = WorkerRoadSearch;
+typedef WorkerRoadChoice = ({VisibleUnitView worker, RoadPlanView plan});
+typedef WorkerRoadSearch = ({
   int available,
   int? next,
-  List<SupplyBypassChoice> choices,
+  List<WorkerRoadChoice> choices,
 });
 
 // Workers have their own authoritative options query. Bound the number of
@@ -17,48 +19,72 @@ extension MapCoordinatorSupplyBypass on MapCoordinator {
     bool Function() active,
     SupplyBypassResult? previous,
   ) async {
+    if (!_currentReport(expected)) return null;
+    final player = expected.recipient;
+    final workers = _availableWorkers(player);
+    final map = expected.interaction.actionDeck!.options!.supplyMap!;
+    return _searchRoads(
+      expected,
+      () => active() && _currentReport(expected),
+      previous,
+      _nearbyWorkers(player, map, workers),
+      workers.length,
+      repairs: false,
+    );
+  }
+
+  Future<WorkerRoadSearch?> _searchRoads(
+    GameSessionReady expected,
+    bool Function() active,
+    WorkerRoadSearch? previous,
+    List<VisibleUnitView> workers,
+    int available, {
+    required bool repairs,
+  }) async {
     final generation = _interactionGeneration;
-    bool current() =>
-        active() &&
-        _interactionGeneration == generation &&
-        _currentReport(expected);
+    bool current() => active() && _interactionGeneration == generation;
     if (!current()) return null;
     final player = expected.recipient;
-    final map = expected.interaction.actionDeck!.options!.supplyMap!;
-    final workers = _availableWorkers(player);
-    final nearby = _nearbyWorkers(player, map, workers);
     final offset = previous?.next ?? 0;
-    final choices = <SupplyBypassChoice>[...?previous?.choices];
+    final choices = <WorkerRoadChoice>[...?previous?.choices];
     try {
-      for (final worker in nearby.skip(offset).take(_workerSearchLimit)) {
+      for (final worker in workers.skip(offset).take(_workerSearchLimit)) {
         final options = await _capabilities.workers.workerOptions(
           expectedRevision: player.stamp.revision,
           unitId: worker.id,
         );
         if (!current() || !options.isCurrentFor(player, worker.id)) return null;
-        final plans = options.roadPlans.where((plan) => plan.bypass != null);
-        // The engine orders each worker's options by restored supply, time
-        // and construction cost. The road picker retains the alternatives.
-        if (plans.isNotEmpty) choices.add((worker: worker, plan: plans.first));
+        choices.addAll(_workerChoices(worker, options, repairs: repairs));
       }
     } on WorkerSessionException catch (error, stack) {
       if (!current()) return null;
-      _reportBypassFailure(expected, error, stack);
+      _reportRoadFailure(expected, error, stack);
       return null;
     } on Object catch (error, stack) {
       _diagnosticReporter('unexpected_worker_failure', error, stack);
       return null;
     }
-    choices.sort(_compareBypass);
+    if (!repairs) choices.sort(_compareBypass);
     final next = offset + _workerSearchLimit;
     return (
-      available: workers.length,
-      next: next < nearby.length ? next : null,
-      choices: choices,
+      available: available,
+      next: next < workers.length ? next : null,
+      choices: List<WorkerRoadChoice>.unmodifiable(choices),
     );
   }
 
-  void _reportBypassFailure(
+  Iterable<WorkerRoadChoice> _workerChoices(
+    VisibleUnitView worker,
+    WorkerOptionsView options, {
+    required bool repairs,
+  }) {
+    final plans = repairs
+        ? options.roadPlans.where((plan) => plan.repair != null)
+        : options.roadPlans.where((plan) => plan.bypass != null).take(1);
+    return plans.map((plan) => (worker: worker, plan: plan));
+  }
+
+  void _reportRoadFailure(
     GameSessionReady expected,
     WorkerSessionException error,
     StackTrace stack,
@@ -100,9 +126,16 @@ extension MapCoordinatorSupplyBypass on MapCoordinator {
     GameSessionReady expected,
     SupplyBypassChoice choice,
   ) async {
+    if (!_currentReport(expected) || choice.plan.bypass == null) return false;
+    return _previewWorkerRoad(expected, choice);
+  }
+
+  Future<bool> _previewWorkerRoad(
+    GameSessionReady expected,
+    WorkerRoadChoice choice,
+  ) async {
     final worker = choice.worker;
-    if (!_currentReport(expected) ||
-        !identical(expected.recipient.controlledUnitById(worker.id), worker)) {
+    if (!identical(expected.recipient.controlledUnitById(worker.id), worker)) {
       return false;
     }
     // A worker can stand in a city. Its unrelated inspection may still be
@@ -130,7 +163,7 @@ extension MapCoordinatorSupplyBypass on MapCoordinator {
 
   bool _previewVerifiedPlan(
     GameSessionReady current,
-    SupplyBypassChoice choice,
+    WorkerRoadChoice choice,
     int generation,
   ) {
     final worker = choice.worker;
@@ -140,7 +173,7 @@ extension MapCoordinatorSupplyBypass on MapCoordinator {
       return false;
     }
     final plan = options.roadPlans
-        .where((item) => _sameBypass(item, choice.plan))
+        .where((item) => _sameRoadPlan(item, choice.plan))
         .firstOrNull;
     if (plan == null) return false;
     _workers.execute(
@@ -215,14 +248,13 @@ int _compareBypass(SupplyBypassChoice a, SupplyBypassChoice b) {
   return sites != 0 ? sites : a.worker.id.compareTo(b.worker.id);
 }
 
-bool _sameBypass(RoadPlanView a, RoadPlanView b) =>
-    a.bypass != null &&
-    a.bypass == b.bypass &&
-    a.destination == b.destination &&
-    a.restoredUnits == b.restoredUnits &&
-    a.gold == b.gold &&
-    a.supply == b.supply &&
-    a.turns == b.turns &&
+bool _sameRoadPlan(RoadPlanView a, RoadPlanView b) =>
+    (a.bypass != null || a.repair != null) &&
+    (a.destination, a.bypass, a.repair) ==
+        (b.destination, b.bypass, b.repair) &&
+    (a.restoredCities, a.restoredUnits) ==
+        (b.restoredCities, b.restoredUnits) &&
+    (a.gold, a.supply, a.turns) == (b.gold, b.supply, b.turns) &&
     _sameHexes(a.path, b.path) &&
     _sameHexes(a.buildHexes, b.buildHexes);
 

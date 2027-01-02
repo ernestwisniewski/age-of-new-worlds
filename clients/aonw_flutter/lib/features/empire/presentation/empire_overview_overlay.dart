@@ -23,6 +23,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
     required this.onCity,
     this.onProduction,
     this.onRoad,
+    this.onPlanRepairs,
     this.onResearch,
     this.onContact,
     this.memory,
@@ -39,6 +40,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
   final ValueChanged<MapHexCoordinate>? onRoad;
+  final VoidCallback? onPlanRepairs;
   final VoidCallback? onResearch;
   final ValueChanged<String>? onContact;
   final EmpireBrowserMemory? memory;
@@ -99,6 +101,7 @@ final class EmpireOverviewOverlay extends StatelessWidget {
                 onCity: onCity,
                 onProduction: onProduction,
                 onRoad: onRoad,
+                onPlanRepairs: onPlanRepairs,
                 onResearch: onResearch,
                 onContact: onContact,
                 stabilityActions: stabilityActions,

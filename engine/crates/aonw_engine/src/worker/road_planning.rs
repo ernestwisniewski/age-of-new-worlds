@@ -312,7 +312,7 @@ pub(super) fn threatened_after_move(
     })
 }
 
-fn threats<'a>(
+pub(super) fn threats<'a>(
     state: &'a GameState,
     context: EngineContext<'a>,
     unit: &'a Unit,

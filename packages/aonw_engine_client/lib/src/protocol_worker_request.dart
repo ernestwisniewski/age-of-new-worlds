@@ -52,8 +52,20 @@ abstract final class AonwWorkerRequest {
     required String unitId,
     String? destination,
     AonwCoordinate? bypass,
+    AonwCoordinate? repair,
     bool? reportStop,
   }) {
+    if (repair != null) {
+      if (!repair.isMapPosition ||
+          destination != null ||
+          bypass != null ||
+          reportStop != null) {
+        throw ArgumentError('Repair requires an exclusive valid endpoint.');
+      }
+      return _workerCommand('buildRoad', expectedRevision, unitId, {
+        'repair': {'col': repair.col, 'row': repair.row},
+      });
+    }
     _checkBypass(destination, bypass, reportStop);
     return _workerCommand('buildRoad', expectedRevision, unitId, {
       if (destination != null) 'destination': destination,

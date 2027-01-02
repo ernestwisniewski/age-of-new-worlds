@@ -5,6 +5,8 @@ use aonw_engine::{PlayerCommand, TurnCommand};
 mod diplomacy;
 mod economy;
 mod movement;
+mod road;
+pub use road::RoadDestination;
 mod value;
 
 /// Invalid opaque identity found while mapping one strict client command.

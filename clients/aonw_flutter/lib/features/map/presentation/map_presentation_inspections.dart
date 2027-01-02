@@ -52,6 +52,20 @@ extension MapPresentationInspections on MapPresentationController {
     }
   }
 
+  bool canPlanRepairs(GameSessionReady expected) =>
+      _coordinator.canPlanRepairs(expected);
+
+  Future<WorkerRoadSearch?> findRoadRepairs(
+    GameSessionReady expected,
+    bool Function() active,
+    WorkerRoadSearch? previous,
+  ) => _coordinator.findRoadRepairs(expected, active, previous);
+
+  Future<bool> previewRoadRepair(
+    GameSessionReady expected,
+    WorkerRoadChoice choice,
+  ) => _coordinator.previewRoadRepair(expected, choice);
+
   void inspectEmpire() => _coordinator.inspectEmpire();
   void closeEmpireOverview() => _coordinator.closeEmpireOverview();
   bool get canFollowEmpireAdvice => _coordinator.canFollowEmpireAdvice;

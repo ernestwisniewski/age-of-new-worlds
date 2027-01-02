@@ -1,21 +1,25 @@
 part of 'map_selection_overlay.dart';
 
 final class _UnitBypassStop extends StatelessWidget {
-  const _UnitBypassStop({required this.stop});
+  const _UnitBypassStop({required this.stop, this.repair = false});
+
+  final bool repair;
 
   final BypassStopView stop;
 
   @override
   Widget build(BuildContext context) => Column(
-    key: const ValueKey('unit-bypass-stop'),
+    key: ValueKey(repair ? 'unit-repair-stop' : 'unit-bypass-stop'),
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: AonwSpacing.xs,
     children: [
       Text(
-        context.aonwL10n.workerBypassStoppedAt(
-          stop.endpoint.col,
-          stop.endpoint.row,
-        ),
+        repair
+            ? '${context.aonwL10n.roadRepairStopped} · (${stop.endpoint.col}, ${stop.endpoint.row})'
+            : context.aonwL10n.workerBypassStoppedAt(
+                stop.endpoint.col,
+                stop.endpoint.row,
+              ),
         style: AonwTextStyles.bodyStrong.copyWith(
           color: AonwColorTokens.warning,
         ),

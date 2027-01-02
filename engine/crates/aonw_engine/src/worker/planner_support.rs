@@ -55,6 +55,11 @@ pub(super) fn reserved_coordinates(state: &GameState, unit: &Unit) -> BTreeSet<H
     }) {
         if let Some(job) = other.activity().worker_job() {
             reserved.insert(job.target());
+            if let aonw_domain::WorkerJob::RoadRepair { path, .. } = job
+                && let Some(&endpoint) = path.last()
+            {
+                reserved.insert(endpoint);
+            }
         }
         if let Some(target) = other.activity().worker_assignment() {
             reserved.insert(target);

@@ -6,6 +6,7 @@ import '../../turns/read_model/recipient_turn_view.dart';
 /// even behind turn banners, so a repair allows a new alert at the same hex.
 final class RoadDamageInbox {
   final _dismissed = <String, Set<MapHexCoordinate>>{};
+  final _stops = <String, Map<MapHexCoordinate, BypassStopReasonView>>{};
   Object? _session;
   PlayerMapView? _player;
   List<MapHexCoordinate> _pending = const [];
@@ -17,20 +18,39 @@ final class RoadDamageInbox {
     if (_session == session && identical(previous, player)) return;
     if (_session != session || _reloaded(player.stamp)) {
       _dismissed.clear();
+      _stops.clear();
     }
     _session = session;
     _player = player;
     final seen = _dismissed.putIfAbsent(player.actorPlayerId, () => {});
-    seen.retainAll(player.damagedRoads);
+    _reconcile(player, seen);
     final turn = player.turnView;
     _pending =
         turn.ownState == RecipientTurnStateView.active &&
             !turn.ownSubmitted &&
             !turn.outcome.isTerminal
         ? List.unmodifiable(
-            player.damagedRoads.where((hex) => !seen.contains(hex)),
+            player.damagedRoads.where(
+              (hex) =>
+                  !seen.contains(hex) && !player.repairWorkers.containsKey(hex),
+            ),
           )
         : const [];
+  }
+
+  void _reconcile(PlayerMapView player, Set<MapHexCoordinate> seen) {
+    // When a repair stops, re-open its alert even if the damage was
+    // previously dismissed or the first step itself revealed a threat.
+    seen.retainAll(player.damagedRoads);
+    seen.removeAll(player.repairWorkers.keys);
+    final stops = player.repairStops.map(
+      (hex, stop) => MapEntry(hex, stop.reason),
+    );
+    final prior = _stops[player.actorPlayerId];
+    for (final entry in stops.entries) {
+      if (prior?[entry.key] != entry.value) seen.remove(entry.key);
+    }
+    _stops[player.actorPlayerId] = stops;
   }
 
   bool _reloaded(SessionStampView stamp) {

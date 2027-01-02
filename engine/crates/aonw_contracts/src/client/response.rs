@@ -108,7 +108,7 @@ pub use victory::{
 };
 pub use worker::{
     BlockedWorkerImprovementDto, BypassReviewDto, BypassReviewReasonDto, FieldImprovementViewDto,
-    RoadNetworkStatusDto, RoadPlanDto, RoadViewDto, WorkerAutomationActionDto,
+    RoadNetworkStatusDto, RoadPlanDto, RoadRepairPlanDto, RoadViewDto, WorkerAutomationActionDto,
     WorkerAutomationMetricsDto, WorkerAutomationOptionDto, WorkerImprovementBlockerDto,
     WorkerImprovementOptionDto, WorkerJobCompletionDto, WorkerJobViewDto,
 };

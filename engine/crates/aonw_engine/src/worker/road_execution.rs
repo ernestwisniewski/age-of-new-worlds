@@ -1,5 +1,5 @@
 //! Execution of an approved corridor. No rerouting after confirmation.
-mod stop;
+pub(super) mod stop;
 
 use aonw_domain::{CityId, FogVisibility, GameState, HexCoord, Unit, UnitPosture, WorkerJob};
 pub(crate) use stop::release_stopped;
@@ -17,6 +17,34 @@ use crate::{CommandRejectionCode, DomainEvent, EngineContext, ExecutionEvidence}
 const UNAVAILABLE: CommandRejectionCode = CommandRejectionCode::WorkerRoadUnavailable;
 
 pub(super) fn begin(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+    command: super::BuildRoadCommand<'_>,
+) -> Result<WorkerMutation, WorkerRuleError> {
+    if command.report_stop && command.bypass_target().is_none() {
+        return Err(UNAVAILABLE.into());
+    }
+    if let Some(endpoint) = command.repair_target() {
+        return super::repair::begin(state, context, unit, endpoint);
+    }
+    if let Some(destination) = command.destination() {
+        return start_corridor(state, context, unit, destination, command);
+    }
+    let turns = validate_road(state, context, unit, unit.position(), true)?;
+    let job = WorkerJob::RoadConstruction {
+        target: unit.position(),
+        remaining_turns: turns,
+        total_turns: turns,
+    };
+    update_unit(
+        state,
+        unit.after_worker_job_started(job),
+        clear_worker_pending(state, unit),
+    )
+}
+
+fn start_corridor(
     state: &GameState,
     context: EngineContext<'_>,
     unit: &Unit,
@@ -175,6 +203,12 @@ pub(crate) fn advance_road_plan(
     context: EngineContext<'_>,
     unit: &Unit,
 ) -> Result<Option<WorkerMutation>, WorkerRuleError> {
+    if let Some(WorkerJob::RoadRepair {
+        path, total_turns, ..
+    }) = unit.activity().worker_job()
+    {
+        return super::repair::advance(state, context, unit, path, *total_turns).map(Some);
+    }
     let Some(WorkerJob::RoadPlan {
         destination,
         bypass,
@@ -209,7 +243,7 @@ pub(crate) fn advance_road_plan(
     .map(Some)
 }
 
-fn release(unit: &Unit, context: EngineContext<'_>) -> Unit {
+pub(super) fn release(unit: &Unit, context: EngineContext<'_>) -> Unit {
     unit.with_worker_job(None)
         .after_turn_movement_reset(maximum_movement_units(
             context.ruleset(),
@@ -226,6 +260,47 @@ fn step(
     bypass: Option<HexCoord>,
     path: &[HexCoord],
     report_stop: bool,
+) -> Result<WorkerMutation, WorkerRuleError> {
+    move_step(
+        state,
+        context,
+        unit,
+        path,
+        |context, moved, fog, remaining| {
+            // Newly disclosed danger stops the route now. Keep the actual movement
+            // cost and exact path evidence, but do not spend the rest on construction.
+            let danger = if report_stop {
+                stop::hazard(state, context, moved, remaining, fog)
+            } else {
+                threatened_after_move(state, context, moved, remaining, fog)
+                    .then_some(aonw_domain::BypassStopReason::EnemyRange)
+            };
+            if danger.is_none()
+                && let Some(duration) = leg_duration(state, context, moved)
+            {
+                start_leg(
+                    moved,
+                    destination,
+                    bypass,
+                    remaining.into(),
+                    duration,
+                    report_stop,
+                )
+            } else if let Some(endpoint) = bypass.filter(|_| report_stop) {
+                stop::record(state, moved.clone(), remaining, endpoint, danger)
+            } else {
+                moved.clone()
+            }
+        },
+    )
+}
+
+pub(super) fn move_step(
+    state: &GameState,
+    context: EngineContext<'_>,
+    unit: &Unit,
+    path: &[HexCoord],
+    after_move: impl FnOnce(EngineContext<'_>, &Unit, &aonw_domain::FogOfWarState, &[HexCoord]) -> Unit,
 ) -> Result<WorkerMutation, WorkerRuleError> {
     let next = *path.get(1).ok_or(UNAVAILABLE)?;
     let context = context.with_world(state);
@@ -255,31 +330,7 @@ fn step(
         state.units(),
         state.cities(),
     );
-    let remaining = &path[1..];
-    // Newly disclosed danger stops the route now. Keep the actual movement
-    // cost and exact path evidence, but do not spend the rest on construction.
-    let danger = if report_stop {
-        stop::hazard(state, context, moved, remaining, &fog)
-    } else {
-        threatened_after_move(state, context, moved, remaining, &fog)
-            .then_some(aonw_domain::BypassStopReason::EnemyRange)
-    };
-    let replacement = if danger.is_none()
-        && let Some(duration) = leg_duration(state, context, moved)
-    {
-        start_leg(
-            moved,
-            destination,
-            bypass,
-            remaining.into(),
-            duration,
-            report_stop,
-        )
-    } else if let Some(endpoint) = bypass.filter(|_| report_stop) {
-        stop::record(state, moved.clone(), remaining, endpoint, danger)
-    } else {
-        moved.clone()
-    };
+    let replacement = after_move(context, moved, &fog, &path[1..]);
     let WorkerMutation::Update(mut update) =
         update_unit(state, replacement, clear_worker_pending(state, unit))?;
     update.diplomacy = merge_discovered_contacts_after_unit_move(

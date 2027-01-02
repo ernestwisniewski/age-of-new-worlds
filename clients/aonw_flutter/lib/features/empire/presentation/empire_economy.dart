@@ -20,42 +20,27 @@ List<Widget> empireEconomyItems(
   required ValueChanged<String> onCity,
   required ValueChanged<String>? onProduction,
   required ValueChanged<MapHexCoordinate>? onRoad,
+  VoidCallback? onPlanRepairs,
+  ValueChanged<String>? onUnit,
 }) {
   final l10n = context.aonwL10n;
   final review = _citiesToReview(cities);
-  final count = NumberFormat.decimalPattern(
-    l10n.localeName,
-  ).format(review.length);
   return [
     EmpireGoldBalance(player: player),
     const SizedBox(height: AonwSpacing.sm),
     EmpireGoldSources(player: player, onCity: onCity),
-    if (player.damagedRoads.isNotEmpty ||
-        player.roads.any((road) => road.network != null) ||
-        player.cities.any(
-          (city) => city.ownedDetails?.roadConnection != null,
-        )) ...[
+    if (_hasRoads(player)) ...[
       const SizedBox(height: AonwSpacing.sm),
-      EmpireRoadNetwork(player: player, onCity: onCity, onRoad: onRoad),
+      EmpireRoadNetwork(
+        player: player,
+        onCity: onCity,
+        onRoad: onRoad,
+        onPlanRepairs: onPlanRepairs,
+        onUnit: onUnit,
+      ),
     ],
     const SizedBox(height: AonwSpacing.lg),
-    Row(
-      children: [
-        const AonwToolbarIcon(
-          AonwToolbarIconData.cityFilled,
-          color: AonwColorTokens.brand,
-          size: 18,
-        ),
-        const SizedBox(width: AonwSpacing.sm),
-        Expanded(
-          child: Text(
-            '${l10n.empireReviewCities}\u00a0·\u00a0$count',
-            key: const ValueKey('empire-review-count'),
-            style: AonwTextStyles.cardTitle,
-          ),
-        ),
-      ],
-    ),
+    _reviewTitle(l10n, review.length),
     const SizedBox(height: AonwSpacing.sm),
     if (review.isEmpty)
       Text(
@@ -73,6 +58,32 @@ List<Widget> empireEconomyItems(
       ),
   ];
 }
+
+Widget _reviewTitle(AonwLocalizations l10n, int length) {
+  final count = NumberFormat.decimalPattern(l10n.localeName).format(length);
+  return Row(
+    children: [
+      const AonwToolbarIcon(
+        AonwToolbarIconData.cityFilled,
+        color: AonwColorTokens.brand,
+        size: 18,
+      ),
+      const SizedBox(width: AonwSpacing.sm),
+      Expanded(
+        child: Text(
+          '${l10n.empireReviewCities}\u00a0·\u00a0$count',
+          key: const ValueKey('empire-review-count'),
+          style: AonwTextStyles.cardTitle,
+        ),
+      ),
+    ],
+  );
+}
+
+bool _hasRoads(PlayerMapView player) =>
+    player.damagedRoads.isNotEmpty ||
+    player.roads.any((road) => road.network != null) ||
+    player.cities.any((city) => city.ownedDetails?.roadConnection != null);
 
 // Each city has a single place in the list, but its card shows every reason.
 List<EmpireCitySummaryView> _citiesToReview(

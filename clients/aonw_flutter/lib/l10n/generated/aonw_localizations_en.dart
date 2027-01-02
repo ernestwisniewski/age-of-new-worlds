@@ -1855,6 +1855,42 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'An amber break marks a damaged road. Send a worker there to repair it.';
 
   @override
+  String get roadRepairFind => 'Plan repairs';
+
+  @override
+  String get roadRepairPriorityArmy => 'Army';
+
+  @override
+  String get roadRepairPriorityEconomy => 'Economy';
+
+  @override
+  String get roadRepairUnavailable =>
+      'No safe route to the damaged road. Check visibility and nearby enemies.';
+
+  @override
+  String get roadRepairActive => 'Repairs in progress';
+
+  @override
+  String get roadRepairStopped => 'Repair halted';
+
+  @override
+  String get roadRepairConfirm => 'Send worker';
+
+  @override
+  String get roadRepairSafety =>
+      'The worker moves one hex per turn and repairs the road on the turn after arrival. The order stops if the route becomes unsafe.';
+
+  @override
+  String get roadRepairCities => 'City bonuses restored';
+
+  @override
+  String get roadRepairNow => 'This turn';
+
+  @override
+  String get roadRepairAllAssigned =>
+      'Every damaged road already has a worker assigned.';
+
+  @override
   String get pillageRoad => 'Pillage road';
 
   @override

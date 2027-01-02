@@ -331,3 +331,6 @@ fn overlapping_unfinished_segments_are_reserved_until_cancellation() {
 
 #[path = "bypass_tests.rs"]
 mod bypass_tests;
+
+#[path = "repair_tests.rs"]
+mod repair_tests;

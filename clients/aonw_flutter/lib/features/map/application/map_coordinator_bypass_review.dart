@@ -20,7 +20,7 @@ extension MapCoordinatorBypassReview on MapCoordinator {
       if (active() &&
           current is GameSessionReady &&
           identical(current.recipient, player)) {
-        _reportBypassFailure(current, error, stack);
+        _reportRoadFailure(current, error, stack);
       }
     } on Object catch (error, stack) {
       _diagnosticReporter('unexpected_worker_failure', error, stack);

@@ -491,7 +491,7 @@
   },
   "turnResponses": [
     {
-      "apiVersion": 70,
+      "apiVersion": 71,
       "outcome": {
         "response": {
           "result": {
@@ -755,7 +755,7 @@
       }
     },
     {
-      "apiVersion": 70,
+      "apiVersion": 71,
       "outcome": {
         "response": {
           "result": {

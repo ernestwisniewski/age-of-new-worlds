@@ -173,6 +173,7 @@ fn stale_and_unoffered_replacements_keep_the_current_bypass_intact() {
     let mut local = open(&fixture, &map, "player-1");
     let before = local_snapshot(&mut local);
     let stale = ClientCommandDto::BuildRoad {
+        repair: None,
         report_stop: false,
         expected_revision: fixture.state.revision().get() - 1,
         unit_id: "worker".into(),

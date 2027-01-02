@@ -235,6 +235,7 @@ pub(super) fn command_shapes() -> Vec<(&'static str, ClientCommandDto)> {
         (
             "buildRoad",
             ClientCommandDto::BuildRoad {
+                repair: None,
                 report_stop: false,
                 bypass: None,
                 destination: None,

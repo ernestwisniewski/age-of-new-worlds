@@ -359,6 +359,7 @@ mod tests {
                 road_action_spent: false,
                 supply_return_stop: None,
                 bypass_stop: None,
+                repair_stop: None,
                 army: Vec::new(),
                 queued_path: None,
                 merchant_trade_route: None,

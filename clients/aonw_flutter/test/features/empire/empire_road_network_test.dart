@@ -2,6 +2,7 @@ import 'package:aonw_flutter/design_system/aonw_theme.dart';
 import 'package:aonw_flutter/features/empire/presentation/empire_road_network.dart';
 import 'package:aonw_flutter/features/map/read_model/map_scene.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,8 @@ void main() {
       await tester.binding.setSurfaceSize(Size(width, 568));
       addTearDown(() => tester.binding.setSurfaceSize(null));
       final cities = <String>[];
+      final workers = <String>[];
+      final stopped = lang == 'pl';
       final hexes = <MapHexCoordinate>[];
       await tester.pumpWidget(
         LocalizedTestApp(
@@ -36,7 +39,8 @@ void main() {
               child: SingleChildScrollView(
                 padding: const EdgeInsets.all(20),
                 child: EmpireRoadNetwork(
-                  player: _network().player,
+                  player: _network(stopped).player,
+                  onUnit: workers.add,
                   onCity: cities.add,
                   onRoad: hexes.add,
                 ),
@@ -69,6 +73,20 @@ void main() {
       expect(tester.getSize(damage).height, greaterThanOrEqualTo(48));
       await tester.tap(damage);
       expect(hexes, [_damage]);
+      final crew = find.byKey(
+        const ValueKey(('empire-repair-worker', _damage)),
+      );
+      expect(
+        find.textContaining(
+          stopped ? l10n.roadRepairStopped : l10n.roadRepairActive,
+        ),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(crew);
+      await tester.pumpAndSettle();
+      await tester.tap(crew);
+      expect(workers, ['crew']);
+      expect(hexes, [_damage]);
       final blockade = find.byKey(
         const ValueKey(('empire-road-blockade', _block)),
       );
@@ -88,7 +106,29 @@ void main() {
   }
 }
 
-MapScene _network() => testMapScene(
+MapScene _network(bool stopped) => testMapScene(
+  units: [
+    testVisibleUnit(
+      id: 'crew',
+      kind: VisibleUnitKind.worker,
+      coordinate: _damage,
+      workerJob: stopped
+          ? null
+          : const RoadConstructionJobView(
+              target: _damage,
+              remainingTurns: 1,
+              totalTurns: 3,
+              repair: true,
+              path: [_damage],
+            ),
+      repairStop: stopped
+          ? const BypassStopView(
+              endpoint: _damage,
+              reason: BypassStopReasonView.enemyRange,
+            )
+          : null,
+    ),
+  ],
   cols: 6,
   cities: [
     testCityView(

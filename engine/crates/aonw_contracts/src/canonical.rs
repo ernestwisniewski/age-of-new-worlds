@@ -97,11 +97,21 @@ pub struct BypassStopDto {
     #[serde(deserialize_with = "BypassStopReasonDto::read")]
     pub reason: BypassStopReasonDto,
     /// Last construction site of the former order.
-    #[serde(deserialize_with = "CoordinateDto::read_bypass")]
+    #[serde(deserialize_with = "CoordinateDto::read_road_site")]
     pub endpoint: CoordinateDto,
 }
 
 impl BypassStopDto {
+    pub(crate) fn repair_when_present<'de, D: serde::Deserializer<'de>>(
+        input: D,
+    ) -> Result<Option<Self>, D::Error> {
+        let stop: Self = deserialize_object(input, "an interrupted road repair object")?;
+        if stop.reason == BypassStopReasonDto::AnchorLost {
+            return Err(serde::de::Error::custom("repairs have no city anchor"));
+        }
+        Ok(Some(stop))
+    }
+
     pub(crate) fn when_present<'de, D: serde::Deserializer<'de>>(
         input: D,
     ) -> Result<Option<Self>, D::Error> {
@@ -181,6 +191,13 @@ pub struct UnitDto {
         deserialize_with = "BypassStopDto::when_present"
     )]
     pub bypass_stop: Option<BypassStopDto>,
+    /// Interrupted road repair, disclosed only to the worker's owner.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "BypassStopDto::repair_when_present"
+    )]
+    pub repair_stop: Option<BypassStopDto>,
     pub army: Vec<ArmyTroopDto>,
     pub queued_path: Option<QueuedMovePathDto>,
     pub merchant_trade_route: Option<MerchantTradeRouteDto>,
@@ -250,7 +267,7 @@ pub enum WorkerJobDto {
         #[serde(
             default,
             skip_serializing_if = "Option::is_none",
-            deserialize_with = "CoordinateDto::bypass_when_present"
+            deserialize_with = "CoordinateDto::road_site_when_present"
         )]
         bypass: Option<CoordinateDto>,
         #[serde(
@@ -261,6 +278,17 @@ pub enum WorkerJobDto {
         report_stop: bool,
         path: Vec<CoordinateDto>,
         remaining_turns: u32,
+        total_turns: u32,
+    },
+    /// The remaining route to an owned damaged road, including the current hex.
+    RoadRepair {
+        /// Worker's current site.
+        target: CoordinateDto,
+        /// Approved route suffix ending on the damaged road.
+        path: Vec<CoordinateDto>,
+        /// Turns until the repair settles.
+        remaining_turns: u32,
+        /// Original turn estimate.
         total_turns: u32,
     },
     RoadConstruction {
@@ -354,17 +382,19 @@ pub(crate) fn deserialize_object<'de, T: Deserialize<'de>, D: serde::Deserialize
 }
 
 impl CoordinateDto {
-    pub(crate) fn bypass_when_present<'de, D: serde::Deserializer<'de>>(
+    pub(crate) fn road_site_when_present<'de, D: serde::Deserializer<'de>>(
         deserializer: D,
     ) -> Result<Option<Self>, D::Error> {
         // A missing selector means a different order. Do not silently downgrade null.
-        Self::read_bypass(deserializer).map(Some)
+        Self::read_road_site(deserializer).map(Some)
     }
 
-    fn read_bypass<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        let coordinate: Self = deserialize_object(deserializer, "a road bypass coordinate object")?;
+    pub(crate) fn read_road_site<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        let coordinate: Self = deserialize_object(deserializer, "a road coordinate object")?;
         if coordinate.col < 0 || coordinate.row < 0 {
-            return Err(serde::de::Error::custom("negative road bypass coordinate"));
+            return Err(serde::de::Error::custom("negative road coordinate"));
         }
         Ok(coordinate)
     }

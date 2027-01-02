@@ -37,6 +37,19 @@ impl Unit {
         self.bypass_stop
     }
 
+    /// Last interrupted road repair, private to this worker's owner.
+    #[must_use]
+    pub const fn repair_stop(&self) -> Option<BypassStop> {
+        self.repair_stop
+    }
+
+    /// Retain the interruption of this worker's repair order.
+    #[must_use]
+    pub fn with_repair_stop(mut self, stop: BypassStop) -> Self {
+        self.repair_stop = Some(stop);
+        self
+    }
+
     /// Record the interruption after movement and work are settled.
     #[must_use]
     pub fn with_bypass_stop(mut self, stop: BypassStop) -> Self {
@@ -47,6 +60,12 @@ impl Unit {
     /// Retire the interruption on a new order or turn handoff.
     pub const fn clear_bypass_stop(&mut self) {
         self.bypass_stop = None;
+    }
+
+    /// Expire private road reports when another order supersedes them.
+    pub const fn clear_road_stops(&mut self) {
+        self.clear_bypass_stop();
+        self.repair_stop = None;
     }
 
     pub(super) fn for_movement_reset(&self) -> Self {
@@ -60,11 +79,22 @@ impl Unit {
         {
             updated.bypass_stop = Some(stop);
         }
+        if !self.movement_units.is_positive()
+            && let Some(stop) = self.repair_stop
+            && stop.reason == BypassStopReason::Displaced
+        {
+            updated.repair_stop = Some(stop);
+        }
         updated
     }
 
     pub(super) fn validate_bypass_stop(&self) -> Result<(), UnitBuildError> {
-        if self.bypass_stop.is_some()
+        if self.repair_stop.is_some_and(|stop| {
+            stop.reason == BypassStopReason::AnchorLost || self.bypass_stop.is_some()
+        }) {
+            return Err(UnitBuildError::InvalidBypassStop);
+        }
+        if self.bypass_stop.or(self.repair_stop).is_some()
             && (self.kind != UnitKind::Worker
                 || self.posture != UnitPosture::Active
                 || self.queued_path.is_some()
@@ -79,6 +109,13 @@ impl Unit {
 }
 
 impl UnitBuilder {
+    /// Restore a private interruption of a worker's repair order.
+    #[must_use]
+    pub fn with_repair_stop(mut self, stop: Option<BypassStop>) -> Self {
+        self.repair_stop = stop;
+        self
+    }
+
     /// Restore a worker notice from the owner's turn.
     #[must_use]
     pub fn with_bypass_stop(mut self, stop: Option<BypassStop>) -> Self {

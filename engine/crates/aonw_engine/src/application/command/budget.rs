@@ -49,7 +49,11 @@ impl PlayerCommand<'_> {
             Self::RespondDiplomaticProposal(_) => EventBudget::new(3),
             Self::AttackHex(_) => EventBudget::new(7),
             Self::RespondDiplomaticMessage(_) | Self::AutoExploreUnit(_) => EventBudget::new(2),
-            Self::BuildRoad(command) if command.destination().is_some() => EventBudget::SINGLE,
+            Self::BuildRoad(command)
+                if command.destination().is_some() || command.repair_target().is_some() =>
+            {
+                EventBudget::SINGLE
+            }
             Self::SendDiplomaticProposal(_)
             | Self::SendDiplomaticMessage(_)
             | Self::SendGoldGift(_)

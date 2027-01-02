@@ -43,7 +43,7 @@ pub use response::{
     ProductionRequirementStatusDto, ProductionRushQuoteDto, ProductionTargetEffectsDto,
     QueuedRouteViewDto, QueuedUnitMoveDto, ReachableTileViewDto, ResearchOptionDto,
     ResearchRecommendationDto, ResearchRecommendationReasonDto, RoadConnectionDto, RoadImpactDto,
-    RoadNetworkStatusDto, RoadPlanDto, RoadViewDto, ScienceYieldBreakdownDto,
+    RoadNetworkStatusDto, RoadPlanDto, RoadRepairPlanDto, RoadViewDto, ScienceYieldBreakdownDto,
     ScienceYieldSourceDto, ScienceYieldSourceKindDto, StabilityBreakdownDto,
     StrategicResourceAllocationDto, StrategicResourceAmountDto, StrategicResourceBalanceDto,
     StrategicResourceDepositDto, StrategicResourceInventoryDto, StrategicResourceSourceDto,
@@ -61,7 +61,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 70;
+pub const CLIENT_API_VERSION: u16 = 71;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

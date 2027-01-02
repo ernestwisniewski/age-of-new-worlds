@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 70 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 34 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 71 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 35 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -280,7 +280,7 @@ which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
 
 ### Road actions
 
-Client API 70 and server host API 34 require `canPillageRoad` and
+Client API 71 and server host API 35 require `canPillageRoad` and
 `canRepairRoad` in every `unitActionOptions` response. At most one can
 be true. Both commands take only `unitId` and `expectedRevision`. The
 engine reads the current tile, the original builder and the diplomatic
@@ -308,6 +308,28 @@ hidden attacker nor another player's private network status. See the [parity tes
 Movement uses the existing [discovered road rules](../engine/crates/aonw_engine/src/movement/route_roads/tests.rs).
 A route across previously explored terrain can still show a change in
 travel cost or road discounts beyond current sight.
+
+### Worker repair orders
+
+A private `workerOptions` query includes `repairPlans` when the selected
+worker has safe [repair routes](game-design/road-network.md#planning-repairs).
+Each offer contains `path` from the worker to an owned damaged road, `turns`
+equal to the number of edges, and `cities` and `units` as in the repair
+preview. A one-coordinate path is an immediate repair.
+
+Confirm with `buildRoad` carrying `expectedRevision`, `unitId` and the
+destination coordinate in `repair`. Omit `destination`, `bypass` and
+`reportStop`. The engine recomputes the offer before moving. `repairRoad`
+remains available as the separate on-site unit action.
+
+Only the owner receives `workerJob.type = roadRepair` with `target` at
+the worker's position, the untraveled `path` including that position,
+`remainingTurns` equal to its length and `totalTurns` equal to the original
+forecast. A one-tile suffix means the crew is waiting to repair the site.
+`cancelWorkerJob` cancels the order. A safety interruption replaces the
+job with `ownedDetails.repairStop`, containing the original `endpoint`
+and a visible `reason`. Repair stops have no city anchor and cannot carry
+`anchorLost`. See [host parity and replay tests](../engine/crates/aonw_server_runtime/tests/player_command_parity/repair_orders.rs).
 
 ### Army supply map
 

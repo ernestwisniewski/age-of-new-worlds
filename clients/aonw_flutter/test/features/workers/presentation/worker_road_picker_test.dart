@@ -79,6 +79,12 @@ void main() {
       final plans = [
         _plan('east', 'Port', 4),
         _plan('east', 'Port', 3, bypass: true),
+        RoadPlanView.repair(
+          path: const [(col: 0, row: 0)],
+          turns: 0,
+          restoredCities: 1,
+          restoredUnits: 2,
+        ),
         _plan('south', 'Nowe Miasto nad Pilicą i Dolina Słońca', 7),
       ];
       final options = WorkerOptionsView(
@@ -156,6 +162,20 @@ void main() {
       expect(find.text(l10n.workerBypassRestored(0)), findsOneWidget);
       expect(find.text(l10n.workerBypassSafety), findsOneWidget);
       expect(find.text(l10n.empireRoadBenefit(2, 2)), findsOneWidget);
+      expect(commands, isEmpty);
+      await tester.tap(change);
+      await tester.pumpAndSettle();
+      final repair = find.byKey(
+        const ValueKey(('worker-repair-target', (col: 0, row: 0))),
+      );
+      await tester.ensureVisible(repair);
+      await tester.pumpAndSettle();
+      await tester.tap(repair);
+      await tester.pumpAndSettle();
+      expect(state.previewedRoad, same(plans[2]));
+      expect(find.text(l10n.roadRepairNow), findsOneWidget);
+      expect(find.text(l10n.repairRoadEffect), findsOneWidget);
+      expect(find.text(l10n.roadRepairSafety), findsNothing);
       expect(commands, isEmpty);
       await tester.tap(change);
       await tester.pumpAndSettle();

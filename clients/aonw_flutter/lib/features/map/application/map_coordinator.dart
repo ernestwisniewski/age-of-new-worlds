@@ -97,6 +97,7 @@ part 'map_coordinator_movement.dart';
 part 'map_coordinator_network.dart';
 part 'map_coordinator_production_inspection.dart';
 part 'map_coordinator_route_change.dart';
+part 'map_coordinator_road_repairs.dart';
 part 'map_coordinator_selection.dart';
 part 'map_coordinator_supply_bypass.dart';
 part 'map_coordinator_supply_recovery.dart';

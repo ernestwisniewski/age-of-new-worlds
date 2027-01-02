@@ -1866,6 +1866,42 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'Bursztynowa przerwa oznacza uszkodzoną drogę. Wyślij tam robotnika, aby ją naprawić.';
 
   @override
+  String get roadRepairFind => 'Zaplanuj naprawy';
+
+  @override
+  String get roadRepairPriorityArmy => 'Wojsko';
+
+  @override
+  String get roadRepairPriorityEconomy => 'Gospodarka';
+
+  @override
+  String get roadRepairUnavailable =>
+      'Brak bezpiecznej trasy do miejsca naprawy. Sprawdź widoczność i pozycje wrogów.';
+
+  @override
+  String get roadRepairActive => 'Naprawy w toku';
+
+  @override
+  String get roadRepairStopped => 'Naprawa przerwana';
+
+  @override
+  String get roadRepairConfirm => 'Wyślij robotnika';
+
+  @override
+  String get roadRepairSafety =>
+      'Robotnik pokonuje jedno pole na turę. Naprawi drogę w turze po dotarciu na miejsce. W razie zagrożenia przerwie zlecenie.';
+
+  @override
+  String get roadRepairCities => 'Przywrócone premie miast';
+
+  @override
+  String get roadRepairNow => 'W tej turze';
+
+  @override
+  String get roadRepairAllAssigned =>
+      'Do każdej uszkodzonej drogi wysłano już robotnika.';
+
+  @override
   String get pillageRoad => 'Splądruj drogę';
 
   @override

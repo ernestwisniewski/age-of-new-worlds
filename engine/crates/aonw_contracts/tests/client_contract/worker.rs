@@ -50,6 +50,7 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 9] {
         },
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::BuildRoad {
+                repair: None,
                 report_stop: false,
                 bypass: None,
                 destination: None,
@@ -59,6 +60,7 @@ pub(super) fn requests() -> [ClientRequestBodyDto; 9] {
         },
         ClientRequestBodyDto::Dispatch {
             command: ClientCommandDto::BuildRoad {
+                repair: None,
                 report_stop: false,
                 bypass: None,
                 destination: Some("port".to_owned()),
@@ -79,6 +81,7 @@ pub(super) fn response() -> ClientResponseBodyDto {
     ClientResponseBodyDto::Query {
         result: ClientQueryResultDto::WorkerOptions {
             bypass_review: None,
+            repair_plans: vec![],
             road_plans: vec![RoadPlanDto {
                 bypass: None,
                 restored_units: None,
@@ -183,6 +186,7 @@ fn road_proposals_are_optional_and_commands_never_accept_paths() {
     assert_eq!(serde_json::to_value(parsed).expect("no plans"), empty);
 
     let mut order = serde_json::to_value(ClientCommandDto::BuildRoad {
+        repair: None,
         report_stop: false,
         bypass: None,
         expected_revision: 8,
@@ -202,6 +206,7 @@ fn road_proposals_are_optional_and_commands_never_accept_paths() {
 fn bypass_commands_require_only_the_city_and_a_non_null_site() {
     use serde_json::{from_value, json, to_value};
     let order = ClientCommandDto::BuildRoad {
+        repair: None,
         report_stop: false,
         expected_revision: 8,
         unit_id: "worker-1".to_owned(),
@@ -344,5 +349,70 @@ fn bypass_reviews_omit_inactive_work_and_require_bounded_forecasts() {
         wire["result"][field] = review.clone();
         wire["result"][field][key] = invalid;
         assert!(from_value::<ClientResponseBodyDto>(wire.clone()).is_err());
+    }
+}
+
+#[test]
+fn repair_orders_use_one_explicit_site_and_never_accept_client_routes() {
+    use serde_json::{from_value, json, to_value};
+    let order = ClientCommandDto::BuildRoad {
+        expected_revision: 8,
+        unit_id: "worker-1".to_owned(),
+        repair: Some(coordinate(2, 1)),
+        destination: None,
+        bypass: None,
+        report_stop: false,
+    };
+    let wire = to_value(&order).unwrap();
+    assert_eq!(wire["repair"], json!({"col":2,"row":1}));
+    for field in ["destination", "reportStop", "bypass"] {
+        assert!(wire.get(field).is_none());
+    }
+    assert_eq!(from_value::<ClientCommandDto>(wire.clone()).unwrap(), order);
+    for (field, value) in [
+        ("repair", json!(null)),
+        ("repair", json!([2, 1])),
+        ("repair", json!({"col":-1,"row":1})),
+        ("repair", json!({"col":2,"row":1,"turns":2})),
+        ("destination", json!("home")),
+        ("bypass", json!({"col":2,"row":1})),
+        ("reportStop", json!(true)),
+        ("path", json!([])),
+    ] {
+        let mut malformed = wire.clone();
+        malformed[field] = value;
+        assert!(from_value::<ClientCommandDto>(malformed).is_err());
+    }
+}
+
+#[test]
+fn repair_previews_require_bounded_unique_sites_and_exact_travel_times() {
+    use serde_json::{from_value, json, to_value};
+    let mut wire = to_value(response()).unwrap();
+    assert!(wire["result"].get("repairPlans").is_none());
+    let start = coordinate(1, 1);
+    let next = coordinate(2, 1);
+    let plan = json!({"path":[start,next],"turns":1,"cities":2,"units":1});
+    wire["result"]["repairPlans"] = json!([plan,{"path":[start],"turns":0,"cities":0,"units":0}]);
+    let parsed = from_value::<ClientResponseBodyDto>(wire.clone()).unwrap();
+    assert_eq!(to_value(parsed).unwrap(), wire);
+    for invalid in [json!([]), json!(null), json!([plan, plan])] {
+        let mut malformed = wire.clone();
+        malformed["result"]["repairPlans"] = invalid;
+        assert!(from_value::<ClientResponseBodyDto>(malformed).is_err());
+    }
+    for (field, value) in [
+        ("path", json!([[1, 1], next])),
+        ("path", json!([start, start])),
+        ("path", json!([start, coordinate(3, 1)])),
+        ("path", json!([])),
+        ("turns", json!(2)),
+        ("cities", json!(-1)),
+        ("units", json!(4097)),
+        ("owner", json!("hidden")),
+    ] {
+        let mut malformed = wire.clone();
+        malformed["result"]["repairPlans"][0][field] = value;
+        assert!(from_value::<ClientResponseBodyDto>(malformed).is_err());
     }
 }

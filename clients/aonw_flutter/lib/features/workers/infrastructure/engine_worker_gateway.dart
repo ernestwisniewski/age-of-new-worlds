@@ -2,6 +2,7 @@ import 'package:aonw_engine_client/aonw_engine_client.dart';
 
 import '../../map/infrastructure/engine_game_session_context.dart';
 import '../../map/infrastructure/engine_game_session_operations.dart';
+import '../../map/read_model/map_view.dart';
 import '../application/worker_session_port.dart';
 import '../read_model/worker_view.dart';
 import 'worker_view_mapper.dart';
@@ -121,7 +122,8 @@ AonwClientRequest _request(WorkerActionView action, int expectedRevision) =>
       BuildRoadActionView(:final unitId, :final plan) =>
         AonwWorkerRequest.buildRoad(
           destination: plan?.destination,
-          bypass: _bypassTarget(plan),
+          bypass: _roadTarget(plan?.bypass),
+          repair: _roadTarget(plan?.repair),
           expectedRevision: expectedRevision,
           unitId: unitId,
         ),
@@ -131,8 +133,7 @@ AonwClientRequest _request(WorkerActionView action, int expectedRevision) =>
       ),
     };
 
-AonwCoordinate? _bypassTarget(RoadPlanView? plan) {
-  final target = plan?.bypass;
+AonwCoordinate? _roadTarget(MapHexCoordinate? target) {
   return target == null
       ? null
       : AonwCoordinate(col: target.col, row: target.row);

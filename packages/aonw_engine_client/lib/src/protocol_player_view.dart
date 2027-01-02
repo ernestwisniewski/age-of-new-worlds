@@ -10,10 +10,12 @@ import 'package:aonw_engine_client/src/protocol_pending_action.dart';
 import 'package:aonw_engine_client/src/protocol_player_economy.dart';
 import 'package:aonw_engine_client/src/protocol_player_research.dart';
 import 'package:aonw_engine_client/src/protocol_player_victory.dart';
+import 'package:aonw_engine_client/src/protocol_repair_path.dart';
 import 'package:aonw_engine_client/src/protocol_values.dart';
 
 part 'protocol_player_details.dart';
 part 'protocol_player_fog.dart';
+part 'protocol_repair_job.dart';
 part 'protocol_unit_details.dart';
 
 final class AonwPlayerUnitView {
@@ -57,12 +59,14 @@ final class AonwPlayerUnitView {
     final posture = AonwUnitPosture.fromJson(value['posture']);
     final kind = AonwUnitKind.fromJson(value['kind']);
     _validateStops(ownedDetails, kind, posture);
+    final coordinate = AonwCoordinate.fromJson(value['coordinate']);
+    _validateRepairWorker(ownedDetails, kind, posture, coordinate);
     return AonwPlayerUnitView(
       id: readString(value['id'], 'unit id'),
       ownerPlayerId: readString(value['ownerPlayerId'], 'unit owner'),
       kind: kind,
       name: readString(value['name'], 'unit name'),
-      coordinate: AonwCoordinate.fromJson(value['coordinate']),
+      coordinate: coordinate,
       movementUnits: readUnsigned(value['movementUnits'], 'unit movement'),
       posture: posture,
       workerBuildCharges: ownedDetails?.workerBuildCharges ?? 0,
@@ -92,9 +96,12 @@ final class AonwPlayerUnitView {
     AonwUnitKind kind,
     AonwUnitPosture posture,
   ) {
-    if (ownedDetails?.bypassStop != null &&
+    if ((ownedDetails?.bypassStop != null ||
+            ownedDetails?.repairStop != null) &&
         (posture != AonwUnitPosture.active || kind != AonwUnitKind.worker)) {
-      throw const FormatException('A halted bypass requires an active worker.');
+      throw const FormatException(
+        'A halted road order requires an active worker.',
+      );
     }
     if (ownedDetails?.supplyReturnStop != null &&
         posture != AonwUnitPosture.active) {

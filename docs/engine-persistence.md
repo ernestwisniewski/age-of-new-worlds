@@ -71,6 +71,13 @@ from the current position. Neither is stored in the save or submitted as
 a command. Archived projection-2 receipts keep their original digest by
 omitting the new ownership marker. Engine behavior remains at 12.
 
+Client API 71 and host API 35 add [worker repair orders](multiplayer-protocol.md#worker-repair-orders).
+A new order records the chosen site on `buildRoad`. The authoritative
+state retains the approved path suffix, remaining time and original duration,
+or the reason and endpoint of an interrupted repair. A saved worker never
+silently switches to an alternative route. Absent repair fields leave
+earlier behavior 12 states unchanged.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

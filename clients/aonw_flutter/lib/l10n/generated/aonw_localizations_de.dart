@@ -1908,6 +1908,42 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'Eine orangefarbene Lücke markiert eine beschädigte Straße. Schicke einen Arbeiter zur Reparatur dorthin.';
 
   @override
+  String get roadRepairFind => 'Reparaturen planen';
+
+  @override
+  String get roadRepairPriorityArmy => 'Militär';
+
+  @override
+  String get roadRepairPriorityEconomy => 'Wirtschaft';
+
+  @override
+  String get roadRepairUnavailable =>
+      'Kein sicherer Weg zur Schadstelle. Prüfe die Sicht und die Gegner in der Nähe.';
+
+  @override
+  String get roadRepairActive => 'Laufende Reparaturen';
+
+  @override
+  String get roadRepairStopped => 'Reparatur unterbrochen';
+
+  @override
+  String get roadRepairConfirm => 'Arbeiter schicken';
+
+  @override
+  String get roadRepairSafety =>
+      'Der Arbeiter zieht ein Feld pro Runde und repariert die Straße in der Runde nach seiner Ankunft. Bei Gefahr bricht er den Auftrag ab.';
+
+  @override
+  String get roadRepairCities => 'Wiederhergestellte Stadtboni';
+
+  @override
+  String get roadRepairNow => 'Diese Runde';
+
+  @override
+  String get roadRepairAllAssigned =>
+      'Jeder beschädigten Straße ist bereits ein Arbeiter zugewiesen.';
+
+  @override
   String get pillageRoad => 'Straße plündern';
 
   @override

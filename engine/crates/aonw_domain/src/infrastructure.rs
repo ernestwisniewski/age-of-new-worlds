@@ -113,7 +113,11 @@ impl InfrastructureState {
         &self.transport_network
     }
 
-    pub(crate) fn set_road_condition(
+    /// Update the condition of an existing segment, preserving its builder.
+    ///
+    /// # Errors
+    /// Returns an error when the coordinate contains no road.
+    pub fn set_road_condition(
         &mut self,
         coordinate: HexCoord,
         condition: crate::TransportCondition,

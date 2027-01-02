@@ -16,6 +16,7 @@ extension _MapHudEmpire on _MapHudPanelsState {
       onUnit: (id) => _visitEmpireUnit(state, id),
       onCity: (id) => _visitEmpireCity(state, id),
       onRoad: locked ? null : (hex) => _visitRoad(state, hex),
+      onPlanRepairs: _repairAction(locked, fromEmpire: true),
       stabilityActions: advice == null ? null : _stabilityActions(advice),
       onContact: advice == null ? null : (id) => _visitContact(advice, id),
       onResearch: advice != null && _researchSelectionRequired

@@ -34,6 +34,7 @@ pub(crate) fn advance_workers(
     let mut improvements = state.field_improvements().to_vec();
     let mut roads = state.transport_network().segments().to_vec();
     let mut events = Vec::new();
+    let mut repairs = Vec::new();
     let mut index = 0;
     while index < units.len() {
         let unit = units[index].clone();
@@ -52,6 +53,13 @@ pub(crate) fn advance_workers(
         }
         let context =
             EngineContext::canonical(unit.owner_player_id(), map, ruleset).with_world(state);
+        // The movement phase checks unfinished trips and reports any interruption.
+        if let WorkerJob::RoadRepair { ref path, .. } = job
+            && (path.len() != 1 || !super::repair::safe(state, context, &unit, path))
+        {
+            index += 1;
+            continue;
+        }
         if let WorkerJob::RoadPlan {
             destination, path, ..
         } = &job
@@ -67,7 +75,15 @@ pub(crate) fn advance_workers(
             index += 1;
             continue;
         }
-        let completion = complete_job(state, context, &unit, &job, &mut improvements, &mut roads);
+        let completion = complete_job(
+            state,
+            context,
+            &unit,
+            &job,
+            &mut improvements,
+            &mut roads,
+            &mut repairs,
+        );
         if let Some(event) = completion.event {
             events.push(event);
         }
@@ -80,8 +96,13 @@ pub(crate) fn advance_workers(
     }
     let network = TransportNetwork::try_new(roads)
         .map_err(|coordinate| format!("duplicate road at {coordinate:?}").into_boxed_str())?;
-    let infrastructure = InfrastructureState::try_new(improvements, network)
+    let mut infrastructure = InfrastructureState::try_new(improvements, network)
         .map_err(|error| error.to_string().into_boxed_str())?;
+    for hex in repairs {
+        infrastructure
+            .set_road_condition(hex, TransportCondition::Operational)
+            .map_err(|error| error.to_string().into_boxed_str())?;
+    }
     Ok(Some(WorkerTurnUpdate {
         units,
         infrastructure,
@@ -96,6 +117,7 @@ fn complete_job(
     job: &WorkerJob,
     improvements: &mut Vec<FieldImprovement>,
     roads: &mut Vec<TransportSegment>,
+    repairs: &mut Vec<aonw_domain::HexCoord>,
 ) -> WorkerCompletion {
     match job {
         WorkerJob::FieldImprovement {
@@ -110,6 +132,10 @@ fn complete_job(
                 replacement: Some(unit.clone()),
                 event: completion.event,
             }
+        }
+        WorkerJob::RoadRepair { target, .. } => {
+            repairs.push(*target);
+            completed_road(unit, *target)
         }
         WorkerJob::RoadConstruction { target, .. } => {
             complete_road(state, context, unit, *target, roads)
@@ -177,6 +203,10 @@ fn complete_road(
         unit.owner_player_id().clone(),
         city_id,
     ));
+    completed_road(unit, target)
+}
+
+fn completed_road(unit: &Unit, target: aonw_domain::HexCoord) -> WorkerCompletion {
     let event = DomainEvent::WorkerCompletedJob(WorkerCompletedJobEvent::new(
         unit.id().clone(),
         target,

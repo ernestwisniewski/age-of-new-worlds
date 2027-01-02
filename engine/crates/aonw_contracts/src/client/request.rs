@@ -316,7 +316,7 @@ pub enum ClientCommandDto {
         expected_revision: u64,
         unit_id: String,
     },
-    /// Starts a single road or confirms a city or supply bypass preview.
+    /// Starts a single road or confirms a corridor, supply bypass or repair.
     #[serde(deserialize_with = "road::road_order")]
     BuildRoad {
         expected_revision: u64,
@@ -330,6 +330,9 @@ pub enum ClientCommandDto {
         /// Persist interruptions for this bypass. Absent on legacy orders.
         #[serde(skip_serializing_if = "std::ops::Not::not")]
         report_stop: bool,
+        /// Owned damaged segment. Mutually exclusive with city and bypass selectors.
+        #[serde(skip_serializing_if = "Option::is_none")]
+        repair: Option<CoordinateDto>,
     },
     /// Starts or continues deterministic worker automation.
     AutomateWorker {

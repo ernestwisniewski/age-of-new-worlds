@@ -99,6 +99,7 @@ pub struct Unit {
     road_action_spent: bool,
     supply_return_stop: Option<SupplyReturnStop>,
     bypass_stop: Option<BypassStop>,
+    repair_stop: Option<BypassStop>,
     army: Box<[ArmyTroop]>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -132,6 +133,7 @@ impl Unit {
             road_action_spent: false,
             supply_return_stop: None,
             bypass_stop: None,
+            repair_stop: None,
             army: Vec::new(),
             queued_path: None,
             merchant_trade_route: None,
@@ -275,7 +277,7 @@ impl Unit {
             updated.clear_supply_return_stop();
         }
         if consume_movement {
-            updated.clear_bypass_stop();
+            updated.clear_road_stops();
         }
         updated.queued_path = updated.queued_path.filter(|_| position == self.position);
         updated.interrupt_displaced_road_plan(position);
@@ -343,6 +345,7 @@ pub struct UnitBuilder {
     road_action_spent: bool,
     supply_return_stop: Option<SupplyReturnStop>,
     bypass_stop: Option<BypassStop>,
+    repair_stop: Option<BypassStop>,
     army: Vec<ArmyTroop>,
     queued_path: Option<QueuedMovePath>,
     merchant_trade_route: Option<MerchantTradeRoute>,
@@ -454,6 +457,7 @@ impl UnitBuilder {
             road_action_spent: self.road_action_spent,
             supply_return_stop: self.supply_return_stop,
             bypass_stop: self.bypass_stop,
+            repair_stop: self.repair_stop,
             army: self.army.into_boxed_slice(),
             queued_path: self.queued_path,
             merchant_trade_route: self.merchant_trade_route,

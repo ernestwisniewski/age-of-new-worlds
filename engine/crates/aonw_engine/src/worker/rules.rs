@@ -134,23 +134,7 @@ pub(crate) fn apply_build_road(
 ) -> Result<WorkerMutation, WorkerRuleError> {
     validate_revision(state, command.expected_revision())?;
     let unit = controlled_worker(state, context, command.unit_id())?;
-    if command.report_stop && command.bypass_target().is_none() {
-        return Err(CommandRejectionCode::WorkerRoadUnavailable.into());
-    }
-    if let Some(destination) = command.destination() {
-        return super::road_execution::begin(state, context, unit, destination, command);
-    }
-    let turns = validate_road(state, context, unit, unit.position(), true)?;
-    let job = WorkerJob::RoadConstruction {
-        target: unit.position(),
-        remaining_turns: turns,
-        total_turns: turns,
-    };
-    update_unit(
-        state,
-        unit.after_worker_job_started(job),
-        clear_worker_pending(state, unit),
-    )
+    super::road_execution::begin(state, context, unit, command)
 }
 
 pub(crate) fn query_options(
@@ -213,7 +197,8 @@ pub(crate) fn query_options(
         road,
         automation,
     )
-    .with_road_plans(super::road_planning::options(state, context, unit)))
+    .with_road_plans(super::road_planning::options(state, context, unit))
+    .with_repair_plans(super::repair::plans(state, context, unit)))
 }
 
 pub(super) fn start_improvement(

@@ -8,6 +8,7 @@ pub struct BuildRoadCommand<'command> {
     destination: Option<&'command CityId>,
     bypass: Option<HexCoord>,
     pub(crate) report_stop: bool,
+    repair: Option<HexCoord>,
 }
 
 impl<'command> BuildRoadCommand<'command> {
@@ -20,6 +21,7 @@ impl<'command> BuildRoadCommand<'command> {
             destination: None,
             bypass: None,
             report_stop: false,
+            repair: None,
         }
     }
 
@@ -36,6 +38,7 @@ impl<'command> BuildRoadCommand<'command> {
             destination: Some(destination),
             bypass: None,
             report_stop: false,
+            repair: None,
         }
     }
 
@@ -53,7 +56,27 @@ impl<'command> BuildRoadCommand<'command> {
             destination: Some(destination),
             bypass: Some(bypass),
             report_stop: false,
+            repair: None,
         }
+    }
+
+    /// Confirm the safe repair route offered for the damaged segment.
+    #[must_use]
+    pub const fn repair(
+        expected_revision: u64,
+        unit_id: &'command UnitId,
+        endpoint: HexCoord,
+    ) -> Self {
+        Self {
+            repair: Some(endpoint),
+            ..Self::new(expected_revision, unit_id)
+        }
+    }
+
+    /// The damaged segment of an approved repair order.
+    #[must_use]
+    pub const fn repair_target(self) -> Option<HexCoord> {
+        self.repair
     }
 
     /// Request a private notice if the approved bypass is interrupted.

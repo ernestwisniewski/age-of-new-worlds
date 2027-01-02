@@ -49,6 +49,56 @@ void main() {
     });
   }
 
+  testWidgets('active repair pauses alerts, a stopped repair reopens once', (
+    tester,
+  ) async {
+    final h = _Harness();
+    await tester.pumpWidget(h.screen());
+    await _tap(tester, _dismiss);
+    const site = (col: 1, row: 1);
+    VisibleUnitView crew({bool stopped = false}) => testVisibleUnit(
+      kind: VisibleUnitKind.worker,
+      ownerPlayerId: h.actor,
+      coordinate: (col: 9, row: 1),
+      workerJob: stopped
+          ? null
+          : const RoadConstructionJobView(
+              target: site,
+              remainingTurns: 1,
+              totalTurns: 3,
+              repair: true,
+              path: [site],
+            ),
+      repairStop: stopped
+          ? const BypassStopView(
+              endpoint: site,
+              reason: BypassStopReasonView.enemyRange,
+            )
+          : null,
+    );
+    h.units = [crew()];
+    await tester.pumpWidget(h.screen());
+    expect(_notice, findsNothing);
+    h.units = [crew(stopped: true)];
+    await tester.pumpWidget(h.screen(scale: 2, width: 220, language: 'pl'));
+    final l10n = tester.element(_notice).aonwL10n;
+    expect(
+      find.textContaining(l10n.workerBypassStopReason('enemyRange')),
+      findsOneWidget,
+    );
+    await _tap(tester, _dismiss);
+    h.revision++;
+    await tester.pumpWidget(h.screen());
+    expect(_notice, findsNothing);
+    h.units = [crew()];
+    await tester.pumpWidget(h.screen());
+    expect(_notice, findsNothing);
+    h.units = [];
+    await tester.pumpWidget(h.screen());
+    expect(_notice, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('same-turn resync, repair and repeated damage at the same hex', (
     tester,
   ) async {
@@ -160,6 +210,7 @@ final class _Harness {
   String actor = 'first';
   int turn = 1;
   int revision = 2;
+  List<VisibleUnitView> units = const [];
   List<int> damage = [1];
   final focused = <MapHexCoordinate>[];
 
@@ -189,6 +240,7 @@ final class _Harness {
             blocked: blocked,
             deferDisplay: defer,
             onFocus: focused.add,
+            onPlanRepairs: () {},
             onHistory: () {},
             readLatest: () async => null,
           ),
@@ -219,7 +271,7 @@ final class _Harness {
       research: preview.research,
       victory: preview.victory,
       diplomacy: preview.diplomacy,
-      units: const [],
+      units: units,
       turnView: RecipientTurnView(
         canEndTurn: !submitted,
         number: turn,

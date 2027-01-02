@@ -37,7 +37,9 @@ pub use client_projection::{
     encode_worker_automation_option,
 };
 pub use client_rejection::encode_command_rejection;
-pub use player_command::{PlayerCommandMappingError, decode_client_player_command};
+pub use player_command::{
+    PlayerCommandMappingError, RoadDestination, decode_client_player_command,
+};
 pub use player_query::{
     PlayerQueryMappingError, decode_client_player_query, encode_client_query_result,
 };

@@ -92,6 +92,7 @@ final class EmpireBrowser extends StatefulWidget {
     this.memory,
     this.onProduction,
     this.onRoad,
+    this.onPlanRepairs,
     this.onResearch,
     this.onContact,
     this.stabilityActions,
@@ -106,6 +107,7 @@ final class EmpireBrowser extends StatefulWidget {
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
   final ValueChanged<MapHexCoordinate>? onRoad;
+  final VoidCallback? onPlanRepairs;
   final VoidCallback? onResearch;
   final ValueChanged<String>? onContact;
   final EmpireStabilityActions? stabilityActions;
@@ -195,6 +197,8 @@ final class _EmpireBrowserState extends State<EmpireBrowser> {
               onCity: widget.onCity,
               onProduction: widget.onProduction,
               onRoad: widget.onRoad,
+              onPlanRepairs: widget.onPlanRepairs,
+              onUnit: widget.onUnit,
             )
           else if (_memory._filter == _Filter.units)
             ..._unitList(context)

@@ -1,9 +1,10 @@
+pub(crate) use aonw_contract_mapping::RoadDestination;
 use aonw_contracts::{CoordinateDto, ReplayCommandDto, ReplayRecordDto};
-use aonw_domain::{CityId, FieldImprovementKind, HexCoord, UnitId};
+use aonw_domain::{FieldImprovementKind, UnitId};
 use aonw_engine::{
-    AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
-    CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
-    PlayerCommand, SelectWorkerImprovementCommand,
+    AssignWorkerToHexCommand, AutomateWorkerCommand, CancelWorkerAssignmentCommand,
+    CancelWorkerJobCommand, ConfirmWorkerImprovementCommand, PlayerCommand,
+    SelectWorkerImprovementCommand,
 };
 
 use super::{CommandResult, dispatch_player};
@@ -28,38 +29,6 @@ pub struct WorkerUnitRequest {
     pub expected_revision: u64,
     /// Worker receiving the command.
     pub unit_id: UnitId,
-}
-
-#[derive(Clone, Debug)]
-pub(crate) struct RoadDestination {
-    city: CityId,
-    bypass: Option<HexCoord>,
-    report_stop: bool,
-}
-
-impl RoadDestination {
-    pub(crate) fn decode(
-        city: Option<CityId>,
-        bypass: Option<CoordinateDto>,
-        report_stop: bool,
-    ) -> Result<Option<Self>, &'static str> {
-        if report_stop && bypass.is_none() {
-            return Err("only a bypass can report a stop");
-        }
-        if let Some(site) = bypass {
-            if city.is_none() {
-                return Err("road bypass requires a destination");
-            }
-            if site.col < 0 || site.row < 0 {
-                return Err("negative road bypass coordinate");
-            }
-        }
-        Ok(city.map(|city| Self {
-            city,
-            report_stop,
-            bypass: bypass.map(|site| HexCoord::new(site.col, site.row)),
-        }))
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -156,39 +125,28 @@ pub(crate) fn dispatch_worker_unit(
                 unit_id,
             },
         ),
-        RuntimeWorkerCommandKind::BuildRoad(destination) => (
-            PlayerCommand::BuildRoad(match destination {
-                Some(RoadDestination {
-                    city,
-                    bypass: Some(site),
-                    report_stop,
-                }) => {
-                    let road =
-                        BuildRoadCommand::bypass(expected_revision, &command.unit_id, city, *site);
-                    if *report_stop {
-                        road.with_stop_report()
-                    } else {
-                        road
-                    }
-                }
-                Some(RoadDestination {
-                    city, bypass: None, ..
-                }) => BuildRoadCommand::to_city(expected_revision, &command.unit_id, city),
-                None => BuildRoadCommand::new(expected_revision, &command.unit_id),
-            }),
-            ReplayCommandDto::BuildRoad {
+        RuntimeWorkerCommandKind::BuildRoad(destination) => {
+            let order = RoadDestination::command(destination, expected_revision, &command.unit_id);
+            let coordinate = |site: aonw_domain::HexCoord| CoordinateDto {
+                col: site.col(),
+                row: site.row(),
+            };
+            let replay = ReplayCommandDto::BuildRoad {
                 expected_revision,
                 unit_id,
-                report_stop: destination.is_some_and(|order| order.report_stop),
-                destination: destination.map(|order| order.city.as_str().to_owned()),
-                bypass: destination
-                    .and_then(|order| order.bypass)
-                    .map(|site| CoordinateDto {
-                        col: site.col(),
-                        row: site.row(),
-                    }),
-            },
-        ),
+                report_stop: matches!(
+                    destination,
+                    Some(RoadDestination::Bypass {
+                        report_stop: true,
+                        ..
+                    })
+                ),
+                destination: order.destination().map(|city| city.as_str().to_owned()),
+                bypass: order.bypass_target().map(coordinate),
+                repair: order.repair_target().map(coordinate),
+            };
+            (PlayerCommand::BuildRoad(order), replay)
+        }
         RuntimeWorkerCommandKind::Automate => (
             PlayerCommand::AutomateWorker(AutomateWorkerCommand::new(
                 expected_revision,

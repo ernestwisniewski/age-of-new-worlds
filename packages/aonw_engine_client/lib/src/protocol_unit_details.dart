@@ -21,7 +21,7 @@ enum AonwBypassStopReason {
   displaced,
 }
 
-/// Report from the owner's last interrupted bypass. The endpoint is the
+/// Report from the owner's last interrupted road order. The endpoint is the
 /// previously approved destination, never the location of an unseen enemy.
 final class AonwBypassStop {
   const AonwBypassStop({required this.reason, required this.endpoint});
@@ -63,17 +63,20 @@ final class AonwOwnedUnitDetails {
     this.needsArmySupply = false,
     this.supplyReturnStop,
     this.bypassStop,
+    this.repairStop,
   }) : assert(!hasArmySupply || !needsArmySupply);
 
   factory AonwOwnedUnitDetails.fromJson(Object? source) {
     final value = readObject(source, 'owned unit details');
     _validateDetailKeys(value);
     final (hasSupply, needsSupply) = _supplyFlags(value);
+    final armyFlag = hasSupply || needsSupply;
     return AonwOwnedUnitDetails(
       hasArmySupply: hasSupply,
       needsArmySupply: needsSupply,
       supplyReturnStop: _readStop(value, needsSupply),
-      bypassStop: _readBypassStop(value, hasSupply || needsSupply),
+      bypassStop: _readWorkerStop(value, 'bypassStop', armyFlag),
+      repairStop: _readWorkerStop(value, 'repairStop', armyFlag),
       canOfferCityFounding: readBool(
         value['canOfferCityFounding'],
         'canOfferCityFounding',
@@ -126,6 +129,7 @@ final class AonwOwnedUnitDetails {
       if (value.containsKey('needsArmySupply')) 'needsArmySupply',
       if (value.containsKey('supplyReturnStop')) 'supplyReturnStop',
       if (value.containsKey('bypassStop')) 'bypassStop',
+      if (value.containsKey('repairStop')) 'repairStop',
     }, 'owned unit details');
   }
 
@@ -155,15 +159,22 @@ final class AonwOwnedUnitDetails {
     throw const FormatException('Unknown supply return stop.');
   }
 
-  static AonwBypassStop? _readBypassStop(
+  static AonwBypassStop? _readWorkerStop(
     Map<String, Object?> value,
+    String key,
     bool hasArmyFlag,
   ) {
-    if (!value.containsKey('bypassStop')) return null;
-    if (hasArmyFlag || _hasOrder(value)) {
-      throw const FormatException('Inconsistent bypass interruption.');
+    if (!value.containsKey(key)) return null;
+    if (hasArmyFlag ||
+        _hasOrder(value) ||
+        (value.containsKey('bypassStop') && value.containsKey('repairStop'))) {
+      throw const FormatException('Inconsistent road interruption.');
     }
-    return AonwBypassStop.fromJson(value['bypassStop']);
+    final stop = AonwBypassStop.fromJson(value[key]);
+    if (key == 'repairStop' && stop.reason == AonwBypassStopReason.anchorLost) {
+      throw const FormatException('A repair has no city anchor.');
+    }
+    return stop;
   }
 
   static bool _hasOrder(Map<String, Object?> value) {
@@ -179,6 +190,7 @@ final class AonwOwnedUnitDetails {
   }
 
   final AonwBypassStop? bypassStop;
+  final AonwBypassStop? repairStop;
   final AonwSupplyReturnStop? supplyReturnStop;
   final bool hasArmySupply;
   final bool needsArmySupply;

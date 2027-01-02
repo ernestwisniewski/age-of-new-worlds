@@ -86,6 +86,18 @@ pub enum WorkerJobViewDto {
         /// Original duration.
         total_turns: u32,
     },
+    /// The remaining route to an owned damaged road, including the current hex.
+    RoadRepair {
+        /// Worker's current site.
+        target: CoordinateDto,
+        /// Approved route suffix ending on the damaged road.
+        #[serde(deserialize_with = "repair_path")]
+        path: Vec<CoordinateDto>,
+        /// Turns until the repair settles.
+        remaining_turns: u32,
+        /// Original turn estimate.
+        total_turns: u32,
+    },
     /// Road construction.
     RoadConstruction {
         /// Destination city or anchor city of an ongoing bypass.
@@ -95,7 +107,7 @@ pub enum WorkerJobViewDto {
         #[serde(
             default,
             skip_serializing_if = "Option::is_none",
-            deserialize_with = "CoordinateDto::bypass_when_present"
+            deserialize_with = "CoordinateDto::road_site_when_present"
         )]
         bypass: Option<CoordinateDto>,
         /// Remaining corridor, beginning at the worker.
@@ -156,6 +168,58 @@ impl BypassReviewDto {
     }
 }
 
+/// A safe, revision-bound worker route and the supply restored by its repair.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct RoadRepairPlanDto {
+    /// Current position through the owned damaged road, inclusive.
+    #[serde(deserialize_with = "repair_path")]
+    pub path: Vec<CoordinateDto>,
+    /// Expected turn advances until the segment opens.
+    pub turns: u32,
+    /// Cities regaining a connection bonus.
+    pub cities: u32,
+    /// Units regaining delivery at their current positions.
+    pub units: u32,
+}
+
+fn repair_path<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Vec<CoordinateDto>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(transparent)]
+    struct Site(#[serde(deserialize_with = "CoordinateDto::read_road_site")] CoordinateDto);
+
+    let path: Vec<_> = Vec::<Site>::deserialize(input)?
+        .into_iter()
+        .map(|site| site.0)
+        .collect();
+    if path.is_empty() || !super::unit_orders::valid_path(&path) {
+        return Err(serde::de::Error::custom("invalid repair route"));
+    }
+    Ok(path)
+}
+
+pub(super) fn repair_plans<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<Vec<RoadRepairPlanDto>, D::Error> {
+    let plans = Vec::<RoadRepairPlanDto>::deserialize(input)?;
+    if plans.is_empty() || plans.len() > 8 {
+        return Err(serde::de::Error::custom("invalid repair plan count"));
+    }
+    let mut endpoints = std::collections::BTreeSet::new();
+    for plan in &plans {
+        let Some(end) = plan.path.last() else {
+            return Err(serde::de::Error::custom("empty repair route"));
+        };
+        if !endpoints.insert((end.col, end.row))
+            || usize::try_from(plan.turns).ok() != Some(plan.path.len() - 1)
+            || !usize::try_from(plan.units).is_ok_and(|n| n <= crate::MAX_GAME_STATE_UNIT_COUNT)
+        {
+            return Err(serde::de::Error::custom("invalid road repair plan"));
+        }
+    }
+    Ok(plans)
+}
+
 /// A server-computed city route or supply bypass. City centers are not built on.
 #[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -166,7 +230,7 @@ pub struct RoadPlanDto {
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
-        deserialize_with = "CoordinateDto::bypass_when_present"
+        deserialize_with = "CoordinateDto::road_site_when_present"
     )]
     pub bypass: Option<CoordinateDto>,
     /// Cut units expected to regain supply, including zero for a bypass without cut units.

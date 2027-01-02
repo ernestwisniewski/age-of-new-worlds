@@ -3,16 +3,39 @@ use crate::{HexCoord, MovementUnits, UnitPosture};
 use super::{Unit, UnitBuildError, WorkerJob};
 
 pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
-    let Some(WorkerJob::RoadPlan {
-        target,
-        bypass,
-        report_stop,
-        path,
-        remaining_turns,
-        ..
-    }) = unit.activity.worker_job()
-    else {
-        return Ok(());
+    let (target, path) = match unit.activity.worker_job() {
+        Some(WorkerJob::RoadPlan {
+            target,
+            bypass,
+            report_stop,
+            path,
+            remaining_turns,
+            ..
+        }) => {
+            if *remaining_turns == 0
+                || (*report_stop && bypass.is_none())
+                || bypass.is_some_and(|end| path.last() != Some(&end))
+            {
+                return Err(UnitBuildError::InvalidRoadPlan);
+            }
+            (target, path)
+        }
+        Some(WorkerJob::RoadRepair {
+            target,
+            path,
+            remaining_turns,
+            total_turns,
+        }) => {
+            if *total_turns >= 1200
+                || remaining_turns > total_turns
+                || usize::try_from(*remaining_turns) != Ok(path.len())
+                || unit.road_action_spent
+            {
+                return Err(UnitBuildError::InvalidRoadPlan);
+            }
+            (target, path)
+        }
+        _ => return Ok(()),
     };
     if unit.kind != crate::UnitKind::Worker
         || unit.posture != UnitPosture::Active
@@ -22,11 +45,8 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
         || unit.activity.city_founding_job().is_some()
         || unit.activity.worker_assignment().is_some()
         || unit.activity.excavating_artifact_id().is_some()
-        || *remaining_turns == 0
         || *target != unit.position
         || path.first() != Some(target)
-        || (*report_stop && bypass.is_none())
-        || bypass.is_some_and(|end| path.last() != Some(&end))
         || path
             .windows(2)
             .any(|pair| pair[0].distance_to(pair[1]) != 1)
@@ -40,7 +60,10 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
 impl Unit {
     pub(super) fn interrupt_displaced_road_plan(&mut self, position: HexCoord) {
         if position != self.position
-            && matches!(self.activity.worker_job(), Some(WorkerJob::RoadPlan { .. }))
+            && matches!(
+                self.activity.worker_job(),
+                Some(WorkerJob::RoadPlan { .. } | WorkerJob::RoadRepair { .. })
+            )
         {
             if let Some(WorkerJob::RoadPlan {
                 bypass: Some(endpoint),
@@ -51,6 +74,14 @@ impl Unit {
                 self.bypass_stop = Some(crate::BypassStop {
                     reason: crate::BypassStopReason::Displaced,
                     endpoint: *endpoint,
+                });
+            }
+            if let Some(WorkerJob::RoadRepair { path, .. }) = self.activity.worker_job()
+                && let Some(&endpoint) = path.last()
+            {
+                self.repair_stop = Some(crate::BypassStop {
+                    reason: crate::BypassStopReason::Displaced,
+                    endpoint,
                 });
             }
             self.activity = self.activity.with_worker(None, None);

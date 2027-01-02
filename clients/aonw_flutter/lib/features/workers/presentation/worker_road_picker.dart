@@ -39,10 +39,7 @@ final class _WorkerRoadPicker extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${l10n.turnCountLabel(selected.turns)} · ${l10n.workerRoadSegments(selected.buildHexes.length)}',
-                style: AonwTextStyles.bodyStrong,
-              ),
+              Text(_summary(l10n), style: AonwTextStyles.bodyStrong),
               for (final benefit in _benefits(l10n))
                 Text(
                   benefit,
@@ -54,9 +51,7 @@ final class _WorkerRoadPicker extends StatelessWidget {
           ),
         ),
         Text(
-          selected.bypass == null
-              ? l10n.workerRoadSafety
-              : l10n.workerBypassSafety,
+          WorkerCopy.of(context).roadSafety(selected),
           style: AonwTextStyles.body,
         ),
         if (showDecisionActions) ...[
@@ -74,12 +69,31 @@ final class _WorkerRoadPicker extends StatelessWidget {
     );
   }
 
-  List<String> _benefits(AonwLocalizations l10n) => [
-    if (selected.bypass != null)
-      l10n.workerBypassRestored(selected.restoredUnits),
-    if (selected.bypass == null || selected.gold > 0 || selected.supply > 0)
-      l10n.empireRoadBenefit(selected.gold, selected.supply),
-  ];
+  String _summary(AonwLocalizations l10n) {
+    final time = WorkerCopy.fromLocalizations(l10n).roadTime(selected);
+    if (selected.repair != null) return time;
+    return '$time · ${l10n.workerRoadSegments(selected.buildHexes.length)}';
+  }
+
+  List<String> _benefits(AonwLocalizations l10n) => selected.repair != null
+      ? WorkerCopy.fromLocalizations(l10n).repairBenefits(selected)
+      : [
+          if (selected.bypass != null)
+            l10n.workerBypassRestored(selected.restoredUnits),
+          if (selected.bypass == null ||
+              selected.gold > 0 ||
+              selected.supply > 0)
+            l10n.empireRoadBenefit(selected.gold, selected.supply),
+        ];
+
+  Key _targetKey(RoadPlanView option) {
+    if (option.repair case final site?) {
+      return ValueKey(('worker-repair-target', site));
+    }
+    return option.bypass == null
+        ? ValueKey(('worker-road-target', option.destination!))
+        : ValueKey(('worker-bypass-target', option.bypass!));
+  }
 
   Widget _destination(BuildContext context) {
     final l10n = context.aonwL10n;
@@ -104,17 +118,15 @@ final class _WorkerRoadPicker extends StatelessWidget {
         items: [
           for (final option in options.roadPlans)
             DropdownMenuItem(
-              key: option.bypass == null
-                  ? ValueKey(('worker-road-target', option.destination))
-                  : ValueKey(('worker-bypass-target', option.bypass!)),
+              key: _targetKey(option),
               value: option,
               child: Text(
                 [
-                  if (option.bypass == null)
+                  if (option.destination != null && option.bypass == null)
                     option.destinationName
                   else
                     copy.roadTarget(option),
-                  l10n.turnCountLabel(option.turns),
+                  copy.roadTime(option),
                   if (option.bypass != null)
                     l10n.workerBypassRestored(option.restoredUnits),
                 ].join(' · '),
@@ -130,8 +142,8 @@ final class _WorkerRoadPicker extends StatelessWidget {
               alignment: Alignment.centerLeft,
               child: Text(
                 copy.roadTarget(option),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+                maxLines: option.repair == null ? 2 : null,
+                overflow: option.repair == null ? TextOverflow.ellipsis : null,
               ),
             ),
         ],

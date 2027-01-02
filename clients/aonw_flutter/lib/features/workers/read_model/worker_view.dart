@@ -82,7 +82,7 @@ final class WorkerAutomationOptionView {
 
 final class RoadPlanView {
   RoadPlanView({
-    required this.destination,
+    required String this.destination,
     required this.destinationName,
     this.bypass,
     this.restoredUnits = 0,
@@ -91,7 +91,8 @@ final class RoadPlanView {
     required this.turns,
     required this.gold,
     required this.supply,
-  }) : path = List.unmodifiable(path),
+  }) : restoredCities = 0,
+       path = List.unmodifiable(path),
        buildHexes = List.unmodifiable(buildHexes) {
     if (path.isEmpty || buildHexes.isEmpty) {
       throw const FormatException(
@@ -106,8 +107,23 @@ final class RoadPlanView {
     }
   }
 
-  /// A bypass references the city supplying the road instead of ending there.
-  final String destination;
+  RoadPlanView.repair({
+    required List<MapHexCoordinate> path,
+    required this.turns,
+    required this.restoredUnits,
+    required this.restoredCities,
+  }) : path = List.unmodifiable(path),
+       buildHexes = List.unmodifiable([path.last]),
+       destination = null,
+       destinationName = '(${path.last.col}, ${path.last.row})',
+       bypass = null,
+       gold = 0,
+       supply = 0;
+
+  /// A repair needs only the damaged endpoint, with no city anchor.
+  final String? destination;
+  MapHexCoordinate? get repair => destination == null ? path.last : null;
+  final int restoredCities;
   final String destinationName;
   final MapHexCoordinate? bypass;
   final int restoredUnits;
@@ -234,11 +250,13 @@ final class RoadConstructionJobView extends WorkerJobView {
     required super.remainingTurns,
     required super.totalTurns,
     this.destination,
+    this.repair = false,
     this.bypass,
     this.path = const [],
   });
 
   final String? destination;
+  final bool repair;
   final MapHexCoordinate? bypass;
   final List<MapHexCoordinate> path;
 }

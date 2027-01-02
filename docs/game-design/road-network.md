@@ -270,6 +270,41 @@ After closing the notification, open **Empire** > **Economy** and expand
 **Road network** to find any unrepaired segment. Repairing a road
 removes it from the list. New damage at that location can trigger another alert.
 
+### Planning repairs
+
+Choose **Plan repairs** from the damage alert or open **Road network**
+under **Empire** > **Economy**. The planner checks up to eight ready workers at a time,
+starting with those nearest the damage. Choose **Check more workers** to
+compare another group. You can also select a particular worker and open
+its road plans.
+
+| Priority | First choice | Tie breaker |
+| --- | --- | --- |
+| Army | Most land combat units back in supply | More city bonuses, then fewer turns |
+| Economy | Most cities regaining a connection bonus | More units resupplied, then fewer turns |
+| Speed | Fewest turns to completion | More units resupplied, then more city bonuses |
+
+Each estimate assumes current positions, blockades and road conditions.
+Pick a worker and location to preview the route on the map. Choose
+**Send worker** to start the order. The first step happens immediately. The worker
+travels one hex per turn and repairs the road on the turn after arrival.
+For example, a worker two steps away starts moving now, arrives next
+turn and finishes in two turns. A worker already there can **Repair road**
+immediately. A repair uses no improvement charge.
+
+The [planner](../../engine/crates/aonw_engine/src/worker/repair.rs)
+uses visible land and avoids occupied tiles, known foreign territory
+and visible enemy attack ranges. A worker cannot claim a site another
+crew has reserved. The search visits up to 8,192 tiles and compares up
+to 32 possible sites per worker. It offers up to eight routes, each
+with at most 1,200 coordinates including the start.
+
+The worker checks the route again as the map changes. If a step goes out
+of sight, becomes blocked or comes under threat, the worker stops and
+the owner sees the reason. Review the damage and choose a new route when
+it is safe. Cancel a job to take control of the worker without refunding
+movement already spent.
+
 ## Moving on a road
 
 A legal land step between two known operational road tiles or between a

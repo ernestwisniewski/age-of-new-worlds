@@ -2,6 +2,8 @@ mod automation;
 mod cancellation;
 mod model;
 mod planner_support;
+mod repair;
+pub use repair::RoadRepairPlan;
 mod road_execution;
 mod road_planning;
 mod rules;

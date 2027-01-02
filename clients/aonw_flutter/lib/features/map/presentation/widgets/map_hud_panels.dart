@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../design_system/aonw_tokens.dart';
@@ -33,12 +35,14 @@ import '../../../turns/read_model/pending_turn_actions_view.dart';
 import '../../../turns/read_model/recipient_turn_view.dart';
 import '../../../workers/read_model/worker_view.dart';
 import '../../application/game_session_state.dart';
+import '../../application/map_coordinator.dart' show WorkerRoadChoice;
 import '../../application/network_game_session_port.dart';
 import '../../read_model/map_scene.dart';
 import '../../read_model/map_view.dart';
 import '../../read_model/pending_action_view.dart';
 import '../../read_model/player_map_view.dart';
 import '../map_presentation_controller.dart';
+import 'map_repair_dialog.dart';
 
 part 'map_hud_activity.dart';
 part 'map_hud_content.dart';
@@ -46,6 +50,7 @@ part 'map_hud_empire.dart';
 part 'map_hud_empire_return.dart';
 part 'map_hud_fuel.dart';
 part 'map_hud_stability.dart';
+part 'map_hud_repairs.dart';
 
 // Keep the callback positional across dart2js and optimized dart2wasm.
 typedef MapOptionsBuilder =

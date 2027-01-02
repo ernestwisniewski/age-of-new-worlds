@@ -6,12 +6,14 @@ import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
+import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/production/presentation/production_overlay.dart';
 import 'package:aonw_flutter/features/settings/application/client_settings.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_controller.dart';
 import 'package:aonw_flutter/features/settings/presentation/client_settings_scope.dart';
 import 'package:aonw_flutter/features/turns/presentation/turn_banner.dart';
 import 'package:aonw_flutter/features/turns/read_model/pending_turn_actions_view.dart';
+import 'package:aonw_flutter/features/workers/application/worker_session_port.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
 import 'package:aonw_flutter/game/aonw_flame_game.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +24,7 @@ import '../../../../support/localized_test_app.dart';
 import '../../../../support/map_test_fixture.dart';
 
 part 'map_road_damage_navigation_checks.dart';
+part 'map_repair_checks.dart';
 
 const _cityId = 'preview-city';
 const _center = (col: 1, row: 1);
@@ -36,6 +39,7 @@ final _production = find.byKey(const ValueKey(('empire-production', _cityId)));
 
 void main() {
   _roadDamageNavigation();
+  _repairPlanner();
   for (final section in [_idle, _economy]) {
     group(section, () => _cityActions(section));
   }
@@ -304,6 +308,8 @@ final class _Harness {
     bool researchOnly = false,
     bool gamepad = true,
     List<RoadView> roads = const [],
+    _RepairWorkers? workers,
+    Locale locale = const Locale('en'),
   }) async {
     final scene = testMapScene(
       cols: 10,
@@ -311,6 +317,7 @@ final class _Harness {
       cities: [testCityView()],
       pendingAction: researchOnly ? const PendingResearchSelectionView() : null,
       roads: roads,
+      units: workers?.units ?? const [],
     );
     final session = FakeGameSession.success(
       scene,
@@ -331,6 +338,7 @@ final class _Harness {
     );
     final capabilities = testGameSessionCapabilities(
       session,
+      workers: workers,
       empire: FakeEmpireOverviewSession(
         player: scene.player,
         onInspect: (_) async => _idleOverview(),
@@ -362,14 +370,20 @@ final class _Harness {
       ClientSettingsScope(
         controller: settings,
         child: LocalizedTestApp(
+          locale: locale,
           home: MediaQuery(
-            data: const MediaQueryData(
-              size: Size(390, 844),
+            data: MediaQueryData(
+              textScaler: TextScaler.linear(
+                tester.platformDispatcher.textScaleFactor,
+              ),
+              size: const Size(390, 844),
               disableAnimations: true,
             ),
-            child: MapScreen(
-              controller: controller,
-              flameGameFactory: () => harness.game,
+            child: Scaffold(
+              body: MapScreen(
+                controller: controller,
+                flameGameFactory: () => harness.game,
+              ),
             ),
           ),
         ),

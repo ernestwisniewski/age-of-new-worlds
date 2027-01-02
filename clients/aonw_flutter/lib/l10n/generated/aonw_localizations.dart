@@ -2272,6 +2272,72 @@ abstract class AonwLocalizations {
   /// **'An amber break marks a damaged road. Send a worker there to repair it.'**
   String get roadDamageHint;
 
+  /// No description provided for @roadRepairFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan repairs'**
+  String get roadRepairFind;
+
+  /// No description provided for @roadRepairPriorityArmy.
+  ///
+  /// In en, this message translates to:
+  /// **'Army'**
+  String get roadRepairPriorityArmy;
+
+  /// No description provided for @roadRepairPriorityEconomy.
+  ///
+  /// In en, this message translates to:
+  /// **'Economy'**
+  String get roadRepairPriorityEconomy;
+
+  /// No description provided for @roadRepairUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No safe route to the damaged road. Check visibility and nearby enemies.'**
+  String get roadRepairUnavailable;
+
+  /// No description provided for @roadRepairActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Repairs in progress'**
+  String get roadRepairActive;
+
+  /// No description provided for @roadRepairStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair halted'**
+  String get roadRepairStopped;
+
+  /// No description provided for @roadRepairConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Send worker'**
+  String get roadRepairConfirm;
+
+  /// No description provided for @roadRepairSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'The worker moves one hex per turn and repairs the road on the turn after arrival. The order stops if the route becomes unsafe.'**
+  String get roadRepairSafety;
+
+  /// No description provided for @roadRepairCities.
+  ///
+  /// In en, this message translates to:
+  /// **'City bonuses restored'**
+  String get roadRepairCities;
+
+  /// No description provided for @roadRepairNow.
+  ///
+  /// In en, this message translates to:
+  /// **'This turn'**
+  String get roadRepairNow;
+
+  /// No description provided for @roadRepairAllAssigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Every damaged road already has a worker assigned.'**
+  String get roadRepairAllAssigned;
+
   /// No description provided for @pillageRoad.
   ///
   /// In en, this message translates to:

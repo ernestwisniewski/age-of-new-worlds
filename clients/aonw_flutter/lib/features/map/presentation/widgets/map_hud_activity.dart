@@ -32,6 +32,7 @@ extension _MapHudActivity on _MapHudPanelsState {
               ),
               child: ActivityNotificationHost(
                 roadDamageInbox: widget.controller.roadDamageInbox,
+                onPlanRepairs: _repairAction(locked, fromEmpire: false),
                 session:
                     widget.controller.clientSessionIdentity?.instance ??
                     widget.controller,

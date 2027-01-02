@@ -2,6 +2,76 @@ part of 'recipient_projection_cache_test.dart';
 
 void _registerRoadNetworkTests() {
   test(
+    'repair patches replace assignments and reject out-of-map suffixes atomically',
+    () {
+      const site = (col: 2, row: 0);
+      const origin = AonwCoordinate(col: 0, row: 0);
+      const middle = AonwCoordinate(col: 1, row: 0);
+      const end = AonwCoordinate(col: 2, row: 0);
+      const damage = AonwRoadView(
+        coordinate: end,
+        condition: AonwTransportCondition.pillaged,
+        ownedDamage: true,
+      );
+      final cache = _cache(_snapshot(units: const []));
+      AonwCommandResult patch(int revision, AonwPlayerUnitView worker) =>
+          _command(
+            stamp: _stamp(revision: revision, stateDigest: 'd' * 64),
+            patch: _patch(
+              fromRevision: revision - 1,
+              toRevision: revision,
+              turn: 1,
+              upsertedUnits: [worker],
+              upsertedRoads: const [damage],
+            ),
+          );
+      AonwPlayerUnitView active(List<AonwCoordinate> path) => _worker(
+        null,
+        job: AonwRoadConstructionJobView(
+          repair: true,
+          target: origin,
+          path: path,
+          remainingTurns: path.length,
+          totalTurns: path.length,
+        ),
+      );
+      final map = testMapScene().map;
+      final mapper = const PlayerMapViewMapper();
+      final initial = cache.apply(
+        patch(1, active(const [origin, middle, end])),
+      );
+      final assigned = mapper.fromWire(
+        initial,
+        map: map,
+        actorPlayerId: 'player-1',
+      );
+      expect(assigned.repairWorkers[site]?.id, 'crew');
+      expect(assigned.repairStops, isEmpty);
+      final invalid = active(const [
+        origin,
+        middle,
+        end,
+        AonwCoordinate(col: 3, row: 0),
+      ]);
+      expect(() => cache.apply(patch(2, invalid)), throwsFormatException);
+      expect(cache.snapshot, same(initial));
+      const stop = AonwBypassStop(
+        reason: AonwBypassStopReason.enemyRange,
+        endpoint: end,
+      );
+      final stopped = cache.apply(patch(2, _worker(null, repairStop: stop)));
+      final player = mapper.fromWire(
+        stopped,
+        map: map,
+        actorPlayerId: 'player-1',
+      );
+      expect(player.repairWorkers, isEmpty);
+      expect(player.repairStops[site]?.reason.name, 'enemyRange');
+      expect(player.units.single.bypassStop, isNull);
+    },
+  );
+
+  test(
     'private bypass alerts survive resync and invalid patches cannot replace them',
     () {
       final cache = _cache(_snapshot(units: const []));
@@ -128,16 +198,20 @@ void _registerRoadNetworkTests() {
   );
 }
 
-AonwPlayerUnitView _worker(int? endpoint) => AonwPlayerUnitView(
+AonwPlayerUnitView _worker(
+  int? endpoint, {
+  AonwWorkerJobView? job,
+  AonwBypassStop? repairStop,
+}) => AonwPlayerUnitView(
   id: 'crew',
   ownerPlayerId: 'player-1',
   kind: AonwUnitKind.worker,
   name: 'Worker',
   coordinate: const AonwCoordinate(col: 0, row: 0),
-  movementUnits: 8,
+  movementUnits: job == null ? 8 : 0,
   posture: AonwUnitPosture.active,
   workerBuildCharges: 2,
-  workerJob: null,
+  workerJob: job,
   workerAssignment: null,
   ownedDetails: AonwOwnedUnitDetails(
     canOfferCityFounding: false,
@@ -146,12 +220,13 @@ AonwPlayerUnitView _worker(int? endpoint) => AonwPlayerUnitView(
     army: const [],
     queuedPath: null,
     merchantTradeRoute: null,
-    workerJob: null,
+    workerJob: job,
     cityFoundingJob: null,
     workerAssignment: null,
     excavatingArtifactId: null,
     workerBuildCharges: 2,
     experiencePoints: 0,
+    repairStop: repairStop,
     bypassStop: endpoint == null
         ? null
         : AonwBypassStop(

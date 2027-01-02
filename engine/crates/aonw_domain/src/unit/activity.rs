@@ -56,6 +56,17 @@ pub enum WorkerJob {
         /// Original duration including any wait after exhausting movement.
         total_turns: u32,
     },
+    /// Travel to an owned damaged road, then repair it at settlement.
+    RoadRepair {
+        /// Worker's current coordinate.
+        target: HexCoord,
+        /// Approved suffix from the current position through the damage.
+        path: Box<[HexCoord]>,
+        /// Advances until repair, including the final settlement.
+        remaining_turns: u32,
+        /// Original number of advances approved.
+        total_turns: u32,
+    },
     /// Construction of a road segment.
     RoadConstruction {
         /// Target coordinate.
@@ -74,6 +85,7 @@ impl WorkerJob {
         match self {
             Self::FieldImprovement { target, .. }
             | Self::RoadPlan { target, .. }
+            | Self::RoadRepair { target, .. }
             | Self::RoadConstruction { target, .. } => *target,
         }
     }
@@ -87,6 +99,9 @@ impl WorkerJob {
             | Self::RoadPlan {
                 remaining_turns, ..
             }
+            | Self::RoadRepair {
+                remaining_turns, ..
+            }
             | Self::RoadConstruction {
                 remaining_turns, ..
             } => *remaining_turns,
@@ -98,6 +113,7 @@ impl WorkerJob {
         match self {
             Self::FieldImprovement { total_turns, .. }
             | Self::RoadPlan { total_turns, .. }
+            | Self::RoadRepair { total_turns, .. }
             | Self::RoadConstruction { total_turns, .. } => *total_turns,
         }
     }
@@ -113,6 +129,17 @@ impl WorkerJob {
             } => Self::FieldImprovement {
                 target: *target,
                 improvement: *improvement,
+                remaining_turns,
+                total_turns: *total_turns,
+            },
+            Self::RoadRepair {
+                target,
+                path,
+                total_turns,
+                ..
+            } => Self::RoadRepair {
+                target: *target,
+                path: path.clone(),
                 remaining_turns,
                 total_turns: *total_turns,
             },

@@ -61,6 +61,7 @@ fn contract() -> GameStateDto {
             road_action_spent: false,
             supply_return_stop: None,
             bypass_stop: None,
+            repair_stop: None,
             army: vec![ArmyTroopDto {
                 kind: TroopKindDto::Settler,
                 count: 2,
@@ -92,9 +93,8 @@ fn contract() -> GameStateDto {
                     remaining_turns: 1,
                     total_turns: 2,
                 }),
-                city_founding_job: None,
-                worker_assignment: None,
                 excavating_artifact_id: Some("artifact-1".to_owned()),
+                ..UnitActivityDto::default()
             },
             worker_build_charges: 4,
             hit_points: Some(7),

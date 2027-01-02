@@ -60,6 +60,7 @@ fn fixture() -> support::Fixture {
 
 fn road_command() -> ClientCommandDto {
     ClientCommandDto::BuildRoad {
+        repair: None,
         report_stop: false,
         bypass: None,
         expected_revision: 7,

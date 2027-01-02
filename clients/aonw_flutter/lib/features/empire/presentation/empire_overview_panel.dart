@@ -23,6 +23,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
     this.memory,
     this.onProduction,
     this.onRoad,
+    this.onPlanRepairs,
     this.onResearch,
     this.onContact,
     this.stabilityActions,
@@ -37,6 +38,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
   final ValueChanged<String> onCity;
   final ValueChanged<String>? onProduction;
   final ValueChanged<MapHexCoordinate>? onRoad;
+  final VoidCallback? onPlanRepairs;
   final VoidCallback? onResearch;
   final ValueChanged<String>? onContact;
   final EmpireStabilityActions? stabilityActions;
@@ -132,6 +134,7 @@ final class EmpireOverviewPanel extends StatelessWidget {
         onCity: onCity,
         onProduction: onProduction,
         onRoad: onRoad,
+        onPlanRepairs: onPlanRepairs,
         onResearch: onResearch,
         onContact: onContact,
         stabilityActions: stabilityActions,

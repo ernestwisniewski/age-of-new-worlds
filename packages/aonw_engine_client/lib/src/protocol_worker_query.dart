@@ -12,28 +12,16 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
     required this.roadBuildTurns,
     required this.roadRejectionCode,
     List<AonwRoadPlan> roadPlans = const [],
+    List<AonwRoadRepairPlan> repairPlans = const [],
     this.bypassReview,
     required this.automation,
-  }) : roadPlans = List.unmodifiable(roadPlans),
+  }) : repairPlans = List.unmodifiable(repairPlans),
+       roadPlans = List.unmodifiable(roadPlans),
        improvements = List.unmodifiable(improvements),
        blockedImprovements = List.unmodifiable(blockedImprovements);
 
   factory AonwWorkerOptionsResult.fromJson(Map<String, Object?> value) {
-    requireKeys(value, {
-      if (value.containsKey('roadPlans')) 'roadPlans',
-      if (value.containsKey('bypassReview')) 'bypassReview',
-      'type',
-      'stamp',
-      'unitId',
-      'coordinate',
-      'improvements',
-      'blockedImprovements',
-      'canAssign',
-      'canBuildRoad',
-      'roadBuildTurns',
-      'roadRejectionCode',
-      'automation',
-    }, 'worker options');
+    _workerKeys(value);
     final canBuild = readBool(value['canBuildRoad'], 'worker road option');
     final turns = value['roadBuildTurns'] == null
         ? null
@@ -50,6 +38,7 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: readString(value['unitId'], 'worker options unit id'),
       coordinate: coordinate,
+      repairPlans: _repairPlans(value, coordinate),
       roadPlans: plans,
       bypassReview: review,
       improvements: readList(
@@ -80,10 +69,30 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
   final bool canAssign;
   final bool canBuildRoad;
   final List<AonwRoadPlan> roadPlans;
+  final List<AonwRoadRepairPlan> repairPlans;
   final AonwBypassReview? bypassReview;
   final int? roadBuildTurns;
   final AonwCommandRejectionCode? roadRejectionCode;
   final AonwWorkerAutomationOption? automation;
+}
+
+void _workerKeys(Map<String, Object?> value) {
+  requireKeys(value, {
+    if (value.containsKey('repairPlans')) 'repairPlans',
+    if (value.containsKey('roadPlans')) 'roadPlans',
+    if (value.containsKey('bypassReview')) 'bypassReview',
+    'type',
+    'stamp',
+    'unitId',
+    'coordinate',
+    'improvements',
+    'blockedImprovements',
+    'canAssign',
+    'canBuildRoad',
+    'roadBuildTurns',
+    'roadRejectionCode',
+    'automation',
+  }, 'worker options');
 }
 
 AonwCommandRejectionCode? _roadRejection(Object? raw) {

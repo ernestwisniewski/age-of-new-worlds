@@ -1,13 +1,13 @@
 use aonw_contracts::client::ClientCommandDto;
 use aonw_domain::HexCoord;
 use aonw_engine::{
-    AssignWorkerToHexCommand, AutomateWorkerCommand, BuildRoadCommand,
-    CancelResearchSelectionCommand, CancelWorkerAssignmentCommand, CancelWorkerJobCommand,
-    ConfirmWorkerImprovementCommand, FoundCityCommand, PlayerCommand, RushProductionCommand,
-    SelectCityExpansionHexCommand, SelectTechnologyCommand, SelectWorkerImprovementCommand,
-    SetCitySpecializationCommand, StartArtifactExcavationCommand, StartBuildingCommand,
-    StartCityProjectCommand, StartUnitProductionCommand, StartWonderCommand,
-    StoreArtifactInCityCommand, ToggleWorkedHexCommand, TradeArtifactCommand,
+    AssignWorkerToHexCommand, AutomateWorkerCommand, CancelResearchSelectionCommand,
+    CancelWorkerAssignmentCommand, CancelWorkerJobCommand, ConfirmWorkerImprovementCommand,
+    FoundCityCommand, PlayerCommand, RushProductionCommand, SelectCityExpansionHexCommand,
+    SelectTechnologyCommand, SelectWorkerImprovementCommand, SetCitySpecializationCommand,
+    StartArtifactExcavationCommand, StartBuildingCommand, StartCityProjectCommand,
+    StartUnitProductionCommand, StartWonderCommand, StoreArtifactInCityCommand,
+    ToggleWorkedHexCommand, TradeArtifactCommand,
 };
 
 use super::{PlayerCommandMappingError, value};
@@ -246,34 +246,19 @@ pub(super) fn decode<R>(
             destination,
             bypass,
             report_stop,
+            repair,
         } => {
             let unit = value::unit_id(unit_id)?;
-            let city = destination.map(value::city_id).transpose()?;
-            Ok(apply(PlayerCommand::BuildRoad(match (&city, bypass) {
-                (Some(city), Some(site)) if site.col >= 0 && site.row >= 0 => {
-                    let order = BuildRoadCommand::bypass(
-                        expected_revision,
-                        &unit,
-                        city,
-                        HexCoord::new(site.col, site.row),
-                    );
-                    if report_stop {
-                        order.with_stop_report()
-                    } else {
-                        order
-                    }
-                }
-                (Some(city), None) if !report_stop => {
-                    BuildRoadCommand::to_city(expected_revision, &unit, city)
-                }
-                (None, None) if !report_stop => BuildRoadCommand::new(expected_revision, &unit),
-                _ => {
-                    return Err(PlayerCommandMappingError::new(
-                        "invalid_road_bypass",
-                        "road bypass requires a destination and a valid site",
-                    ));
-                }
-            })))
+            let order = super::RoadDestination::decode(
+                destination.map(value::city_id).transpose()?,
+                bypass,
+                report_stop,
+                repair,
+            )
+            .map_err(|error| PlayerCommandMappingError::new("invalid_road_bypass", error))?;
+            Ok(apply(PlayerCommand::BuildRoad(
+                super::RoadDestination::command(order.as_ref(), expected_revision, &unit),
+            )))
         }
         ClientCommandDto::AutomateWorker {
             expected_revision,

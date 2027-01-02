@@ -44,7 +44,7 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
           plan.destinationName
         else
           copy.roadTarget(plan),
-        l10n.turnCountLabel(plan.turns),
+        copy.roadTime(plan),
       ].join(' · '),
       onPressed: _acceptsInput
           ? () => onAction(

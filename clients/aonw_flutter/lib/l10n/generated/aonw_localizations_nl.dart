@@ -1890,6 +1890,42 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'Een oranje onderbreking markeert een beschadigde weg. Stuur er een arbeider heen om de weg te repareren.';
 
   @override
+  String get roadRepairFind => 'Reparaties plannen';
+
+  @override
+  String get roadRepairPriorityArmy => 'Leger';
+
+  @override
+  String get roadRepairPriorityEconomy => 'Economie';
+
+  @override
+  String get roadRepairUnavailable =>
+      'Geen veilige route naar de beschadigde weg. Controleer het zicht en vijanden in de buurt.';
+
+  @override
+  String get roadRepairActive => 'Lopende reparaties';
+
+  @override
+  String get roadRepairStopped => 'Reparatie onderbroken';
+
+  @override
+  String get roadRepairConfirm => 'Arbeider sturen';
+
+  @override
+  String get roadRepairSafety =>
+      'De arbeider verplaatst zich één vak per beurt en repareert de weg in de beurt na aankomst. Bij gevaar stopt de opdracht.';
+
+  @override
+  String get roadRepairCities => 'Herstelde stadsbonussen';
+
+  @override
+  String get roadRepairNow => 'Deze beurt';
+
+  @override
+  String get roadRepairAllAssigned =>
+      'Aan elke beschadigde weg is al een arbeider toegewezen.';
+
+  @override
   String get pillageRoad => 'Weg plunderen';
 
   @override

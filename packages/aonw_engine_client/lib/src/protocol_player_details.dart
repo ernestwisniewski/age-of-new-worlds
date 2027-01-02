@@ -165,6 +165,7 @@ sealed class AonwWorkerJobView {
     final value = readObject(source, 'worker job view');
     return switch (value['type']) {
       'fieldImprovement' => AonwFieldImprovementJobView.fromJson(value),
+      'roadRepair' => _repairJob(value),
       'roadConstruction' => AonwRoadConstructionJobView.fromJson(value),
       final Object? type => throw FormatException('Unknown worker job $type.'),
     };
@@ -208,11 +209,13 @@ final class AonwRoadConstructionJobView extends AonwWorkerJobView {
     required super.remainingTurns,
     required super.totalTurns,
     this.destination,
+    this.repair = false,
     this.bypass,
     this.path = const [],
   });
 
   final String? destination;
+  final bool repair;
   final AonwCoordinate? bypass;
   final List<AonwCoordinate> path;
 

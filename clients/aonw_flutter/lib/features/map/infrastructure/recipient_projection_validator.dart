@@ -135,15 +135,30 @@ final class RecipientProjectionValidator {
     }
     final job = unit.workerJob;
     if (job != null) requireCoordinate(job.target, 'worker job');
-    final stop = unit.ownedDetails?.bypassStop;
+    if (job is AonwRoadConstructionJobView && job.repair) {
+      // Validate before committing a patch, including steps beyond the next turn.
+      for (final step in job.path) {
+        requireCoordinate(step, 'repair route');
+      }
+    }
+    _validateRoadStop(unit);
+  }
+
+  void _validateRoadStop(AonwPlayerUnitView unit) {
+    final repair = unit.ownedDetails?.repairStop;
+    final bypass = unit.ownedDetails?.bypassStop;
+    if (repair != null && bypass != null) {
+      throw const FormatException('Conflicting road interruptions.');
+    }
+    final stop = repair ?? bypass;
     if (stop == null) return;
     if (unit.kind != AonwUnitKind.worker ||
         unit.posture != AonwUnitPosture.active ||
-        assignment != null ||
-        job != null) {
-      throw const FormatException('Invalid bypass interruption.');
+        unit.workerAssignment != null ||
+        unit.workerJob != null) {
+      throw const FormatException('Invalid road interruption.');
     }
-    requireCoordinate(stop.endpoint, 'bypass endpoint');
+    requireCoordinate(stop.endpoint, 'interrupted road endpoint');
   }
 
   void _validateCities(

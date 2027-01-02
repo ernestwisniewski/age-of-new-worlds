@@ -148,3 +148,59 @@ fn reject_malformed_bypass_reports_wrong_workers_and_invalid_sites() {
     save.units[1].bypass_stop.as_mut().unwrap().endpoint.row = 5;
     assert!(decode_game_state(save).is_err());
 }
+
+#[test]
+fn repair_orders_preserve_the_remaining_route_and_reject_corrupt_progress() {
+    use aonw_contracts::{CoordinateDto, WorkerJobDto};
+    let mut save = guard();
+    let worker = &mut save.units[1];
+    worker.kind = UnitKindDto::Worker;
+    worker.movement_units = 0;
+    let start = CoordinateDto { col: 1, row: 1 };
+    let next = CoordinateDto { col: 2, row: 1 };
+    worker.activity.worker_job = Some(WorkerJobDto::RoadRepair {
+        target: start,
+        path: vec![start, next],
+        remaining_turns: 2,
+        total_turns: 3,
+    });
+    let wire = save.to_json().unwrap();
+    let parsed = GameStateDto::from_json(&wire, wire.len()).unwrap();
+    let state = decode_game_state(parsed).unwrap();
+    assert_eq!(encode_game_state(&state), save);
+    for (field, invalid) in [
+        ("path", json!([next, start])),
+        ("path", json!([start, start])),
+        ("path", json!([start, CoordinateDto { col: 4, row: 4 }])),
+        ("remainingTurns", json!(1)),
+        ("totalTurns", json!(1)),
+    ] {
+        let mut bad = save.clone();
+        let mut job = serde_json::to_value(&bad.units[1].activity.worker_job).unwrap();
+        job[field] = invalid;
+        bad.units[1].activity.worker_job = serde_json::from_value(job).unwrap();
+        assert!(decode_game_state(bad).is_err());
+    }
+}
+
+#[test]
+fn repair_stops_remain_distinct_from_bypasses_and_forbid_anchor_loss() {
+    use aonw_domain::BypassStopReason;
+    let mut save = guard();
+    save.units[1].kind = UnitKindDto::Worker;
+    assert!(!save.to_json().unwrap().contains("repairStop"));
+    let mut unit = serde_json::to_value(&save.units[1]).unwrap();
+    unit["repairStop"] = json!({"reason":"occupied","endpoint":{"col":3,"row":2}});
+    save.units[1] = serde_json::from_value(unit.clone()).unwrap();
+    let restored = decode_game_state(save.clone()).unwrap();
+    assert_eq!(
+        restored.units()[1].repair_stop().unwrap().reason,
+        BypassStopReason::Occupied
+    );
+    assert_eq!(encode_game_state(&restored), save);
+    assert!(restored.units()[1].bypass_stop().is_none());
+    save.units[1].bypass_stop = save.units[1].repair_stop;
+    assert!(decode_game_state(save).is_err());
+    unit["repairStop"]["reason"] = json!("anchorLost");
+    assert!(serde_json::from_value::<UnitDto>(unit).is_err());
+}
