@@ -268,11 +268,15 @@ final class FieldImprovementView {
     required this.coordinate,
     required this.improvement,
     this.eraColumn = 0,
+    this.ownedByRecipient = false,
+    this.pillaged = false,
   });
 
   final MapHexCoordinate coordinate;
   final FieldImprovementKind improvement;
   final int eraColumn;
+  final bool ownedByRecipient;
+  final bool pillaged;
 }
 
 enum RoadNetworkStatusView { connected, blockaded, isolated }

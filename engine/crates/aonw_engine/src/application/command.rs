@@ -114,6 +114,10 @@ pub enum PlayerCommand<'command> {
     PillageRoad(UnitActionCommand<'command>),
     /// Restore the builder's damaged road under a ready worker.
     RepairRoad(UnitActionCommand<'command>),
+    /// Pillages an operational enemy farm or extraction site under the unit.
+    PillageImprovement(UnitActionCommand<'command>),
+    /// Restores an owned farm or extraction site under the worker.
+    RepairImprovement(UnitActionCommand<'command>),
     /// Completes one sequential participant turn.
     EndTurn(TurnCommand<'command>),
     /// Marks one simultaneous participant ready and finalizes when scope completes.
@@ -156,6 +160,9 @@ impl GameEngine {
             ));
         }
         let map = context.map();
+        let unit_action = |state, command, kind| {
+            apply_canonical_unit_action(state, context, command, kind, map_hash, ruleset_hash)
+        };
         match command {
             PlayerCommand::DeclareWar(command) => {
                 let mutation = crate::diplomacy::apply_declare_war(&state, context, command);
@@ -346,46 +353,31 @@ impl GameEngine {
                 map_hash,
                 ruleset_hash,
             ),
-            PlayerCommand::CancelUnitAction(command) => apply_canonical_unit_action(
+            PlayerCommand::CancelUnitAction(command) => {
+                unit_action(state, command, UnitActionKind::Cancel)
+            }
+            PlayerCommand::SkipUnitTurn(command) => {
+                unit_action(state, command, UnitActionKind::Skip)
+            }
+            PlayerCommand::FortifyUnit(command) => {
+                unit_action(state, command, UnitActionKind::Fortify)
+            }
+            PlayerCommand::PillageRoad(command) => unit_action(
                 state,
-                context,
-                command,
-                UnitActionKind::Cancel,
-                map_hash,
-                ruleset_hash,
-            ),
-            PlayerCommand::SkipUnitTurn(command) => apply_canonical_unit_action(
-                state,
-                context,
-                command,
-                UnitActionKind::Skip,
-                map_hash,
-                ruleset_hash,
-            ),
-            PlayerCommand::FortifyUnit(command) => apply_canonical_unit_action(
-                state,
-                context,
-                command,
-                UnitActionKind::Fortify,
-                map_hash,
-                ruleset_hash,
-            ),
-            PlayerCommand::PillageRoad(command) => apply_canonical_unit_action(
-                state,
-                context,
                 command,
                 UnitActionKind::Road(TransportCondition::Pillaged),
-                map_hash,
-                ruleset_hash,
             ),
-            PlayerCommand::RepairRoad(command) => apply_canonical_unit_action(
+            PlayerCommand::RepairRoad(command) => unit_action(
                 state,
-                context,
                 command,
                 UnitActionKind::Road(TransportCondition::Operational),
-                map_hash,
-                ruleset_hash,
             ),
+            PlayerCommand::PillageImprovement(command) => {
+                unit_action(state, command, UnitActionKind::PillageImprovement)
+            }
+            PlayerCommand::RepairImprovement(command) => {
+                unit_action(state, command, UnitActionKind::RepairImprovement)
+            }
             PlayerCommand::EndTurn(command) => {
                 crate::turn_kernel::apply_end_turn(state, context, command, map_hash, ruleset_hash)
             }

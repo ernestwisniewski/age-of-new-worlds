@@ -1,1 +1,1 @@
-{"apiVersion":71,"request":{"type":"advanceAiTurn","actorPlayerId":"player-2","commandBudget":64,"runtimeProfile":"batterySaver"}}
+{"apiVersion":72,"request":{"type":"advanceAiTurn","actorPlayerId":"player-2","commandBudget":64,"runtimeProfile":"batterySaver"}}

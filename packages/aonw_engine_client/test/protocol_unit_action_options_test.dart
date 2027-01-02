@@ -6,12 +6,14 @@ import 'package:test/test.dart';
 
 part 'protocol_army_supply_cases.dart';
 part 'protocol_army_supply_map_cases.dart';
+part 'protocol_improvement_action_cases.dart';
 part 'protocol_road_action_cases.dart';
 part 'protocol_unit_order_facts_cases.dart';
 
 void main() {
   _armySupplyCases();
   _armySupplyMapCases();
+  _improvementActionCases();
   _roadActionCases();
   _unitOrderFactsCases();
   test('selected unit query keeps API, revision and unit identity', () {

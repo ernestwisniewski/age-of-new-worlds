@@ -40,6 +40,7 @@ part 'protocol_worker_query.dart';
 part 'protocol_road_plan.dart';
 part 'protocol_road_repair.dart';
 part 'protocol_unit_action_query.dart';
+part 'protocol_improvement_impact.dart';
 part 'protocol_army_supply.dart';
 part 'protocol_army_supply_map.dart';
 part 'protocol_unit_order_facts.dart';

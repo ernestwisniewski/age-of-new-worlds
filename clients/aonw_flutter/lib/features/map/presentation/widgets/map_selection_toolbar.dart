@@ -195,9 +195,7 @@ extension _MapSelectionToolbar on _MapSelectionPanel {
           ),
         ],
       _attackActions(context),
-      if (_unitOptions(unit!, player, interaction)?.roadAction
-          case final action? when !readOnly)
-        [_roadButton(context.aonwL10n, action)],
+      if (!readOnly) _infrastructureActions(context),
       _workerActions(context),
       _artifactActions(context),
     ] else if (interaction.worker?.options?.bypassReview != null)

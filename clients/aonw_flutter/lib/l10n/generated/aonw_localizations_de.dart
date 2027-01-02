@@ -1944,6 +1944,38 @@ class AonwLocalizationsDe extends AonwLocalizations {
       'Jeder beschädigten Straße ist bereits ein Arbeiter zugewiesen.';
 
   @override
+  String get pillageImprovement => 'Ausbau plündern';
+
+  @override
+  String get repairImprovement => 'Ausbau reparieren';
+
+  @override
+  String get pillageImprovementEffect =>
+      'Bis zur Reparatur verliert das Feld seinen Bonus. Eine laufende Förderung endet. Der Verlust der Stadt hängt von der Nutzung des Feldes ab.';
+
+  @override
+  String get repairImprovementEffect =>
+      'Der Feldbonus wird ohne Verbrauch einer Bauladung wiederhergestellt. Der Gewinn der Stadt hängt von der Nutzung des Feldes ab.';
+
+  @override
+  String improvementPerTurn(String resource) {
+    return '$resource pro Runde';
+  }
+
+  @override
+  String get pillagedImprovement =>
+      'Geplündert. Der Feldbonus kehrt zurück, sobald ein Arbeiter den Ausbau repariert.';
+
+  @override
+  String improvementDamageCount(int count) {
+    return 'Beschädigte Ausbauten · $count';
+  }
+
+  @override
+  String get improvementDamageHint =>
+      'Schicke einen Arbeiter zur Reparatur auf das Feld.';
+
+  @override
   String get pillageRoad => 'Straße plündern';
 
   @override

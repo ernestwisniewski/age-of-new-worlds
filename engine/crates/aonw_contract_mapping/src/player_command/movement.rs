@@ -160,6 +160,20 @@ pub(super) fn decode_unit_action<R>(
             unit = value::unit_id(unit_id)?;
             PlayerCommand::RepairRoad(UnitActionCommand::new(expected_revision, &unit))
         }
+        ClientCommandDto::PillageImprovement {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::PillageImprovement(UnitActionCommand::new(expected_revision, &unit))
+        }
+        ClientCommandDto::RepairImprovement {
+            expected_revision,
+            unit_id,
+        } => {
+            unit = value::unit_id(unit_id)?;
+            PlayerCommand::RepairImprovement(UnitActionCommand::new(expected_revision, &unit))
+        }
         _ => unreachable!("unit action decoder receives only routine unit commands"),
     };
     Ok(apply(action))

@@ -13,7 +13,7 @@ fn options(runtime: &mut LocalRuntime, revision: u64) -> aonw_engine::UnitAction
         panic!("routine options result")
     };
     assert_eq!(stamp.revision.get(), revision);
-    options
+    *options
 }
 
 #[test]

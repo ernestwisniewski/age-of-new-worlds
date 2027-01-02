@@ -336,6 +336,20 @@ pub(super) fn command_shapes() -> Vec<(&'static str, ClientCommandDto)> {
             },
         ),
         (
+            "pillageImprovement",
+            ClientCommandDto::PillageImprovement {
+                expected_revision: revision,
+                unit_id: unit_id(),
+            },
+        ),
+        (
+            "repairImprovement",
+            ClientCommandDto::RepairImprovement {
+                expected_revision: revision,
+                unit_id: unit_id(),
+            },
+        ),
+        (
             "fortifyUnit",
             ClientCommandDto::FortifyUnit {
                 expected_revision: revision,

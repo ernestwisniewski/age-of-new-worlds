@@ -26,6 +26,7 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
     this.canPillageRoad = false,
     this.canRepairRoad = false,
     this.roadImpact,
+    this.improvementImpact,
     this.supply,
     this.supplyMap,
   });
@@ -42,6 +43,9 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
       canPillageRoad: readBool(value['canPillageRoad'], 'road pillage'),
       canRepairRoad: readBool(value['canRepairRoad'], 'road repair'),
       roadImpact: _readRoadImpact(value),
+      improvementImpact: value.containsKey('improvementImpact')
+          ? AonwImprovementImpact.fromJson(value['improvementImpact'])
+          : null,
       canSkip: readBool(value['canSkip'], 'skip availability'),
       canCancel: readBool(value['canCancel'], 'cancellation availability'),
       canHeal: readBool(value['canHeal'], 'unit healing capability'),
@@ -90,6 +94,9 @@ final class AonwUnitActionOptionsResult extends AonwQueryResult {
 
   /// Visible potential losses for pillage, exact gains for repair.
   final ({int cities, int units})? roadImpact;
+  final AonwImprovementImpact? improvementImpact;
+  bool get canPillageImprovement => improvementImpact?.repair == false;
+  bool get canRepairImprovement => improvementImpact?.repair == true;
   final bool canSkip;
   final bool canCancel;
   final bool canHeal;
@@ -118,6 +125,7 @@ int _validateOptionsAndReadScale(Map<String, Object?> value) {
     ..._unitActionOptionFields,
     if (value['canPillageRoad'] == true || value['canRepairRoad'] == true)
       'roadImpact',
+    if (value.containsKey('improvementImpact')) 'improvementImpact',
     if (value.containsKey('supply')) ...{'supply', 'supplyMap'},
   }, 'unit action options');
   final scale = readUnsigned(value['movementUnitsPerPoint'], 'movement scale');

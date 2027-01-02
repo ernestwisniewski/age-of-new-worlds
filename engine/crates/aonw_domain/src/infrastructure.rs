@@ -3,12 +3,30 @@ use crate::{
     TransportNetwork,
 };
 
+impl FieldImprovementKind {
+    /// Farms and land-based extraction sites subject to wartime damage.
+    #[must_use]
+    pub const fn can_be_pillaged(self) -> bool {
+        matches!(
+            self,
+            Self::Farm
+                | Self::RiverFarm
+                | Self::Mine
+                | Self::CoalShaft
+                | Self::OilWell
+                | Self::BauxiteMine
+                | Self::UraniumMine
+        )
+    }
+}
+
 /// One economic field improvement occupying a map coordinate.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct FieldImprovement {
     coordinate: HexCoord,
     kind: FieldImprovementKind,
     built_by_city_id: Option<CityId>,
+    pillaged: bool,
 }
 
 impl FieldImprovement {
@@ -23,6 +41,7 @@ impl FieldImprovement {
             coordinate,
             kind,
             built_by_city_id,
+            pillaged: false,
         }
     }
 
@@ -43,6 +62,25 @@ impl FieldImprovement {
     pub const fn built_by_city_id(&self) -> Option<&CityId> {
         self.built_by_city_id.as_ref()
     }
+
+    /// Restores the persisted damage flag without changing the construction credit.
+    #[must_use]
+    pub const fn with_pillaged(mut self, pillaged: bool) -> Self {
+        self.pillaged = pillaged;
+        self
+    }
+
+    /// A damaged site occupies its tile until repaired.
+    #[must_use]
+    pub const fn is_pillaged(&self) -> bool {
+        self.pillaged
+    }
+
+    /// Only operational improvements can contribute output and extraction.
+    #[must_use]
+    pub const fn is_operational(&self) -> bool {
+        !self.pillaged
+    }
 }
 
 /// Complete economic and transport infrastructure state.
@@ -57,12 +95,20 @@ impl InfrastructureState {
     ///
     /// # Errors
     ///
-    /// Returns the duplicated field-improvement coordinate.
+    /// Returns the coordinate of a duplicate or an unsupported damaged site.
     pub fn try_new(
         field_improvements: impl IntoIterator<Item = FieldImprovement>,
         transport_network: TransportNetwork,
     ) -> Result<Self, InfrastructureStateBuildError> {
         let mut field_improvements = field_improvements.into_iter().collect::<Vec<_>>();
+        if let Some(invalid) = field_improvements
+            .iter()
+            .find(|site| site.is_pillaged() && !site.kind().can_be_pillaged())
+        {
+            return Err(InfrastructureStateBuildError::InvalidDamage(
+                invalid.coordinate(),
+            ));
+        }
         if !field_improvements
             .windows(2)
             .all(|pair| pair[0].coordinate() <= pair[1].coordinate())
@@ -111,6 +157,25 @@ impl InfrastructureState {
     #[must_use]
     pub const fn transport_network(&self) -> &TransportNetwork {
         &self.transport_network
+    }
+
+    pub(crate) fn set_improvement_damage(
+        &mut self,
+        coordinate: HexCoord,
+        pillaged: bool,
+    ) -> Result<(), crate::GameStateBuildError> {
+        let index = self
+            .field_improvements
+            .binary_search_by_key(&coordinate, FieldImprovement::coordinate)
+            .map_err(|_| crate::GameStateBuildError::ImprovementUnavailable(coordinate))?;
+        let field = &mut self.field_improvements[index];
+        if !field.kind().can_be_pillaged() || field.pillaged == pillaged {
+            return Err(crate::GameStateBuildError::ImprovementUnavailable(
+                coordinate,
+            ));
+        }
+        field.pillaged = pillaged;
+        Ok(())
     }
 
     /// Update the condition of an existing segment, preserving its builder.
@@ -183,6 +248,8 @@ impl InfrastructureState {
 /// Structural infrastructure-state validation failure.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum InfrastructureStateBuildError {
+    /// A site outside the damage rules was marked as pillaged.
+    InvalidDamage(HexCoord),
     /// More than one field improvement occupies a coordinate.
     DuplicateFieldImprovement(HexCoord),
 }
@@ -190,6 +257,12 @@ pub enum InfrastructureStateBuildError {
 impl core::fmt::Display for InfrastructureStateBuildError {
     fn fmt(&self, formatter: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
+            Self::InvalidDamage(coordinate) => write!(
+                formatter,
+                "unsupported field damage at ({}, {})",
+                coordinate.col(),
+                coordinate.row()
+            ),
             Self::DuplicateFieldImprovement(coordinate) => write!(
                 formatter,
                 "duplicate field improvement at ({}, {})",

@@ -98,7 +98,11 @@ extension _MapHudEmpire on _MapHudPanelsState {
     final blockade =
         player.fog.visibilityAt(hex) == MapFogVisibilityView.visible &&
         player.roadAt(hex)?.network == RoadNetworkStatusView.blockaded;
-    if (!blockade && !player.damagedRoads.contains(hex)) return;
+    if (!blockade &&
+        !player.damagedRoads.contains(hex) &&
+        !player.damagedImprovements.containsKey(hex)) {
+      return;
+    }
     _setEmpireOpen(false);
     widget.onFocus(hex);
   }

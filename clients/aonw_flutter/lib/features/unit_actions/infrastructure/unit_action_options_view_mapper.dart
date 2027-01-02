@@ -1,5 +1,6 @@
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 
+import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/odd_q_neighbors.dart';
 import '../../map/read_model/player_map_view.dart';
@@ -36,6 +37,7 @@ final class UnitActionOptionsViewMapper {
       canHeal: wire.canHeal,
       roadAction: _roadAction(wire, unit, expectedPlayer),
       roadImpact: wire.roadImpact,
+      improvementImpact: _improvementImpact(wire, unit, expectedPlayer),
       supply: _supply(wire.supply, unit, map),
       supplyMap: _ArmySupplyMapMapper(expectedPlayer, map).fromWire(wire, unit),
       hitPoints: wire.hitPoints,
@@ -63,6 +65,52 @@ final class UnitActionOptionsViewMapper {
         map: map,
         player: expectedPlayer,
       ),
+    );
+  }
+
+  static ImprovementImpactView? _improvementImpact(
+    AonwUnitActionOptionsResult wire,
+    VisibleUnitView unit,
+    PlayerMapView player,
+  ) {
+    final impact = wire.improvementImpact;
+    if (impact == null) return null;
+    final site = player.fieldImprovementAt(unit.coordinate);
+    if (site == null ||
+        player.fog.visibilityAt(unit.coordinate) !=
+            MapFogVisibilityView.visible ||
+        wire.movementUnits == 0 ||
+        impact.repair != (unit.kind == VisibleUnitKind.worker) ||
+        site.ownedByRecipient != impact.repair ||
+        site.pillaged != impact.repair ||
+        site.improvement.name != impact.improvement.name) {
+      throw const FormatException(
+        'Improvement action conflicts with the recipient.',
+      );
+    }
+    return _mapImpact(impact, site);
+  }
+
+  static ImprovementImpactView _mapImpact(
+    AonwImprovementImpact impact,
+    FieldImprovementView site,
+  ) {
+    final yields = impact.yields;
+    return ImprovementImpactView(
+      action: impact.repair
+          ? UnitActionKindView.repairImprovement
+          : UnitActionKindView.pillageImprovement,
+      improvement: site.improvement,
+      yields: YieldValueView(
+        food: yields.food,
+        production: yields.production,
+        gold: yields.gold,
+        defense: yields.defense,
+      ),
+      resource: impact.resource == null
+          ? null
+          : MapResource.values.byName(impact.resource!.name),
+      amountPerTurn: impact.amountPerTurn,
     );
   }
 

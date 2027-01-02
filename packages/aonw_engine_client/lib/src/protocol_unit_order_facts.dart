@@ -43,18 +43,20 @@ final class AonwQueuedUnitMove {
   final int? futureTurns;
 }
 
-void _validateRoadAction(AonwUnitActionOptionsResult value) {
-  if ((value.canPillageRoad || value.canRepairRoad) &&
-      (value.canPillageRoad == value.canRepairRoad ||
+void _validateInfrastructureAction(AonwUnitActionOptionsResult value) {
+  final pillage = value.canPillageRoad || value.canPillageImprovement;
+  final repair = value.canRepairRoad || value.canRepairImprovement;
+  if ((pillage || repair) &&
+      (pillage == repair ||
           value.movementUnits == 0 ||
           value.hasCancelableOrder ||
           _orderLifecycleBlockers.contains(value.cancelRejectionCode))) {
-    throw const FormatException('Inconsistent AoNW road action.');
+    throw const FormatException('Inconsistent AoNW infrastructure action.');
   }
 }
 
 void _validateUnitOrderFacts(AonwUnitActionOptionsResult value) {
-  _validateRoadAction(value);
+  _validateInfrastructureAction(value);
   final generic = value.cancelRejectionCode;
   final job = value.workerJobCancelRejectionCode;
   final assignment = value.workerAssignmentCancelRejectionCode;

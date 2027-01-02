@@ -1926,6 +1926,38 @@ class AonwLocalizationsNl extends AonwLocalizations {
       'Aan elke beschadigde weg is al een arbeider toegewezen.';
 
   @override
+  String get pillageImprovement => 'Verbetering plunderen';
+
+  @override
+  String get repairImprovement => 'Verbetering herstellen';
+
+  @override
+  String get pillageImprovementEffect =>
+      'Tot het herstel verliest het vak zijn bonus en stopt eventuele winning. Het verlies van de stad hangt af van het gebruik van dit vak.';
+
+  @override
+  String get repairImprovementEffect =>
+      'Herstel de bonus zonder een bouwlading te gebruiken. De winst van de stad hangt af van het gebruik van dit vak.';
+
+  @override
+  String improvementPerTurn(String resource) {
+    return '$resource per beurt';
+  }
+
+  @override
+  String get pillagedImprovement =>
+      'Geplunderd. De bonus keert terug zodra een arbeider de verbetering herstelt.';
+
+  @override
+  String improvementDamageCount(int count) {
+    return 'Beschadigde verbeteringen · $count';
+  }
+
+  @override
+  String get improvementDamageHint =>
+      'Stuur een arbeider naar het vak om de schade te herstellen.';
+
+  @override
   String get pillageRoad => 'Weg plunderen';
 
   @override

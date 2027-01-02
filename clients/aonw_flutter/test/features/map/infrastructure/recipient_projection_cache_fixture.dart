@@ -181,6 +181,7 @@ AonwPlayerViewPatch _patch({
   AonwCityFoundingDraft? cityFoundingDraft,
   List<AonwPlayerUnitView> upsertedUnits = const [],
   List<AonwPlayerCityView> upsertedCities = const [],
+  List<AonwFieldImprovementView> upsertedFieldImprovements = const [],
   List<AonwRoadView> upsertedRoads = const [],
   List<String> removedUnitIds = const [],
 }) => AonwPlayerViewPatch(
@@ -200,7 +201,7 @@ AonwPlayerViewPatch _patch({
   removedCityIds: const [],
   upsertedArtifacts: const [],
   removedArtifactIds: const [],
-  upsertedFieldImprovements: const [],
+  upsertedFieldImprovements: upsertedFieldImprovements,
   removedFieldImprovementCoordinates: const [],
   upsertedRoads: upsertedRoads,
   removedRoadCoordinates: const [],

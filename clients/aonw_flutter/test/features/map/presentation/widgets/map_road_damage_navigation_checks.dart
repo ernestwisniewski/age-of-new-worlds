@@ -2,6 +2,44 @@ part of 'map_empire_city_test.dart';
 
 void _roadDamageNavigation() {
   const hex = (col: 7, row: 3);
+  testWidgets('a damaged mine remains reachable in Economy after dismissal', (
+    tester,
+  ) async {
+    final h = await _Harness.mount(
+      tester,
+      manual: true,
+      fields: const [
+        FieldImprovementView(
+          coordinate: hex,
+          improvement: FieldImprovementKind.mine,
+          pillaged: true,
+          ownedByRecipient: true,
+        ),
+      ],
+    );
+    final banner = tester.widget<TurnBanner>(find.byType(TurnBanner));
+    await tester.pump(banner.duration);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('improvement-damage-dismiss')));
+    await tester.pumpAndSettle();
+    final target = find.byKey(
+      const ValueKey(('improvement-damage-focus', hex)),
+    );
+    await h.openCities(tester, _economy, target);
+    await tester.ensureVisible(target);
+    await tester.pumpAndSettle();
+    await tester.tap(target);
+    await tester.pumpAndSettle();
+    expect(h.ready.empireOverview, isNull);
+    final camera = h.game.mapCamera;
+    final viewport = camera.debugTransform!.viewport;
+    expect(
+      camera.hexAtScreen((x: viewport.width / 2, y: viewport.height / 2)),
+      hex,
+    );
+    h.expectNoCommands();
+  });
+
   const roads = [
     RoadView(
       coordinate: hex,

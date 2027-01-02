@@ -323,9 +323,9 @@ pub(super) fn assignment_city<'state>(
         || require_ready && unit.queued_path().is_some()
         || context.map().tile_at(target).is_none()
         || state
-            .field_improvements()
-            .iter()
-            .all(|value| value.coordinate() != target)
+            .infrastructure()
+            .field_improvement_at(target)
+            .is_none_or(aonw_domain::FieldImprovement::is_pillaged)
         || state.units().iter().any(|other| {
             other.id() != unit.id()
                 && other.owner_player_id() == unit.owner_player_id()

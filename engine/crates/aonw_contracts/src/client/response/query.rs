@@ -348,6 +348,13 @@ pub enum ClientQueryResultDto {
             deserialize_with = "super::RoadImpactDto::when_present"
         )]
         road_impact: Option<super::RoadImpactDto>,
+        /// Available field action and the visible consequences at the unit's hex.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "super::ImprovementImpactDto::when_present"
+        )]
+        improvement_impact: Option<super::ImprovementImpactDto>,
         /// Skip passes current command preconditions.
         can_skip: bool,
         /// Cancellation passes current command preconditions.

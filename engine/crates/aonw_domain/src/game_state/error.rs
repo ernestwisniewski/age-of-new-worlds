@@ -13,6 +13,8 @@ pub enum GameStateBuildError {
     UnitNotFound(UnitId),
     /// A requested condition update refers to a missing road.
     RoadNotFound(HexCoord),
+    /// An improvement is absent or not eligible for the requested condition change.
+    ImprovementUnavailable(HexCoord),
     /// A unit is outside the logical map.
     UnitOutOfBounds {
         /// Unit carrying the invalid position.
@@ -196,6 +198,12 @@ impl core::fmt::Display for GameStateBuildError {
             Self::RoadNotFound(hex) => write!(
                 formatter,
                 "road not found at ({}, {})",
+                hex.col(),
+                hex.row()
+            ),
+            Self::ImprovementUnavailable(hex) => write!(
+                formatter,
+                "field improvement unavailable at ({}, {})",
                 hex.col(),
                 hex.row()
             ),

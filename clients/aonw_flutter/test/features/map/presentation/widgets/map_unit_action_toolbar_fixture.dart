@@ -19,11 +19,15 @@ import '../../application/map_unit_action_intent_fixture.dart';
 final class UnitActionToolbarFixture {
   UnitActionToolbarFixture({
     required UnitActionKindView action,
+    ImprovementImpactView? improvementImpact,
     ({int cities, int units}) roadImpact = (cities: 2, units: 3),
     bool attackAvailable = false,
   }) {
+    improvementImpact ??= testImprovementImpact(action);
     final hasOrder = action == UnitActionKindView.cancel;
-    final repair = action == UnitActionKindView.repairRoad;
+    final repair =
+        action == UnitActionKindView.repairRoad ||
+        action == UnitActionKindView.repairImprovement;
     if (repair) _kind = VisibleUnitKind.worker;
     if (!hasOrder) {
       harness.setScene(
@@ -36,6 +40,7 @@ final class UnitActionToolbarFixture {
               coordinate: (col: 1, row: 0),
             ),
           ],
+          fieldImprovements: _improvements(improvementImpact, repair),
           roads: [
             if (action.affectsRoad)
               for (final col in [0, 1])
@@ -57,6 +62,7 @@ final class UnitActionToolbarFixture {
         hasCancelableOrder: hasOrder,
         roadAction: action.affectsRoad ? action : null,
         roadImpact: roadImpact,
+        improvementImpact: improvementImpact,
         activeOrder: hasOrder
             ? const ActiveUnitOrderView(
                 kind: ActiveUnitOrderKindView.other,
@@ -75,6 +81,20 @@ final class UnitActionToolbarFixture {
     }
     controller = MapPresentationController.fromCoordinator(harness.controller);
   }
+
+  static List<FieldImprovementView> _improvements(
+    ImprovementImpactView? improvementImpact,
+    bool repair,
+  ) => [
+    if (improvementImpact != null)
+      for (final col in [0, 1])
+        FieldImprovementView(
+          coordinate: (col: col, row: 0),
+          improvement: improvementImpact.improvement,
+          ownedByRecipient: repair,
+          pillaged: repair,
+        ),
+  ];
 
   VisibleUnitKind _kind = VisibleUnitKind.commander;
   final harness = UnitActionIntentFixture();

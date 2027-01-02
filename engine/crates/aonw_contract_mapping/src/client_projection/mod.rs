@@ -286,6 +286,7 @@ fn field_improvement(value: PlayerFieldImprovementView) -> FieldImprovementViewD
     FieldImprovementViewDto {
         coordinate: coordinate(value.coordinate()),
         improvement: encode_improvement(value.improvement()),
+        pillaged: value.is_pillaged(),
         owned_by_recipient: value.owned_by_recipient(),
     }
 }

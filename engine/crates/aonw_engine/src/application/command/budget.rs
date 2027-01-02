@@ -82,6 +82,8 @@ impl PlayerCommand<'_> {
             | Self::FortifyUnit(_)
             | Self::PillageRoad(_)
             | Self::RepairRoad(_)
+            | Self::PillageImprovement(_)
+            | Self::RepairImprovement(_)
             | Self::SelectWorkerImprovement(_)
             | Self::ConfirmWorkerImprovement(_)
             | Self::CancelWorkerJob(_)

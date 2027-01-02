@@ -2,6 +2,11 @@ part of 'worker_infrastructure_layer.dart';
 
 enum _RoadStroke { road, dashes, link, blockade, damage }
 
+final _damagePaints = [
+  _roadPaint(MapPalette.roadEdge, 7),
+  _roadPaint(MapPalette.roadDamage, 3.5),
+];
+
 final _roadPasses = [
   (_RoadStroke.road, _roadPaint(MapPalette.roadEdge, 9)),
   (_RoadStroke.road, _roadPaint(MapPalette.roadAsphalt, 7)),
@@ -9,8 +14,7 @@ final _roadPasses = [
   (_RoadStroke.link, _roadPaint(MapPalette.roadConnected, 2.5)),
   (_RoadStroke.blockade, _roadPaint(MapPalette.roadEdge, 5)),
   (_RoadStroke.blockade, _roadPaint(MapPalette.roadBlockade, 3)),
-  (_RoadStroke.damage, _roadPaint(MapPalette.roadEdge, 7)),
-  (_RoadStroke.damage, _roadPaint(MapPalette.roadDamage, 3.5)),
+  for (final paint in _damagePaints) (_RoadStroke.damage, paint),
 ];
 
 ui.Paint _roadPaint(ui.Color color, double width) => ui.Paint()

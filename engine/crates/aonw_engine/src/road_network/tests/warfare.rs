@@ -11,6 +11,8 @@ use crate::{
     UnitActionCommand, UnitActionOptionsQuery, movement,
 };
 
+#[path = "field_damage.rs"]
+mod field_damage;
 #[path = "impact.rs"]
 mod impact;
 

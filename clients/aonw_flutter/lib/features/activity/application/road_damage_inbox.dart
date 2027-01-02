@@ -2,22 +2,27 @@ import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import '../../turns/read_model/recipient_turn_view.dart';
 
-/// Acknowledgements last only while an owner's road stays damaged. Reconcile
+/// Acknowledgements last only while an owner's site stays damaged. Reconcile
 /// even behind turn banners, so a repair allows a new alert at the same hex.
 final class RoadDamageInbox {
+  final _dismissedImprovements = <String, Set<MapHexCoordinate>>{};
   final _dismissed = <String, Set<MapHexCoordinate>>{};
   final _stops = <String, Map<MapHexCoordinate, BypassStopReasonView>>{};
   Object? _session;
   PlayerMapView? _player;
   List<MapHexCoordinate> _pending = const [];
 
+  List<MapHexCoordinate> _improvements = const [];
   List<MapHexCoordinate> get pending => _pending;
+  List<MapHexCoordinate> get improvements => _improvements;
+  bool get isEmpty => _pending.isEmpty && _improvements.isEmpty;
 
   void observe(Object session, PlayerMapView player) {
     final previous = _player;
     if (_session == session && identical(previous, player)) return;
     if (_session != session || _reloaded(player.stamp)) {
       _dismissed.clear();
+      _dismissedImprovements.clear();
       _stops.clear();
     }
     _session = session;
@@ -25,17 +30,25 @@ final class RoadDamageInbox {
     final seen = _dismissed.putIfAbsent(player.actorPlayerId, () => {});
     _reconcile(player, seen);
     final turn = player.turnView;
-    _pending =
-        turn.ownState == RecipientTurnStateView.active &&
-            !turn.ownSubmitted &&
-            !turn.outcome.isTerminal
-        ? List.unmodifiable(
-            player.damagedRoads.where(
-              (hex) =>
-                  !seen.contains(hex) && !player.repairWorkers.containsKey(hex),
-            ),
-          )
-        : const [];
+    final sites = player.damagedImprovements.keys;
+    final seenImprovements = _dismissedImprovements.putIfAbsent(
+      player.actorPlayerId,
+      () => {},
+    )..retainAll(sites);
+    if (turn.ownState != RecipientTurnStateView.active ||
+        turn.ownSubmitted ||
+        turn.outcome.isTerminal) {
+      _pending = _improvements = const [];
+      return;
+    }
+    _improvements = List.unmodifiable(
+      sites.where((hex) => !seenImprovements.contains(hex)),
+    );
+    _pending = List.unmodifiable(
+      player.damagedRoads.where(
+        (hex) => !seen.contains(hex) && !player.repairWorkers.containsKey(hex),
+      ),
+    );
   }
 
   void _reconcile(PlayerMapView player, Set<MapHexCoordinate> seen) {
@@ -61,15 +74,31 @@ final class RoadDamageInbox {
         stamp.revision < previous.revision;
   }
 
-  void dismiss(MapHexCoordinate? hex) {
-    if (_pending.isEmpty) return;
-    final seen = _dismissed[_player!.actorPlayerId]!;
-    if (hex == null) {
-      seen.addAll(_pending);
-      _pending = const [];
-    } else if (_pending.contains(hex)) {
-      seen.add(hex);
-      _pending = List.unmodifiable(_pending.where((item) => item != hex));
+  // A road and a field may share a hex. Acknowledging one must not hide the other.
+  void dismiss(List<MapHexCoordinate> pending, MapHexCoordinate? hex) {
+    if (pending.isEmpty || hex != null && !pending.contains(hex)) return;
+    final actor = _player!.actorPlayerId;
+    if (identical(pending, _improvements)) {
+      _improvements = _acknowledge(
+        pending,
+        _dismissedImprovements[actor]!,
+        hex,
+      );
+    } else if (identical(pending, _pending)) {
+      _pending = _acknowledge(pending, _dismissed[actor]!, hex);
     }
+  }
+
+  List<MapHexCoordinate> _acknowledge(
+    List<MapHexCoordinate> pending,
+    Set<MapHexCoordinate> seen,
+    MapHexCoordinate? hex,
+  ) {
+    if (hex == null) {
+      seen.addAll(pending);
+      return const [];
+    }
+    seen.add(hex);
+    return List.unmodifiable(pending.where((item) => item != hex));
   }
 }

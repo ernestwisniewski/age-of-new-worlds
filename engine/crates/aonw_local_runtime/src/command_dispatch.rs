@@ -127,6 +127,8 @@ pub(crate) enum RuntimeUnitActionKind {
     Fortify,
     PillageRoad,
     RepairRoad,
+    PillageImprovement,
+    RepairImprovement,
 }
 
 /// Complete local result of one authoritative command dispatch.
@@ -382,6 +384,20 @@ pub(crate) fn dispatch_unit_action(
         RuntimeUnitActionKind::RepairRoad => (
             PlayerCommand::RepairRoad(engine_command),
             ReplayCommandDto::RepairRoad {
+                expected_revision,
+                unit_id,
+            },
+        ),
+        RuntimeUnitActionKind::PillageImprovement => (
+            PlayerCommand::PillageImprovement(engine_command),
+            ReplayCommandDto::PillageImprovement {
+                expected_revision,
+                unit_id,
+            },
+        ),
+        RuntimeUnitActionKind::RepairImprovement => (
+            PlayerCommand::RepairImprovement(engine_command),
+            ReplayCommandDto::RepairImprovement {
                 expected_revision,
                 unit_id,
             },

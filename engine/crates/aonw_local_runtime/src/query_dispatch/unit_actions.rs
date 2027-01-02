@@ -39,6 +39,6 @@ pub(super) fn dispatch(
     };
     Ok(RuntimeQueryResult::UnitActionOptions {
         stamp: session.stamp(),
-        options,
+        options: Box::new(options),
     })
 }

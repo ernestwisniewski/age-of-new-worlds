@@ -14,6 +14,10 @@ fn player(name: &str) -> PlayerId {
 }
 
 fn world(visible: bool, changed: bool) -> GameState {
+    world_with_field(visible, changed, changed)
+}
+
+fn world_with_field(visible: bool, changed: bool, pillaged: bool) -> GameState {
     let owner = player("owner");
     let city_id = CityId::new("city").expect("city");
     let city = City::builder(city_id.clone(), owner.clone(), "City", HexCoord::new(0, 0))
@@ -27,11 +31,10 @@ fn world(visible: bool, changed: bool) -> GameState {
     };
     let road = TransportSegment::road(SITE, condition, owner.clone(), None);
     let infrastructure = InfrastructureState::try_new(
-        [FieldImprovement::new(
-            SITE,
-            kind,
-            (!changed).then_some(city_id),
-        )],
+        [
+            FieldImprovement::new(SITE, kind, (!changed).then_some(city_id))
+                .with_pillaged(pillaged),
+        ],
         TransportNetwork::try_new([road]).expect("road"),
     )
     .expect("infrastructure");
@@ -110,6 +113,7 @@ fn discovering_terrain_does_not_subscribe_a_visitor_to_construction_or_damage() 
     let field = regained.upserted_field_improvements[0];
     assert_eq!(field.improvement(), FieldImprovementKind::Mine);
     assert!(!field.owned_by_recipient());
+    assert!(field.is_pillaged());
     assert_eq!(regained.upserted_roads.len(), 1);
     assert!(!regained.upserted_roads[0].owned_damage());
     assert_eq!(
@@ -150,5 +154,43 @@ fn only_the_builder_gets_a_damage_marker_and_repairs_clear_it() {
         assert_eq!(restored.upserted_roads.len(), 1);
         assert!(!restored.upserted_roads[0].owned_damage());
         assert_eq!(restored.upserted_roads[0].network().is_some(), owner);
+    }
+}
+
+#[test]
+fn changing_only_a_field_condition_patches_the_owner_and_current_observers() {
+    let view = |recipient: &str, visible, damaged| {
+        let state = world_with_field(visible, false, damaged);
+        ProjectedView::new(
+            PlayerTurnLifecycleView::default(),
+            GameOutcome::ongoing(),
+            PlayerDiplomacyView::default(),
+            Vec::new(),
+            Vec::new(),
+            Vec::new(),
+            visible_infrastructure(
+                &state,
+                &player(recipient),
+                &aonw_engine::road_network::RoadNetwork::default(),
+            ),
+        )
+    };
+    for (recipient, visible) in [("owner", false), ("visitor", true), ("visitor", false)] {
+        let clean = view(recipient, visible, false);
+        let damaged = view(recipient, visible, true);
+        for (before, after, pillaged) in [(&clean, &damaged, true), (&damaged, &clean, false)] {
+            let patch = diff_view(1, 2, before, after);
+            assert!(patch.upserted_roads.is_empty());
+            assert!(patch.removed_field_improvement_coordinates.is_empty());
+            if recipient == "owner" || visible {
+                assert_eq!(patch.upserted_field_improvements.len(), 1);
+                let field = patch.upserted_field_improvements[0];
+                assert_eq!(field.coordinate(), SITE);
+                assert_eq!(field.owned_by_recipient(), recipient == "owner");
+                assert_eq!(field.is_pillaged(), pillaged);
+            } else {
+                assert!(patch.upserted_field_improvements.is_empty());
+            }
+        }
     }
 }

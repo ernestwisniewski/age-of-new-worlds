@@ -1,3 +1,5 @@
+mod unit;
+
 use aonw_contract_mapping::{
     decode_city_building, decode_city_project, decode_city_specialization, decode_city_wonder,
     decode_improvement, decode_resource, decode_troop, decode_unit_kind,
@@ -7,8 +9,7 @@ use aonw_domain::{ArtifactId, CityConquestAction, CityId, PlayerId, UnitId};
 
 use super::{
     PersistenceError, ReplayRuntimeCommand, decode_found_city, decode_merchant_city,
-    decode_select_city_expansion_hex, decode_toggle_worked_hex, decode_unit_action,
-    decode_worker_unit,
+    decode_select_city_expansion_hex, decode_toggle_worked_hex, decode_worker_unit,
 };
 use crate::{
     ArtifactCommandRequest, AttackHexRequest, AutoExploreUnitRequest,
@@ -96,28 +97,22 @@ pub(super) fn decode_command(
             unit_id: UnitId::new(unit_id.clone()).map_err(PersistenceError::InvalidUnit)?,
             troop_kind: decode_troop(*troop_kind),
         })),
-        ReplayCommandDto::CancelUnitAction {
-            expected_revision,
-            unit_id,
-        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::Cancel),
-        ReplayCommandDto::SkipUnitTurn {
-            expected_revision,
-            unit_id,
-        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::Skip),
-        ReplayCommandDto::FortifyUnit {
-            expected_revision,
-            unit_id,
-        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::Fortify),
-        ReplayCommandDto::PillageRoad {
-            expected_revision,
-            unit_id,
-        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::PillageRoad),
-        ReplayCommandDto::RepairRoad {
-            expected_revision,
-            unit_id,
-        } => decode_unit_action(*expected_revision, unit_id).map(ReplayRuntimeCommand::RepairRoad),
-        command @ (ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }) => {
-            Ok(decode_turn_command(command))
+        command @ (ReplayCommandDto::CancelUnitAction { .. }
+        | ReplayCommandDto::SkipUnitTurn { .. }
+        | ReplayCommandDto::FortifyUnit { .. }
+        | ReplayCommandDto::PillageRoad { .. }
+        | ReplayCommandDto::RepairRoad { .. }
+        | ReplayCommandDto::PillageImprovement { .. }
+        | ReplayCommandDto::RepairImprovement { .. }) => unit::decode(command),
+        ReplayCommandDto::EndTurn { expected_revision } => {
+            Ok(ReplayRuntimeCommand::EndTurn(TurnCommandRequest {
+                expected_revision: *expected_revision,
+            }))
+        }
+        ReplayCommandDto::SubmitTurn { expected_revision } => {
+            Ok(ReplayRuntimeCommand::SubmitTurn(TurnCommandRequest {
+                expected_revision: *expected_revision,
+            }))
         }
     }
 }
@@ -406,22 +401,6 @@ fn decode_production_command(
 
 fn decode_city(city_id: &str) -> Result<CityId, PersistenceError> {
     CityId::new(city_id.to_owned()).map_err(PersistenceError::InvalidCity)
-}
-
-fn decode_turn_command(command: &ReplayCommandDto) -> ReplayRuntimeCommand {
-    match command {
-        ReplayCommandDto::EndTurn { expected_revision } => {
-            ReplayRuntimeCommand::EndTurn(TurnCommandRequest {
-                expected_revision: *expected_revision,
-            })
-        }
-        ReplayCommandDto::SubmitTurn { expected_revision } => {
-            ReplayRuntimeCommand::SubmitTurn(TurnCommandRequest {
-                expected_revision: *expected_revision,
-            })
-        }
-        _ => unreachable!("turn decoder received another command family"),
-    }
 }
 
 fn decode_worker_command(

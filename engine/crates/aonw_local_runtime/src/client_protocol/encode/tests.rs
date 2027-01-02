@@ -144,6 +144,14 @@ fn dispatch_commands(runtime: &mut LocalRuntime) {
             expected_revision: 4,
             unit_id: "unit-1".to_owned(),
         },
+        ClientCommandDto::PillageImprovement {
+            expected_revision: 4,
+            unit_id: "unit-1".to_owned(),
+        },
+        ClientCommandDto::RepairImprovement {
+            expected_revision: 4,
+            unit_id: "unit-1".to_owned(),
+        },
         ClientCommandDto::EndTurn {
             expected_revision: 4,
         },

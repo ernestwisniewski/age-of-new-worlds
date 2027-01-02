@@ -2,6 +2,8 @@
 
 #[path = "economy/deposits.rs"]
 mod deposits;
+#[path = "economy/field_damage.rs"]
+mod field_damage;
 #[path = "economy/inventory.rs"]
 mod inventory;
 #[path = "economy/manifest.rs"]

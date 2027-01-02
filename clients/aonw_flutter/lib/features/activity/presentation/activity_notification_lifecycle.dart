@@ -67,10 +67,7 @@ extension _ActivityNotificationLifecycle on _ActivityNotificationHostState {
 
   void _syncTimer() {
     final item = _inbox.visibleRoutine;
-    if (_paused ||
-        widget.deferDisplay ||
-        _damage.pending.isNotEmpty ||
-        item == null) {
+    if (_paused || widget.deferDisplay || !_damage.isEmpty || item == null) {
       _cancelTimer();
       _held = false;
       return;

@@ -30,11 +30,14 @@ pub(super) fn decode_field_improvement(
         built_by_city_id.as_ref(),
         &format!("{path}.builtByCityId"),
     )?;
-    Ok(FieldImprovement::new(
-        coordinate,
-        decode_improvement(dto.kind),
-        built_by_city_id,
-    ))
+    let kind = decode_improvement(dto.kind);
+    if dto.pillaged && !kind.can_be_pillaged() {
+        return Err(GameStateMappingError::new(
+            format!("{path}.pillaged"),
+            "unsupported pillaged improvement".to_owned(),
+        ));
+    }
+    Ok(FieldImprovement::new(coordinate, kind, built_by_city_id).with_pillaged(dto.pillaged))
 }
 
 #[must_use]
@@ -42,6 +45,7 @@ pub(super) fn encode_field_improvement(value: &FieldImprovement) -> FieldImprove
     FieldImprovementDto {
         coordinate: encode_coordinate(value.coordinate()),
         kind: encode_improvement(value.kind()),
+        pillaged: value.is_pillaged(),
         built_by_city_id: value.built_by_city_id().map(|id| id.as_str().to_owned()),
     }
 }

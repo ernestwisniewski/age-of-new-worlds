@@ -41,8 +41,12 @@ final class HexObjectInspectionContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: switch (state) {
         UnitInspectionReady(:final unit) => _unitDetails(l10n, unit),
-        FieldImprovementInspectionReady() => [
-          Text(l10n.hexInspectionText('alreadyImproved')),
+        FieldImprovementInspectionReady(:final improvement) => [
+          Text(
+            improvement.pillaged
+                ? l10n.pillagedImprovement
+                : l10n.hexInspectionText('alreadyImproved'),
+          ),
         ],
         ArtifactInspectionReady(:final artifact) => [
           ArtifactDetails(artifact: artifact, player: player, showName: false),

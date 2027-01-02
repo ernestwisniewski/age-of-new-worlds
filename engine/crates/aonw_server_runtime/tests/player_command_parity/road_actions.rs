@@ -3,6 +3,9 @@ use aonw_contracts::{
     SaveGameDto, TransportConditionDto, UnitKindDto, UnitPostureDto, client::RoadImpactDto,
 };
 
+#[path = "field_actions.rs"]
+mod field_actions;
+
 const SITE: CoordinateDto = CoordinateDto { col: 2, row: 0 };
 
 // The rival can only see the first road. On the second tile it should

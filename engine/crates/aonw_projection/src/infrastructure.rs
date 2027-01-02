@@ -9,6 +9,7 @@ pub struct PlayerFieldImprovementView {
     coordinate: HexCoord,
     improvement: FieldImprovementKind,
     owned_by_recipient: bool,
+    pillaged: bool,
 }
 
 impl PlayerFieldImprovementView {
@@ -22,6 +23,12 @@ impl PlayerFieldImprovementView {
     #[must_use]
     pub const fn improvement(self) -> FieldImprovementKind {
         self.improvement
+    }
+
+    /// Whether the improvement is out of service until repaired.
+    #[must_use]
+    pub const fn is_pillaged(self) -> bool {
+        self.pillaged
     }
 
     /// Whether this improvement belongs to the recipient through its builder or territory.
@@ -83,6 +90,7 @@ pub(crate) fn visible_infrastructure(
                 .then_some(PlayerFieldImprovementView {
                     coordinate,
                     improvement: improvement.kind(),
+                    pillaged: improvement.is_pillaged(),
                     owned_by_recipient,
                 })
         })

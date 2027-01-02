@@ -330,6 +330,8 @@ enum ReplayRuntimeCommand {
     Fortify(UnitActionRequest),
     PillageRoad(UnitActionRequest),
     RepairRoad(UnitActionRequest),
+    PillageImprovement(UnitActionRequest),
+    RepairImprovement(UnitActionRequest),
     EndTurn(TurnCommandRequest),
     SubmitTurn(TurnCommandRequest),
     FinalizeTimedOutTurn(FinalizeTimedOutTurnRequest),

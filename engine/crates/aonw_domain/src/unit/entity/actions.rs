@@ -2,7 +2,7 @@ use super::{Unit, UnitActivity, UnitBuilder};
 use crate::{MovementUnits, UnitPosture};
 
 impl Unit {
-    /// Whether this turn's movement was irrevocably spent on road work.
+    /// Whether this turn's movement was irrevocably spent on a road or field action.
     #[must_use]
     pub const fn road_action_spent(&self) -> bool {
         self.road_action_spent

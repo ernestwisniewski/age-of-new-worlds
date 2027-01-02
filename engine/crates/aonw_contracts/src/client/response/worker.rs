@@ -4,7 +4,7 @@ use crate::{CoordinateDto, FieldImprovementKindDto, TransportConditionDto};
 
 /// Recipient-safe dynamic field improvement.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
+#[serde(remote = "Self", rename_all = "camelCase", deny_unknown_fields)]
 pub struct FieldImprovementViewDto {
     /// Improved coordinate.
     pub coordinate: CoordinateDto,
@@ -12,6 +12,29 @@ pub struct FieldImprovementViewDto {
     pub improvement: FieldImprovementKindDto,
     /// Whether this improvement belongs to the current recipient.
     pub owned_by_recipient: bool,
+    /// Present only on damaged improvements. Omitted on all historical states.
+    #[serde(
+        default,
+        skip_serializing_if = "std::ops::Not::not",
+        deserialize_with = "crate::supplied"
+    )]
+    pub pillaged: bool,
+}
+
+impl Serialize for FieldImprovementViewDto {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        Self::serialize(self, serializer)
+    }
+}
+
+impl<'de> Deserialize<'de> for FieldImprovementViewDto {
+    fn deserialize<D: serde::Deserializer<'de>>(input: D) -> Result<Self, D::Error> {
+        let field = Self::deserialize(input)?;
+        if field.pillaged && !field.improvement.can_be_pillaged() {
+            return Err(serde::de::Error::custom("unsupported pillaged improvement"));
+        }
+        Ok(field)
+    }
 }
 
 /// Recipient-safe dynamic road segment.

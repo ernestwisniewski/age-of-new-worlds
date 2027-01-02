@@ -22,6 +22,17 @@ enum AonwFieldImprovementKind {
   bauxiteMine,
   uraniumMine;
 
+  bool get supportsPillage => switch (this) {
+    farm ||
+    riverFarm ||
+    mine ||
+    coalShaft ||
+    oilWell ||
+    bauxiteMine ||
+    uraniumMine => true,
+    _ => false,
+  };
+
   factory AonwFieldImprovementKind.fromJson(Object? source) {
     final name = readString(source, 'field improvement');
     return values.firstWhere(

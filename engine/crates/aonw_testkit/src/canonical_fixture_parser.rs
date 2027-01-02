@@ -61,6 +61,8 @@ fn validate_capability(
                 | ReplayCommandDto::FortifyUnit { .. }
                 | ReplayCommandDto::PillageRoad { .. }
                 | ReplayCommandDto::RepairRoad { .. }
+                | ReplayCommandDto::PillageImprovement { .. }
+                | ReplayCommandDto::RepairImprovement { .. }
         ) | (
             "turn-kernel-ready",
             ReplayCommandDto::EndTurn { .. } | ReplayCommandDto::SubmitTurn { .. }

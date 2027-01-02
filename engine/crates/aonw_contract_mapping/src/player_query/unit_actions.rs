@@ -2,8 +2,8 @@ use aonw_contracts::{
     CombatTargetDto, CoordinateDto,
     client::{
         ArmySupplyDto, ArmySupplyMapDto, ArmySupplyRecoveryDto, ArmySupplyStatusDto,
-        ClientQueryResultDto, QueuedUnitMoveDto, RoadImpactDto, UnitAttackOptionsDto,
-        UnitAttackTargetDto,
+        ClientQueryResultDto, ImprovementActionDto, ImprovementImpactDto, QueuedUnitMoveDto,
+        RoadImpactDto, UnitAttackOptionsDto, UnitAttackTargetDto, YieldValueDto,
     },
 };
 use aonw_engine::{ArmySupplyStatus, UnitActionOptions};
@@ -50,6 +50,7 @@ pub fn encode_unit_action_options(
             cities: impact.cities,
             units: impact.units,
         }),
+        improvement_impact: improvement_impact(value),
         can_skip: value.can_skip,
         can_cancel: value.can_cancel,
         can_heal: value.can_heal,
@@ -114,6 +115,27 @@ pub fn encode_unit_action_options(
         maximum_movement_units: value.maximum_movement_units,
         movement_units_per_point: value.movement_units_per_point,
     }
+}
+
+fn improvement_impact(value: &UnitActionOptions) -> Option<ImprovementImpactDto> {
+    let impact = value.improvement_impact?;
+    let action = match (value.can_pillage_improvement, value.can_repair_improvement) {
+        (true, false) => ImprovementActionDto::Pillage,
+        (false, true) => ImprovementActionDto::Repair,
+        _ => return None,
+    };
+    Some(ImprovementImpactDto {
+        action,
+        improvement: crate::encode_improvement(impact.kind),
+        yields: YieldValueDto {
+            food: i64::from(impact.food),
+            production: i64::from(impact.production),
+            gold: i64::from(impact.gold),
+            defense: i64::from(impact.defense),
+        },
+        resource: impact.resource.map(crate::encode_resource),
+        amount_per_turn: impact.amount_per_turn,
+    })
 }
 
 fn coordinates(tiles: &[aonw_domain::HexCoord]) -> Vec<CoordinateDto> {

@@ -310,6 +310,12 @@ final class MapFieldImprovementComponent extends PositionComponent
   static final _bounds = ui.Rect.fromLTWH(0, 0, _width, _height);
   static final _visualBounds = _bounds.inflate(20);
   static final _path = MapSpritePainter.flatTopHexPath(_bounds);
+  // Keep the cross beside the unit and above the separate road fracture.
+  static final _damage = ui.Path()
+    ..moveTo(3, 10)
+    ..lineTo(17, 24)
+    ..moveTo(17, 10)
+    ..lineTo(3, 24);
   var _paintCount = 0;
 
   @visibleForTesting
@@ -375,6 +381,11 @@ final class MapFieldImprovementComponent extends PositionComponent
         ..drawPath(path, _selectedRimPaint);
     } else {
       canvas.drawPath(path, _spriteRimPaint);
+    }
+    if (_improvement.pillaged) {
+      for (final paint in _damagePaints) {
+        canvas.drawPath(_damage, paint);
+      }
     }
   }
 

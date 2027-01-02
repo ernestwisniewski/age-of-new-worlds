@@ -2,7 +2,9 @@ use aonw_domain::{GameState, HexCoord, MovementUnits, TransportCondition, Unit, 
 
 use crate::{CommandRejectionCode, EngineContext, GameEngine, worker::WorkerCancellationKind};
 
+mod improvement;
 mod orders;
+pub use improvement::ImprovementImpact;
 pub use orders::QueuedUnitMove;
 
 /// Revision-bound inspection of one recipient-owned unit's routine actions.
@@ -71,6 +73,12 @@ pub struct UnitActionOptions {
     pub can_repair_road: bool,
     /// Connection bonuses and army deliveries affected by the available road action.
     pub road_impact: Option<crate::RoadImpact>,
+    /// The actor can pillage the farm or extraction site under this unit.
+    pub can_pillage_improvement: bool,
+    /// The worker can restore the damaged site it occupies.
+    pub can_repair_improvement: bool,
+    /// Nominal field bonuses and confirmed owner extraction at the current revision.
+    pub improvement_impact: Option<ImprovementImpact>,
     /// Current skip command passes canonical preconditions.
     pub can_skip: bool,
     /// Current cancellation command passes canonical preconditions.
@@ -162,6 +170,10 @@ fn options(
         |condition| rejection(crate::unit_action::UnitActionKind::Road(condition)).is_none();
     let can_pillage_road = can_change_road(TransportCondition::Pillaged);
     let can_repair_road = can_change_road(TransportCondition::Operational);
+    let can_pillage_improvement =
+        rejection(crate::unit_action::UnitActionKind::PillageImprovement).is_none();
+    let can_repair_improvement =
+        rejection(crate::unit_action::UnitActionKind::RepairImprovement).is_none();
     let worker_rejection = |kind| {
         blocked.or_else(|| crate::worker::validate_cancellation(state, context, unit, kind).err())
     };
@@ -189,6 +201,13 @@ fn options(
             Some(crate::RoadImpact::pillage(state, context, unit))
         } else if can_repair_road {
             Some(crate::RoadImpact::repair(state, context, unit.position()))
+        } else {
+            None
+        },
+        can_pillage_improvement,
+        can_repair_improvement,
+        improvement_impact: if can_pillage_improvement || can_repair_improvement {
+            ImprovementImpact::at(state, context, unit.position())
         } else {
             None
         },

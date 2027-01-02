@@ -368,7 +368,7 @@ fn best_assignment(
         if state
             .infrastructure()
             .field_improvement_at(target.coordinate)
-            .is_none()
+            .is_none_or(aonw_domain::FieldImprovement::is_pillaged)
         {
             continue;
         }

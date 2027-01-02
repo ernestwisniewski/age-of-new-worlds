@@ -5,7 +5,13 @@ enum UnitActionKindView {
   skip,
   fortify,
   pillageRoad,
-  repairRoad;
+  repairRoad,
+  pillageImprovement,
+  repairImprovement;
+
+  bool get affectsImprovement =>
+      this == pillageImprovement || this == repairImprovement;
+  bool get isPillage => this == pillageRoad || this == pillageImprovement;
 
   bool get affectsRoad => this == pillageRoad || this == repairRoad;
 }

@@ -288,6 +288,7 @@ impl ClientResponseDto {
                         can_pillage_road,
                         can_repair_road,
                         road_impact,
+                        improvement_impact,
                         supply,
                         supply_map,
                         unit_id,
@@ -297,6 +298,9 @@ impl ClientResponseDto {
         {
             if !RoadImpactDto::consistent(*road_impact, *can_pillage_road, *can_repair_road) {
                 return Err(ClientCodecError::InvalidRoadImpact);
+            }
+            if improvement_impact.is_some_and(|impact| !impact.consistent()) {
+                return Err(ClientCodecError::InvalidImprovementImpact);
             }
             match (supply, supply_map) {
                 (Some(report), Some(layer)) if layer.consistent(report, unit_id) => (),

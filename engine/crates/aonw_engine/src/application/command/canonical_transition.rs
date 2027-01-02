@@ -32,6 +32,13 @@ pub(super) fn apply_canonical_unit_action(
             update.interaction,
             condition,
         ),
+        UnitActionKind::PillageImprovement | UnitActionKind::RepairImprovement => state
+            .into_after_improvement_action(
+                update.revision,
+                update.unit,
+                update.interaction,
+                matches!(kind, UnitActionKind::PillageImprovement),
+            ),
         _ => state.into_after_unit_action(
             update.revision,
             update.unit,

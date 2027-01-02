@@ -57,6 +57,8 @@ mod session;
 mod unit;
 mod unit_attack;
 pub use unit_attack::{UnitAttackOptionsDto, UnitAttackTargetDto};
+mod improvement;
+pub use improvement::{ImprovementActionDto, ImprovementImpactDto};
 mod unit_orders;
 pub use unit_orders::{
     ArmySupplyDto, ArmySupplyMapDto, ArmySupplyRecoveryDto, ArmySupplyStatusDto, QueuedUnitMoveDto,

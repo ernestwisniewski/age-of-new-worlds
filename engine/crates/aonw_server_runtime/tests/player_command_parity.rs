@@ -46,7 +46,7 @@ fn every_closed_player_command_shape_matches_local_and_server_runtime() {
     let fixture = support::fixture([]);
     let map = support::map(2);
     let commands = command_shapes();
-    assert_eq!(commands.len(), 43);
+    assert_eq!(commands.len(), 45);
 
     for (label, command) in commands {
         verify_command_shape(label, &fixture, &map, command);

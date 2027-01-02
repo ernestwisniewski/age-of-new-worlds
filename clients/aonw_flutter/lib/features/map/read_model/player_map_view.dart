@@ -342,7 +342,14 @@ final class PlayerMapView {
   _fieldImprovementsByCoordinate;
   late final Map<MapHexCoordinate, RoadView> _roadsByCoordinate;
   // Ownership comes from the recipient projection, never from territory or
-  // fog visibility. A visible pillaged road can belong to another player.
+  // fog visibility. A visible damaged site can belong to another player.
+  late final Map<MapHexCoordinate, FieldImprovementKind> damagedImprovements =
+      Map.unmodifiable({
+        for (final site in _fieldImprovementsByCoordinate.values)
+          if (site.pillaged && site.ownedByRecipient)
+            site.coordinate: site.improvement,
+      });
+
   late final Set<MapHexCoordinate> damagedRoads = Set.unmodifiable({
     for (final road in _roadsByCoordinate.values)
       if (road.ownedDamage &&

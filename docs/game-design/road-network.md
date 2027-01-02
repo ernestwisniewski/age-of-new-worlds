@@ -259,7 +259,8 @@ repair roads in peacetime.
 Both orders require an idle unit with movement left and the tile in
 sight. Each spends all remaining movement. Repair costs no improvement
 charge. Neither action changes the builder, removes a farm or mine,
-or awards loot.
+or awards loot. To disable production instead, use the separate
+[improvement order](strategic-resource-economy.md#pillaging-and-repairing-improvements).
 
 ### Finding damaged roads
 

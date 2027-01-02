@@ -32,6 +32,8 @@ pub enum ClientCodecError {
     InvalidSupplyMap,
     /// A road preview must accompany exactly one available action.
     InvalidRoadImpact,
+    /// Field damage and restored extraction must match the selected action.
+    InvalidImprovementImpact,
 }
 
 impl core::fmt::Display for ClientCodecError {
@@ -49,6 +51,7 @@ impl core::fmt::Display for ClientCodecError {
             ),
             Self::Json(source) => source.fmt(formatter),
             Self::InvalidSupplyMap => formatter.write_str("invalid army supply map"),
+            Self::InvalidImprovementImpact => formatter.write_str("invalid field action preview"),
             Self::InvalidRoadImpact => formatter.write_str("invalid road action preview"),
             Self::InvalidObservation => formatter.write_str("invalid observed command frames"),
         }

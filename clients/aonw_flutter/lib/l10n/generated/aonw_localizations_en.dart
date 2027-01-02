@@ -1891,6 +1891,38 @@ class AonwLocalizationsEn extends AonwLocalizations {
       'Every damaged road already has a worker assigned.';
 
   @override
+  String get pillageImprovement => 'Pillage improvement';
+
+  @override
+  String get repairImprovement => 'Repair improvement';
+
+  @override
+  String get pillageImprovementEffect =>
+      'The tile loses its bonus until repaired. Any extraction here stops. City losses depend on how the tile is used.';
+
+  @override
+  String get repairImprovementEffect =>
+      'Restore the tile bonus without spending a build charge. The city’s gain depends on how the tile is used.';
+
+  @override
+  String improvementPerTurn(String resource) {
+    return '$resource per turn';
+  }
+
+  @override
+  String get pillagedImprovement =>
+      'Pillaged. The tile bonus is inactive until a worker repairs this improvement.';
+
+  @override
+  String improvementDamageCount(int count) {
+    return 'Damaged improvements · $count';
+  }
+
+  @override
+  String get improvementDamageHint =>
+      'Move a worker here to repair the damage.';
+
+  @override
   String get pillageRoad => 'Pillage road';
 
   @override

@@ -327,6 +327,8 @@ fn apply_command(
         command @ (ReplayCommandDto::CancelUnitAction { .. }
         | ReplayCommandDto::SkipUnitTurn { .. }
         | ReplayCommandDto::FortifyUnit { .. }
+        | ReplayCommandDto::PillageImprovement { .. }
+        | ReplayCommandDto::RepairImprovement { .. }
         | ReplayCommandDto::PillageRoad { .. }
         | ReplayCommandDto::RepairRoad { .. }) => {
             decode_client_player_command(command.clone(), context.actor_player_id(), |action| {

@@ -100,6 +100,10 @@ pub fn decode_client_player_command<R>(
         | ClientCommandDto::SkipUnitTurn { .. }
         | ClientCommandDto::FortifyUnit { .. }
         | ClientCommandDto::PillageRoad { .. }
-        | ClientCommandDto::RepairRoad { .. }) => movement::decode_unit_action(command, apply),
+        | ClientCommandDto::RepairRoad { .. }
+        | ClientCommandDto::PillageImprovement { .. }
+        | ClientCommandDto::RepairImprovement { .. }) => {
+            movement::decode_unit_action(command, apply)
+        }
     }
 }

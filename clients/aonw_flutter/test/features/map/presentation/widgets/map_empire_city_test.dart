@@ -308,6 +308,7 @@ final class _Harness {
     bool researchOnly = false,
     bool gamepad = true,
     List<RoadView> roads = const [],
+    List<FieldImprovementView> fields = const [],
     _RepairWorkers? workers,
     Locale locale = const Locale('en'),
   }) async {
@@ -317,6 +318,7 @@ final class _Harness {
       cities: [testCityView()],
       pendingAction: researchOnly ? const PendingResearchSelectionView() : null,
       roads: roads,
+      fieldImprovements: fields,
       units: workers?.units ?? const [],
     );
     final session = FakeGameSession.success(

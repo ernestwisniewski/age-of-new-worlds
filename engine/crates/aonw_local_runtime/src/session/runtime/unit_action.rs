@@ -64,6 +64,30 @@ impl LocalRuntime {
         self.dispatch_unit_action(command, RuntimeUnitActionKind::RepairRoad)
     }
 
+    /// Pillages the hostile improvement beneath one controlled combat unit.
+    ///
+    /// # Errors
+    ///
+    /// Returns an internal transition or session error.
+    pub fn pillage_improvement(
+        &mut self,
+        command: &UnitActionRequest,
+    ) -> Result<CommandResult, RuntimeError> {
+        self.dispatch_unit_action(command, RuntimeUnitActionKind::PillageImprovement)
+    }
+
+    /// Restores the owned improvement beneath one controlled worker.
+    ///
+    /// # Errors
+    ///
+    /// Returns an internal transition or session error.
+    pub fn repair_improvement(
+        &mut self,
+        command: &UnitActionRequest,
+    ) -> Result<CommandResult, RuntimeError> {
+        self.dispatch_unit_action(command, RuntimeUnitActionKind::RepairImprovement)
+    }
+
     fn dispatch_unit_action(
         &mut self,
         command: &UnitActionRequest,

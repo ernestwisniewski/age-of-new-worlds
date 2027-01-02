@@ -72,18 +72,22 @@ final class AonwFieldImprovementView {
     required this.coordinate,
     required this.improvement,
     required this.ownedByRecipient,
+    this.pillaged = false,
   });
 
   factory AonwFieldImprovementView.fromJson(Object? source) {
     final value = readObject(source, 'field improvement view');
-    requireKeys(value, const {
+    final kind = AonwFieldImprovementKind.fromJson(value['improvement']);
+    requireKeys(value, {
       'coordinate',
       'improvement',
       'ownedByRecipient',
+      if (value['pillaged'] == true && kind.supportsPillage) 'pillaged',
     }, 'field improvement view');
     return AonwFieldImprovementView(
       coordinate: AonwCoordinate.fromJson(value['coordinate']),
-      improvement: AonwFieldImprovementKind.fromJson(value['improvement']),
+      improvement: kind,
+      pillaged: value['pillaged'] == true,
       ownedByRecipient: readBool(
         value['ownedByRecipient'],
         'field improvement ownership',
@@ -94,6 +98,7 @@ final class AonwFieldImprovementView {
   final AonwCoordinate coordinate;
   final AonwFieldImprovementKind improvement;
   final bool ownedByRecipient;
+  final bool pillaged;
 }
 
 enum AonwRoadNetworkStatus {

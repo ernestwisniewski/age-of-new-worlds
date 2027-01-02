@@ -41,6 +41,8 @@ pub(crate) enum UnitActionKind {
     Skip,
     Fortify,
     Road(TransportCondition),
+    PillageImprovement,
+    RepairImprovement,
 }
 
 /// Stable rejection for a unit action.
@@ -52,7 +54,7 @@ pub enum UnitActionError {
     UnitNotFound,
     /// The actor cannot command the requested unit.
     UnitNotControlled,
-    /// The unit cannot act on the current road.
+    /// The unit cannot act on the current infrastructure.
     UnitUnavailable,
     /// An immediate action requires remaining movement.
     UnitExhausted,
@@ -129,7 +131,9 @@ pub(crate) fn apply_unit_action(
             state.interaction().clone().after_skip(unit),
             None,
         ),
-        UnitActionKind::Road(_) => (
+        UnitActionKind::Road(_)
+        | UnitActionKind::PillageImprovement
+        | UnitActionKind::RepairImprovement => (
             unit.after_road_action(),
             state.interaction().clone().without_unit(unit.id()),
             None,
@@ -162,8 +166,13 @@ pub(crate) fn validate_unit_action(
     if !context.can_act() || unit.owner_player_id() != context.actor_player_id() {
         return Err(UnitActionError::UnitNotControlled);
     }
-    if let UnitActionKind::Road(condition) = kind {
-        validate_road_action(state, context, unit, condition)?;
+    if matches!(
+        kind,
+        UnitActionKind::Road(_)
+            | UnitActionKind::PillageImprovement
+            | UnitActionKind::RepairImprovement
+    ) {
+        validate_infrastructure_action(state, context, unit, kind)?;
     }
     if matches!(kind, UnitActionKind::Fortify) && unit.activity().blocks_manual_movement() {
         return Err(UnitActionError::UnitBusy);
@@ -196,11 +205,11 @@ pub(crate) fn has_cancelable_order(state: &GameState, unit: &Unit) -> bool {
             .is_some_and(|draft| draft.unit_id() == unit.id())
 }
 
-fn validate_road_action(
+fn validate_infrastructure_action(
     state: &GameState,
     context: EngineContext<'_>,
     unit: &Unit,
-    condition: TransportCondition,
+    kind: UnitActionKind,
 ) -> Result<(), UnitActionError> {
     use aonw_domain::{DiplomaticRelationStatus, FogVisibility, UnitKind};
 
@@ -218,30 +227,60 @@ fn validate_road_action(
     }
     let actor = unit.owner_player_id();
     let hex = unit.position();
-    // Reject before inspecting a hidden road or the identity of its builder.
+    // Reject before inspecting a hidden site or the identity of its owner.
     if state.fog_of_war().visibility(actor, hex) != FogVisibility::Visible {
         return Err(UnitActionError::UnitUnavailable);
     }
-    let road = state
-        .transport_network()
-        .at(hex)
-        .ok_or(UnitActionError::UnitUnavailable)?;
-    let builder = road.built_by_player_id();
-    let eligible = match condition {
-        TransportCondition::Pillaged => {
-            road.is_operational()
-                && builder != actor
-                && crate::road_network::land_combat_unit(context.ruleset(), unit)
-                && state
-                    .diplomacy()
-                    .relation_between(actor, builder)
-                    .is_some_and(|relation| relation.status() == DiplomaticRelationStatus::War)
+    let (owner, operational, pillage) = match kind {
+        UnitActionKind::Road(condition) => {
+            let road = state
+                .transport_network()
+                .at(hex)
+                .ok_or(UnitActionError::UnitUnavailable)?;
+            (
+                road.built_by_player_id(),
+                road.is_operational(),
+                condition == TransportCondition::Pillaged,
+            )
         }
-        TransportCondition::Operational => {
-            road.condition() == TransportCondition::Pillaged
-                && builder == actor
-                && unit.kind() == UnitKind::Worker
+        UnitActionKind::PillageImprovement | UnitActionKind::RepairImprovement => {
+            let site = state
+                .infrastructure()
+                .field_improvement_at(hex)
+                .filter(|field| field.kind().can_be_pillaged())
+                .ok_or(UnitActionError::UnitUnavailable)?;
+            if !context.map().tile_at(hex).is_some_and(|tile| {
+                matches!(
+                    crate::movement::terrain_entry_cost(
+                        tile,
+                        aonw_domain::UnitMovementDomain::Land
+                    ),
+                    crate::movement::MovementCost::Passable(_)
+                )
+            }) {
+                return Err(UnitActionError::UnitUnavailable);
+            }
+            let owner = state
+                .field_improvement_owner(site)
+                .ok_or(UnitActionError::UnitUnavailable)?;
+            (
+                owner,
+                site.is_operational(),
+                matches!(kind, UnitActionKind::PillageImprovement),
+            )
         }
+        _ => return Err(UnitActionError::UnitUnavailable),
+    };
+    let eligible = if pillage {
+        operational
+            && owner != actor
+            && crate::road_network::land_combat_unit(context.ruleset(), unit)
+            && state
+                .diplomacy()
+                .relation_between(actor, owner)
+                .is_some_and(|relation| relation.status() == DiplomaticRelationStatus::War)
+    } else {
+        !operational && owner == actor && unit.kind() == UnitKind::Worker
     };
     eligible
         .then_some(())

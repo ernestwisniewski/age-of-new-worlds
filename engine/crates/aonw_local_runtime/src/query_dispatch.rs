@@ -334,7 +334,7 @@ pub enum RuntimeQueryResult {
         /// Authoritative query identity.
         stamp: SessionStamp,
         /// Current capabilities and order facts.
-        options: aonw_engine::UnitActionOptions,
+        options: Box<aonw_engine::UnitActionOptions>,
     },
     /// Engine-owned worker options.
     WorkerOptions {

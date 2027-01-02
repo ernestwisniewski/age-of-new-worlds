@@ -40,7 +40,11 @@ pub(crate) fn worker_assignment_gain(
     if population_worked {
         return Ok(contribution);
     }
-    let passive = match state.infrastructure().field_improvement_at(coordinate) {
+    let passive = match state
+        .infrastructure()
+        .field_improvement_at(coordinate)
+        .filter(|field| field.is_operational())
+    {
         Some(improvement) => {
             let (numerator, denominator) = context.ruleset().economy().passive_improvement_scale();
             scaled_rounded_up(
@@ -108,7 +112,9 @@ pub(crate) fn tile_yield(
         .map_or(Ok(YieldValue::default()), |tile| {
             tile_base_yield(state, tile, &context.ruleset().economy())
         })?;
-    if let Some(improvement) = state.infrastructure().field_improvement_at(coordinate) {
+    if let Some(improvement) = state.infrastructure().field_improvement_at(coordinate)
+        && improvement.is_operational()
+    {
         value = checked_add(value, improvement_yield(context, improvement.kind())?)?;
     }
     Ok(value)

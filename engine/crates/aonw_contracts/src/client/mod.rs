@@ -30,10 +30,11 @@ pub use response::{
     EmpireCitySummaryDto, EmpireStatisticsDto, EmpireUnitSummaryDto, FieldImprovementViewDto,
     GoldIncomeSourceDto, HexAssessmentKindDto, HexAssessmentScoreDto, HexAssessmentTagDto,
     HexImprovementAccessDto, HexImprovementOptionDto, HexInspectionDto, HexRecommendationDto,
-    MapObjectiveProgressDto, MapObjectiveStatusDto, MerchantActionAvailabilityDto,
-    MerchantDestinationOptionDto, MerchantRouteViewDto, MovementSearchMetricsDto,
-    MovementStepViewDto, OwnedCityDetailsViewDto, OwnedUnitDetailsViewDto, PendingActionViewDto,
-    PendingTurnActionDto, PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
+    ImprovementActionDto, ImprovementImpactDto, MapObjectiveProgressDto, MapObjectiveStatusDto,
+    MerchantActionAvailabilityDto, MerchantDestinationOptionDto, MerchantRouteViewDto,
+    MovementSearchMetricsDto, MovementStepViewDto, OwnedCityDetailsViewDto,
+    OwnedUnitDetailsViewDto, PendingActionViewDto, PendingTurnActionDto,
+    PlayerArtifactLocationViewDto, PlayerArtifactViewDto, PlayerCityViewDto,
     PlayerDiplomacyViewDto, PlayerDiplomaticMessageViewDto, PlayerDiplomaticProposalViewDto,
     PlayerDiplomaticRelationViewDto, PlayerEconomyViewDto, PlayerFogViewDto,
     PlayerParticipantViewDto, PlayerResearchViewDto, PlayerResourceTradeAgreementViewDto,
@@ -61,7 +62,7 @@ pub use response::{
 };
 
 /// The only client protocol version accepted by this build.
-pub const CLIENT_API_VERSION: u16 = 71;
+pub const CLIENT_API_VERSION: u16 = 72;
 pub use response::ResourceExchangeOfferDto;
 
 /// Largest command series carried by one observed AI response.

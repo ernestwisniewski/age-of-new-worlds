@@ -3,6 +3,7 @@ import 'package:aonw_flutter/features/activity/application/road_damage_inbox.dar
 import 'package:aonw_flutter/features/activity/presentation/activity_notification_host.dart';
 import 'package:aonw_flutter/features/activity/presentation/road_damage_notification.dart';
 import 'package:aonw_flutter/features/map/read_model/map_view.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/turns/read_model/recipient_turn_view.dart';
 import 'package:aonw_flutter/features/workers/read_model/worker_view.dart';
@@ -19,6 +20,57 @@ Finder _focus(int col) =>
     find.byKey(ValueKey(('road-damage-focus', (col: col, row: 1))));
 
 void main() {
+  Finder field(int col) =>
+      find.byKey(ValueKey(('improvement-damage-focus', (col: col, row: 1))));
+  final dismissFields = find.byKey(
+    const ValueKey('improvement-damage-dismiss'),
+  );
+  testWidgets(
+    'a road and mine on one hex have independent acknowledgements across seats',
+    (tester) async {
+      final h = _Harness()..fields = [1];
+      await tester.pumpWidget(h.screen());
+      expect(field(9), findsNothing);
+      await _tap(tester, field(1));
+      expect(h.focused, [(col: 1, row: 1)]);
+      expect(_focus(1), findsOneWidget);
+      expect(field(1), findsNothing);
+      h.actor = 'second';
+      await tester.pumpWidget(h.screen());
+      expect(field(1), findsOneWidget);
+      h.actor = 'first';
+      await tester.pumpWidget(h.screen());
+      expect(field(1), findsNothing);
+      h.fields = [];
+      await tester.pumpWidget(h.screen());
+      h.fields = [1];
+      await tester.pumpWidget(h.screen());
+      expect(field(1), findsOneWidget);
+      await _tap(tester, _dismiss);
+      expect(field(1), findsOneWidget);
+      await _tap(tester, dismissFields);
+      expect(field(1), findsNothing);
+    },
+  );
+  testWidgets(
+    'field alerts wait for active seat and fit the narrow Polish HUD',
+    (tester) async {
+      final h = _Harness()
+        ..fields = [1, 2, 3, 4]
+        ..damage = [];
+      await tester.pumpWidget(h.screen(submitted: true));
+      expect(dismissFields, findsNothing);
+      await tester.pumpWidget(h.screen(defer: true));
+      expect(dismissFields, findsNothing);
+      await tester.pumpWidget(h.screen(width: 220, scale: 2, language: 'pl'));
+      expect(field(4), findsNothing);
+      await _tap(tester, find.byKey(const ValueKey('improvement-damage-more')));
+      await _tap(tester, field(4));
+      expect(h.focused, [(col: 4, row: 1)]);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final (language, width, scale) in [
     ('en', 440.0, 1.0),
     ('pl', 220.0, 2.0),
@@ -212,6 +264,7 @@ final class _Harness {
   int revision = 2;
   List<VisibleUnitView> units = const [];
   List<int> damage = [1];
+  List<int> fields = [];
   final focused = <MapHexCoordinate>[];
 
   Widget screen({
@@ -288,6 +341,20 @@ final class _Harness {
               )
             : preview.turnView.outcome,
       ),
+      fieldImprovements: [
+        for (final col in fields)
+          FieldImprovementView(
+            coordinate: (col: col, row: 1),
+            improvement: FieldImprovementKind.mine,
+            ownedByRecipient: true,
+            pillaged: true,
+          ),
+        const FieldImprovementView(
+          coordinate: (col: 9, row: 1),
+          improvement: FieldImprovementKind.farm,
+          pillaged: true,
+        ),
+      ],
       roads: [
         for (final col in damage)
           RoadView(

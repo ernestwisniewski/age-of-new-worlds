@@ -77,6 +77,7 @@ pub(super) fn complete_state_contract() -> GameStateDto {
             },
         ],
         field_improvements: vec![FieldImprovementDto {
+            pillaged: false,
             coordinate: coordinate(0, 1),
             kind: FieldImprovementKindDto::Farm,
             built_by_city_id: Some("city-1".to_owned()),

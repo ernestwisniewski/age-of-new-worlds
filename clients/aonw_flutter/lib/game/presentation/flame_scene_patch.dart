@@ -429,7 +429,13 @@ bool _sameFlameImprovement(
   FieldImprovementView right,
 ) =>
     left != null &&
-    (left.improvement, left.eraColumn) == (right.improvement, right.eraColumn);
+    (left.improvement, left.eraColumn, left.pillaged, left.ownedByRecipient) ==
+        (
+          right.improvement,
+          right.eraColumn,
+          right.pillaged,
+          right.ownedByRecipient,
+        );
 
 bool _sameFlameWorkerJob(WorkerJobView? left, WorkerJobView? right) {
   if (left == null || right == null) return left == right;

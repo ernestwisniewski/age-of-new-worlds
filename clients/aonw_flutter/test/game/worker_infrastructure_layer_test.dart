@@ -17,6 +17,51 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/map_test_fixture.dart';
 
 void main() {
+  testWithGame<AonwFlameGame>(
+    'updates the visible marker independently of a co-located pillaged road',
+    AonwFlameGame.new,
+    (game) async {
+      const hex = (col: 0, row: 0);
+      MapRenderSnapshot scene(bool pillaged) => _snapshot(
+        testMapScene(
+          fieldImprovements: [
+            FieldImprovementView(
+              coordinate: hex,
+              improvement: FieldImprovementKind.mine,
+              pillaged: pillaged,
+            ),
+          ],
+          roads: const [
+            RoadView(
+              coordinate: hex,
+              condition: TransportConditionView.pillaged,
+            ),
+          ],
+        ),
+      );
+      game.replaceScene(scene(false));
+      await game.ready();
+      final layer = game.world.workerInfrastructureLayer;
+      final site = layer.debugImprovementAt(hex)!;
+      final initial = await _renderColors(site.render);
+      game.replaceScene(scene(true));
+      expect(layer.debugImprovementAt(hex), same(site));
+      expect(site.debugImprovement.pillaged, isTrue);
+      expect(
+        await _renderColors(site.render),
+        contains(MapPalette.roadDamage.toARGB32()),
+      );
+      game.replaceScene(scene(false));
+      expect(layer.debugImprovementAt(hex), same(site));
+      expect(site.debugImprovement.pillaged, isFalse);
+      expect(await _renderColors(site.render), initial);
+      expect(
+        layer.debugRoadAt(hex)?.condition,
+        TransportConditionView.pillaged,
+      );
+    },
+  );
+
   test('a broken segment remains visible until repaired or hidden', () async {
     final layer = MapWorkerInfrastructureLayerComponent();
     final cache = MapStaticRenderCache.build(testMapScene().map);
@@ -237,10 +282,13 @@ MapRenderSnapshot _snapshot(MapScene scene, {MapHexCoordinate? selected}) =>
       player: scene.player,
     );
 
-Future<Set<int>> _colors(MapWorkerInfrastructureLayerComponent layer) async {
+Future<Set<int>> _colors(MapWorkerInfrastructureLayerComponent layer) =>
+    _renderColors(layer.render);
+
+Future<Set<int>> _renderColors(void Function(ui.Canvas) render) async {
   final recorder = ui.PictureRecorder();
   final canvas = ui.Canvas(recorder)..scale(2);
-  layer.render(canvas);
+  render(canvas);
   final picture = recorder.endRecording();
   final image = await picture.toImage(600, 520);
   picture.dispose();

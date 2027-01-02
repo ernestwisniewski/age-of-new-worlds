@@ -1933,6 +1933,38 @@ class AonwLocalizationsEs extends AonwLocalizations {
       'Todas las carreteras dañadas ya tienen un trabajador asignado.';
 
   @override
+  String get pillageImprovement => 'Saquear mejora';
+
+  @override
+  String get repairImprovement => 'Reparar mejora';
+
+  @override
+  String get pillageImprovementEffect =>
+      'La casilla pierde su bonificación y se detiene cualquier extracción hasta la reparación. La pérdida de la ciudad depende del uso de la casilla.';
+
+  @override
+  String get repairImprovementEffect =>
+      'Recupera la bonificación sin gastar una carga de construcción. El beneficio para la ciudad depende del uso de la casilla.';
+
+  @override
+  String improvementPerTurn(String resource) {
+    return '$resource por turno';
+  }
+
+  @override
+  String get pillagedImprovement =>
+      'Mejora saqueada. La bonificación volverá cuando un trabajador la repare.';
+
+  @override
+  String improvementDamageCount(int count) {
+    return 'Mejoras dañadas · $count';
+  }
+
+  @override
+  String get improvementDamageHint =>
+      'Envía un trabajador a la casilla para reparar los daños.';
+
+  @override
   String get pillageRoad => 'Saquear carretera';
 
   @override

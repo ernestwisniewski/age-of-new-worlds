@@ -52,11 +52,26 @@ VisibleUnitView testVisibleUnit({
   threatenedHexes: threatenedHexes,
 );
 
+ImprovementImpactView? testImprovementImpact(UnitActionKindView? action) =>
+    action != null && action.affectsImprovement
+    ? ImprovementImpactView(
+        action: action,
+        improvement: FieldImprovementKind.mine,
+        yields: const YieldValueView(
+          food: 0,
+          production: 1,
+          gold: 0,
+          defense: 0,
+        ),
+      )
+    : null;
+
 UnitActionOptionsView testUnitActionOptions({
   String unitId = 'preview-commander',
   SessionStampView? stamp,
   bool enabled = true,
   UnitActionKindView? roadAction,
+  ImprovementImpactView? improvementImpact,
   ({int cities, int units}) roadImpact = (cities: 2, units: 3),
   bool canHeal = false,
   ActiveUnitOrderView? activeOrder,
@@ -70,6 +85,7 @@ UnitActionOptionsView testUnitActionOptions({
   unitId: unitId,
   canFortify: enabled,
   roadAction: enabled ? roadAction : null,
+  improvementImpact: enabled ? improvementImpact : null,
   roadImpact: enabled && roadAction != null ? roadImpact : null,
   canSkip: enabled,
   canCancel: enabled,

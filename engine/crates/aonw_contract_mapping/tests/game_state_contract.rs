@@ -27,6 +27,9 @@ use aonw_domain::{FogVisibility, HexCoord, PlayerId, PlayerPair, TurnMode, UnitI
 
 #[path = "game_state_contract/city_founding_order.rs"]
 mod city_founding_order;
+#[path = "game_state_contract/fields.rs"]
+mod fields;
+use fields::field_improvements;
 #[path = "game_state_contract/fuel.rs"]
 mod fuel;
 #[path = "game_state_contract/numeric_invariant_contract.rs"]
@@ -269,14 +272,6 @@ fn resource_trade_agreements() -> Vec<ResourceTradeAgreementDto> {
         remaining_turns: 5,
         amount_per_turn: 2,
         exchange_group_id: Some("exchange-1".to_owned()),
-    }]
-}
-
-fn field_improvements() -> Vec<FieldImprovementDto> {
-    vec![FieldImprovementDto {
-        coordinate: CoordinateDto { col: 0, row: 1 },
-        kind: FieldImprovementKindDto::Farm,
-        built_by_city_id: Some("city-1".to_owned()),
     }]
 }
 

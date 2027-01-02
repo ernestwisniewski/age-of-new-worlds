@@ -64,6 +64,9 @@ pub(crate) fn query_strategic_resource_projection(
     strategic_resource_projection_for_player(state, context, context.actor_player_id())
 }
 
+/// Raw production of one operational strategic deposit per economy turn.
+pub(crate) const EXTRACTION_PER_TURN: u32 = 1;
+
 pub(crate) fn strategic_resource_projection_for_player(
     state: &GameState,
     context: EngineContext<'_>,
@@ -79,28 +82,26 @@ pub(crate) fn strategic_resource_projection_for_player(
     let mut output = BTreeMap::<ResourceType, i64>::new();
     let mut sources = Vec::new();
     for improvement in state.field_improvements() {
+        if improvement.is_pillaged() {
+            continue;
+        }
         let Some(city) = improvement_owner(state, player_id, improvement) else {
             continue;
         };
         for resource in resources_at(state, context, improvement.coordinate()) {
-            let Some(required_improvement) = extraction_improvement(resource) else {
-                continue;
-            };
-            if required_improvement != improvement.kind()
-                || !technology.is_resource_revealed(resource)
-            {
+            if !extracts(improvement.kind(), resource, technology) {
                 continue;
             }
             let amount = output.entry(resource).or_default();
             *amount = amount
-                .checked_add(1)
+                .checked_add(i64::from(EXTRACTION_PER_TURN))
                 .ok_or(EconomyQueryError::ArithmeticOverflow)?;
             sources.push(StrategicResourceSource::new(
                 city.id().clone(),
                 improvement.coordinate(),
                 resource,
                 improvement.kind(),
-                1,
+                i64::from(EXTRACTION_PER_TURN),
             ));
         }
     }
@@ -137,6 +138,29 @@ pub(crate) fn resources_at(
         .flat_map(|tile| super::deposits::tile_resources(state, tile))
         .map(domain_resource)
         .collect()
+}
+
+/// Only the owner sees extraction forecasts, and only for deposits they already know.
+pub(crate) fn extraction_after_repair(
+    state: &GameState,
+    context: EngineContext<'_>,
+    improvement: &aonw_domain::FieldImprovement,
+) -> Option<ResourceType> {
+    let owner = context.actor_player_id();
+    improvement_owner(state, owner, improvement)?;
+    let research = state.research().players().get(owner)?;
+    let technology = TechnologyUnlockQuery::new(context.ruleset(), research);
+    resources_at(state, context, improvement.coordinate())
+        .into_iter()
+        .find(|&resource| extracts(improvement.kind(), resource, technology))
+}
+
+fn extracts(
+    kind: FieldImprovementKind,
+    resource: ResourceType,
+    technology: TechnologyUnlockQuery<'_>,
+) -> bool {
+    extraction_improvement(resource) == Some(kind) && technology.is_resource_revealed(resource)
 }
 
 const fn extraction_improvement(resource: ResourceType) -> Option<FieldImprovementKind> {
@@ -267,7 +291,8 @@ pub(crate) fn query_city_yield(
     let (numerator, denominator) = balance.passive_improvement_scale();
     for improvement in state.field_improvements() {
         let coordinate = improvement.coordinate();
-        if coordinate == city.center()
+        if improvement.is_pillaged()
+            || coordinate == city.center()
             || !city.controls(coordinate)
             || full_yield_hexes.contains(&coordinate)
         {
@@ -324,7 +349,7 @@ fn assigned_worker_hexes(state: &GameState, city: &City) -> Vec<HexCoord> {
                 && state
                     .infrastructure()
                     .field_improvement_at(coordinate)
-                    .is_some())
+                    .is_some_and(aonw_domain::FieldImprovement::is_operational))
             .then_some(coordinate)
         })
         .collect::<BTreeSet<_>>()

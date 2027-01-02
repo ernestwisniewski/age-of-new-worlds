@@ -21,6 +21,7 @@ void main() {
   _armySupplyMapperCases();
   _armySupplyMapMapperCases();
   _roadActionMapperCases();
+  _improvementActionCases();
 
   test(
     'maps authoritative blockers, cancel state and exact movement scale',
@@ -158,6 +159,7 @@ AonwUnitActionOptionsResult _wire({
   AonwSessionStamp? stamp,
   bool canFortify = true,
   bool canPillageRoad = false,
+  AonwImprovementImpact? improvementImpact,
   bool canRepairRoad = false,
   AonwCommandRejectionCode? fortifyBlocker,
   bool canCancel = true,
@@ -186,6 +188,7 @@ AonwUnitActionOptionsResult _wire({
   unitId: unitId,
   canFortify: canFortify,
   canPillageRoad: canPillageRoad,
+  improvementImpact: improvementImpact,
   canRepairRoad: canRepairRoad,
   roadImpact: canPillageRoad || canRepairRoad ? (cities: 2, units: 1) : null,
   canSkip: true,
@@ -289,6 +292,82 @@ void _roadActionMapperCases() {
       );
       expect(
         () => map(repair: repair, pillage: !repair, missing: true),
+        throwsFormatException,
+      );
+    });
+  }
+}
+
+void _improvementActionCases() {
+  for (final repair in [true, false]) {
+    final action = repair
+        ? UnitActionKindView.repairImprovement
+        : UnitActionKindView.pillageImprovement;
+    test('only maps ${action.name} on the expected improvement', () {
+      UnitActionOptionsView map({
+        bool? own,
+        bool? damaged,
+        bool missing = false,
+        VisibleUnitKind? worker,
+        FieldImprovementKind? site,
+      }) {
+        final unit = testVisibleUnit(
+          kind:
+              worker ??
+              (repair ? VisibleUnitKind.worker : VisibleUnitKind.warrior),
+          movementUnits: 7,
+        );
+        final scene = testMapScene(
+          units: [unit],
+          fieldImprovements: [
+            if (!missing)
+              FieldImprovementView(
+                coordinate: unit.coordinate,
+                improvement: site ?? FieldImprovementKind.bauxiteMine,
+                ownedByRecipient: own ?? repair,
+                pillaged: damaged ?? repair,
+              ),
+          ],
+        );
+        return const UnitActionOptionsViewMapper().options(
+          _wire(
+            isTurnSkipped: false,
+            hasCancelableOrder: false,
+            improvementImpact: AonwImprovementImpact(
+              repair: repair,
+              improvement: AonwFieldImprovementKind.bauxiteMine,
+              yields: const AonwYieldValue(
+                food: 0,
+                production: 1,
+                gold: 0,
+                defense: 0,
+              ),
+              resource: repair ? AonwResourceType.aluminium : null,
+              amountPerTurn: repair ? 1 : 0,
+            ),
+          ),
+          unitId: unit.id,
+          expectedPlayer: scene.player,
+          map: scene.map,
+        );
+      }
+
+      final options = map();
+      expect(options.permits(action), isTrue);
+      expect(options.improvementImpact?.yields.production, 1);
+      expect(
+        options.improvementImpact?.resource,
+        repair ? MapResource.aluminium : null,
+      );
+      expect(options.improvementImpact?.amountPerTurn, repair ? 1 : 0);
+      expect(() => map(missing: true), throwsFormatException);
+      expect(() => map(own: !repair), throwsFormatException);
+      expect(() => map(damaged: !repair), throwsFormatException);
+      expect(() => map(site: FieldImprovementKind.farm), throwsFormatException);
+      expect(
+        () => map(
+          worker: repair ? VisibleUnitKind.warrior : VisibleUnitKind.worker,
+        ),
         throwsFormatException,
       );
     });

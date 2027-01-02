@@ -440,6 +440,16 @@ pub enum ClientCommandDto {
         expected_revision: u64,
         unit_id: String,
     },
+    /// Pillages the hostile improvement under a controlled land combat unit.
+    PillageImprovement {
+        expected_revision: u64,
+        unit_id: String,
+    },
+    /// Restores the owned improvement under a controlled worker.
+    RepairImprovement {
+        expected_revision: u64,
+        unit_id: String,
+    },
     /// Completes the authenticated participant's sequential turn.
     EndTurn {
         /// Revision observed by the client.

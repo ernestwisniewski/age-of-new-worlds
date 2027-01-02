@@ -18,6 +18,39 @@ only the current player's deposits, production, reservations and agreements.
 Presence counts agreements while flow counts quantities. Neither guarantees
 a production order will succeed. Ask Rust for the city's actual quote.
 
+## Pillaging and repairing improvements
+
+Move an idle land combat unit onto a visible enemy farm, river farm,
+mine, coal shaft, uranium mine, bauxite mine or land-based oil well.
+While at war with the owner, select **Pillage improvement**. The preview
+shows the tile bonus at stake. The actual change to a city's income
+depends on who works the tile, passive income and city modifiers.
+The preview keeps enemy deposits, staffing and stockpiles private.
+
+A damaged improvement stays on the map and still counts toward
+improvement scores and research requirements. The terrain
+keeps its normal yield. The improvement loses its bonus and cannot take
+a new worker assignment. A [road on the same tile](road-network.md#pillaging-and-repairing-roads)
+keeps its own condition. Choose which target matters more before spending
+the unit's remaining movement.
+
+| Damaged site | Effect until repair |
+| --- | --- |
+| Farm, river farm, mine, coal shaft or uranium mine | Suspends the improvement bonus. Access to revealed deposits follows the normal territorial rules. |
+| Producing oil well | Also stops one oil per turn. |
+| Producing bauxite mine | Also stops one aluminium per turn. |
+
+Existing stocks and reservations stay in place. For example, with one
+working oil well and one deployed tank, local extraction covers upkeep.
+After a raid, the tank draws one oil per turn from reserves unless a
+delivery replaces the missing production.
+
+Find damaged tiles in the notification or under **Empire** > **Economy**.
+Move an idle worker onto an owned damaged site and select
+**Repair improvement**. Review the bonus and any known extraction that will resume.
+The repair takes effect immediately, uses all remaining movement and costs
+no build charge. Peace does not prevent repairs. Missed production is lost.
+
 ## Tank fuel
 
 Check the oil card in the strategic inventory to see tank demand, how

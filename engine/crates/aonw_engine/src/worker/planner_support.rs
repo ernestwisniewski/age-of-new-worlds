@@ -34,7 +34,7 @@ pub(super) fn automation_assignment_capacity(
                         && state
                             .infrastructure()
                             .field_improvement_at(path.target())
-                            .is_some()
+                            .is_some_and(aonw_domain::FieldImprovement::is_operational)
                 })
         })
         .count();

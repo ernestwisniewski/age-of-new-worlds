@@ -6,6 +6,7 @@ import '../../../design_system/widgets/aonw_toolbar_icon.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../workers/presentation/improvement_damage_locations.dart';
 import '../read_model/empire_overview_view.dart';
 import 'empire_entity_rows.dart';
 import 'empire_gold_balance.dart';
@@ -29,6 +30,15 @@ List<Widget> empireEconomyItems(
     EmpireGoldBalance(player: player),
     const SizedBox(height: AonwSpacing.sm),
     EmpireGoldSources(player: player, onCity: onCity),
+    if (player.damagedImprovements.isNotEmpty) ...[
+      const SizedBox(height: AonwSpacing.sm),
+      ImprovementDamageLocations(
+        key: ValueKey(('empire-damaged-improvements', player.actorPlayerId)),
+        player: player,
+        sites: player.damagedImprovements.keys.toList(),
+        onFocus: onRoad,
+      ),
+    ],
     if (_hasRoads(player)) ...[
       const SizedBox(height: AonwSpacing.sm),
       EmpireRoadNetwork(

@@ -7,6 +7,8 @@ mod city_economy;
 mod diplomacy_history;
 #[path = "client_contract/discovered_resources.rs"]
 mod discovered_resources;
+#[path = "client_contract/improvement.rs"]
+mod improvement;
 #[path = "client_contract/resource_trade_offers.rs"]
 mod resource_trade_offers;
 #[path = "client_contract/unit_action_options.rs"]
@@ -103,6 +105,7 @@ fn player_snapshot() -> PlayerViewSnapshotDto {
         field_improvements: vec![FieldImprovementViewDto {
             coordinate: coordinate(2, 4),
             improvement: FieldImprovementKindDto::Mine,
+            pillaged: false,
             owned_by_recipient: true,
         }],
         roads: Vec::new(),

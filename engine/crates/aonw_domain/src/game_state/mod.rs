@@ -602,6 +602,22 @@ impl GameState {
         self.into_after_unit_action(revision, unit, interaction, None)
     }
 
+    /// Changes a farm or extraction site and exhausts the unit atomically.
+    ///
+    /// # Errors
+    /// Returns an error when the site cannot change, the unit is absent or the state is invalid.
+    pub fn into_after_improvement_action(
+        mut self,
+        revision: StateRevision,
+        unit: Unit,
+        interaction: InteractionState,
+        pillaged: bool,
+    ) -> Result<Self, GameStateBuildError> {
+        self.infrastructure
+            .set_improvement_damage(unit.position(), pillaged)?;
+        self.into_after_unit_action(revision, unit, interaction, None)
+    }
+
     /// Consumes the aggregate and applies one complete unit-action update.
     ///
     /// # Errors

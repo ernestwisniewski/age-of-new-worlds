@@ -333,14 +333,14 @@ fn assert_knowledge_digest_changes(source: &GameStateDto) {
 fn field_improvement_digest_uses_coordinate_canonical_order() {
     let mut left = complete_state_contract();
     left.field_improvements.push(FieldImprovementDto {
+        pillaged: false,
         coordinate: coordinate(2, 2),
         kind: FieldImprovementKindDto::Mine,
         built_by_city_id: None,
     });
-    let mut right = left.clone();
-    right.field_improvements.reverse();
-
-    assert_eq!(contract_digest(&left), contract_digest(&right));
+    let before = contract_digest(&left);
+    left.field_improvements.reverse();
+    assert_eq!(contract_digest(&left), before);
 }
 
 #[test]

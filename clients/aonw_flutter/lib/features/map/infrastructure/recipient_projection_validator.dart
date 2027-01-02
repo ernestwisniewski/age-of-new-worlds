@@ -17,7 +17,7 @@ final class RecipientProjectionValidator {
       throw const FormatException('Recipient snapshot identity is invalid.');
     }
     final participantIds = _validateParticipants(snapshot.participants);
-    _validateFog(snapshot.fog);
+    _validateFog(snapshot);
     validateOrderedIds(snapshot.units, (unit) => unit.id, 'unit');
     validateOrderedIds(snapshot.cities, (city) => city.id, 'city');
     validateOrderedIds(
@@ -82,7 +82,8 @@ final class RecipientProjectionValidator {
     return ids;
   }
 
-  void _validateFog(AonwPlayerFogView fog) {
+  void _validateFog(AonwPlayerViewSnapshot snapshot) {
+    final fog = snapshot.fog;
     validateOrderedCoordinateValues(fog.discoveredHexes, 'discovered fog');
     validateOrderedCoordinateValues(fog.visibleHexes, 'visible fog');
     if (!fog.enabled &&
@@ -98,10 +99,28 @@ final class RecipientProjectionValidator {
         deposits.any((hex) => !discovered.contains(coordinateKey(hex)))) {
       throw const FormatException('Resource on an undiscovered tile.');
     }
-    if (fog.visibleHexes.any(
-      (coordinate) => !discovered.contains(coordinateKey(coordinate)),
-    )) {
-      throw const FormatException('Visible recipient fog is not discovered.');
+    if (fog.enabled) _validateVisibility(snapshot, discovered);
+  }
+
+  void _validateVisibility(
+    AonwPlayerViewSnapshot snapshot,
+    Set<CoordinateKey> discovered,
+  ) {
+    // A site may remain visible to its owner after sight is lost. No
+    // other player should learn that an improvement was raided or repaired.
+    final foreign = {
+      for (final site in snapshot.fieldImprovements)
+        if (!site.ownedByRecipient) coordinateKey(site.coordinate),
+    };
+    for (final coordinate in snapshot.fog.visibleHexes) {
+      final hex = coordinateKey(coordinate);
+      if (!discovered.contains(hex)) {
+        throw const FormatException('Visible recipient fog is not discovered.');
+      }
+      if (foreign.isNotEmpty) foreign.remove(hex);
+    }
+    if (foreign.isNotEmpty) {
+      throw const FormatException('Foreign improvement outside current sight.');
     }
   }
 

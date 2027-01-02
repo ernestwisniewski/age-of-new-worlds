@@ -81,6 +81,8 @@ final class WorkerViewMapper {
   }) => FieldImprovementView(
     coordinate: _coordinate(wire.coordinate, map),
     improvement: _improvement(wire.improvement),
+    ownedByRecipient: wire.ownedByRecipient,
+    pillaged: wire.pillaged,
     eraColumn: fieldImprovementColumnFor(
       era,
       ownedByRecipient: wire.ownedByRecipient,

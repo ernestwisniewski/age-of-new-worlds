@@ -8,7 +8,10 @@ pub(super) fn hash_infrastructure(writer: &mut DigestWriter, state: &Infrastruct
     writer.usize(improvements.len());
     for improvement in improvements {
         writer.coordinate(improvement.coordinate());
-        writer.u8(improvement_tag(improvement.kind()));
+        // All historical kind tags fit in seven bits. The high bit leaves every
+        // undamaged save and its replay digest byte-for-byte unchanged.
+        let damage = u8::from(improvement.is_pillaged()) << 7;
+        writer.u8(improvement_tag(improvement.kind()) | damage);
         writer.optional_text(
             improvement
                 .built_by_city_id()

@@ -7,6 +7,7 @@ import '../../map/presentation/input/map_gamepad_navigation.dart';
 import '../../map/presentation/widgets/map_gamepad_region.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../workers/presentation/improvement_damage_locations.dart';
 import '../application/activity_notification_inbox.dart';
 import '../application/road_damage_inbox.dart';
 import '../read_model/activity_history_view.dart';
@@ -118,7 +119,8 @@ final class _ActivityNotificationHostState
   Widget build(BuildContext context) {
     final items = _inbox.items;
     final damage = _damage.pending;
-    if (_paused || widget.deferDisplay || (items.isEmpty && damage.isEmpty)) {
+    final sites = _damage.improvements;
+    if (_paused || widget.deferDisplay || (items.isEmpty && _damage.isEmpty)) {
       return const SizedBox.shrink();
     }
     return MapGamepadRegion(
@@ -140,6 +142,17 @@ final class _ActivityNotificationHostState
                   onDismiss: () => _resolveDamage(damage, null),
                 ),
               ),
+            if (sites.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AonwSpacing.sm),
+                child: ImprovementDamageLocations(
+                  key: ValueKey((_scope, 'sites')),
+                  player: widget.player,
+                  sites: sites,
+                  onFocus: (hex) => _resolveDamage(sites, hex),
+                  onDismiss: () => _resolveDamage(sites, null),
+                ),
+              ),
             for (final item in items)
               Padding(
                 key: ValueKey((
@@ -159,10 +172,11 @@ final class _ActivityNotificationHostState
     if (!mounted ||
         _paused ||
         widget.deferDisplay ||
-        !identical(damage, _damage.pending)) {
+        (!identical(damage, _damage.pending) &&
+            !identical(damage, _damage.improvements))) {
       return;
     }
-    _change(() => _damage.dismiss(hex));
+    _change(() => _damage.dismiss(damage, hex));
     _syncTimer();
     if (hex != null) widget.onFocus(hex);
   }

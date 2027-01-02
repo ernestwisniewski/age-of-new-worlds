@@ -1932,6 +1932,38 @@ class AonwLocalizationsFr extends AonwLocalizations {
       'Un ouvrier est déjà affecté à chaque route endommagée.';
 
   @override
+  String get pillageImprovement => 'Piller l’aménagement';
+
+  @override
+  String get repairImprovement => 'Réparer l’aménagement';
+
+  @override
+  String get pillageImprovementEffect =>
+      'Jusqu’à la réparation, la case perd son bonus et toute extraction cesse. Les pertes de la ville dépendent de l’utilisation de la case.';
+
+  @override
+  String get repairImprovementEffect =>
+      'Rétablissez le bonus sans dépenser de charge de construction. Le gain de la ville dépend de l’utilisation de la case.';
+
+  @override
+  String improvementPerTurn(String resource) {
+    return '$resource par tour';
+  }
+
+  @override
+  String get pillagedImprovement =>
+      'Aménagement pillé. Le bonus reviendra dès qu’un ouvrier l’aura réparé.';
+
+  @override
+  String improvementDamageCount(int count) {
+    return 'Aménagements endommagés · $count';
+  }
+
+  @override
+  String get improvementDamageHint =>
+      'Envoyez un ouvrier sur place pour effectuer les réparations.';
+
+  @override
   String get pillageRoad => 'Piller la route';
 
   @override

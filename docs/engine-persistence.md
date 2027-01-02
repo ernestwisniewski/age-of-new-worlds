@@ -78,6 +78,13 @@ or the reason and endpoint of an interrupted repair. A saved worker never
 silently switches to an alternative route. Absent repair fields leave
 earlier behavior 12 states unchanged.
 
+Client API 72 and host API 36 introduce [field improvement actions](multiplayer-protocol.md#field-improvement-actions).
+A damaged site adds `pillaged: true` to the stored improvement. The
+state digest uses the high bit of the improvement kind tag for damage.
+Undamaged sites keep their previous tags and omit the extra field.
+Both new commands use the existing spent-movement flag. Their forecasts
+are computed per recipient and never persisted.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

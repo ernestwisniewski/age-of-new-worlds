@@ -1,3 +1,6 @@
+import '../../cities/read_model/city_view.dart';
+import '../../map/read_model/map_view.dart';
+import '../../map/read_model/pending_action_view.dart';
 import '../../map/read_model/player_map_view.dart';
 import 'active_unit_order_view.dart';
 import 'army_supply_view.dart';
@@ -17,6 +20,23 @@ enum UnitRoutineActionRejectionCodeView {
   unitDefinitionMissing,
 }
 
+/// Nominal change to this tile. City output and enemy reserves are private.
+final class ImprovementImpactView {
+  const ImprovementImpactView({
+    required this.action,
+    required this.improvement,
+    required this.yields,
+    this.resource,
+    this.amountPerTurn = 0,
+  });
+
+  final UnitActionKindView action;
+  final FieldImprovementKind improvement;
+  final YieldValueView yields;
+  final MapResource? resource;
+  final int amountPerTurn;
+}
+
 /// Selected-unit query facts, valid only for this recipient revision.
 final class UnitActionOptionsView {
   UnitActionOptionsView({
@@ -29,6 +49,7 @@ final class UnitActionOptionsView {
     required this.movementUnitsPerPoint,
     this.roadAction,
     this.roadImpact,
+    this.improvementImpact,
     List<ActiveUnitOrderView> activeOrders = const [],
     this.supply,
     this.supplyMap,
@@ -55,6 +76,7 @@ final class UnitActionOptionsView {
   final bool canHeal;
   final UnitActionKindView? roadAction;
   final ({int cities, int units})? roadImpact;
+  final ImprovementImpactView? improvementImpact;
   final ArmySupplyView? supply;
   final ArmySupplyMapView? supplyMap;
   final int? hitPoints;
@@ -76,6 +98,8 @@ final class UnitActionOptionsView {
     UnitActionKindView.fortify => canFortify,
     UnitActionKindView.skip => canSkip,
     UnitActionKindView.cancel => canCancel,
+    UnitActionKindView.pillageImprovement ||
+    UnitActionKindView.repairImprovement => action == improvementImpact?.action,
     UnitActionKindView.pillageRoad ||
     UnitActionKindView.repairRoad => action == roadAction,
   };

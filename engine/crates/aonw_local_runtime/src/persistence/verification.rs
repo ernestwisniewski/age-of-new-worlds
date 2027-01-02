@@ -213,6 +213,8 @@ fn dispatch_replay(
         ReplayRuntimeCommand::Fortify(value) => runtime.fortify_unit(&value),
         ReplayRuntimeCommand::PillageRoad(value) => runtime.pillage_road(&value),
         ReplayRuntimeCommand::RepairRoad(value) => runtime.repair_road(&value),
+        ReplayRuntimeCommand::PillageImprovement(value) => runtime.pillage_improvement(&value),
+        ReplayRuntimeCommand::RepairImprovement(value) => runtime.repair_improvement(&value),
         ReplayRuntimeCommand::EndTurn(value) => runtime.end_turn(value),
         ReplayRuntimeCommand::SubmitTurn(value) => runtime.submit_turn(value),
         ReplayRuntimeCommand::FinalizeTimedOutTurn(value) => {

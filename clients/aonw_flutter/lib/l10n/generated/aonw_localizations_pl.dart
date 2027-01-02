@@ -1902,6 +1902,38 @@ class AonwLocalizationsPl extends AonwLocalizations {
       'Do każdej uszkodzonej drogi wysłano już robotnika.';
 
   @override
+  String get pillageImprovement => 'Splądruj ulepszenie';
+
+  @override
+  String get repairImprovement => 'Napraw ulepszenie';
+
+  @override
+  String get pillageImprovementEffect =>
+      'Pole straci premię do czasu naprawy. Jeśli trwa tu wydobycie, zostanie wstrzymane. Straty miasta zależą od wykorzystania pola.';
+
+  @override
+  String get repairImprovementEffect =>
+      'Naprawa przywróci premię pola bez zużycia ładunku budowy. Zysk miasta zależy od wykorzystania pola.';
+
+  @override
+  String improvementPerTurn(String resource) {
+    return '$resource na turę';
+  }
+
+  @override
+  String get pillagedImprovement =>
+      'Splądrowane. Premia pola wróci, gdy robotnik naprawi ulepszenie.';
+
+  @override
+  String improvementDamageCount(int count) {
+    return 'Uszkodzone ulepszenia · $count';
+  }
+
+  @override
+  String get improvementDamageHint =>
+      'Wyślij tam robotnika, by naprawić zniszczenia.';
+
+  @override
   String get pillageRoad => 'Splądruj drogę';
 
   @override

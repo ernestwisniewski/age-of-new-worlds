@@ -116,20 +116,13 @@ final class AonwClientRequest {
       AonwClientRequest._(const {'type': 'snapshot'});
 
   factory AonwClientRequest.cityPlanning({required int expectedRevision}) =>
-      AonwClientRequest._({
-        'type': 'query',
-        'query': {'type': 'cityPlanning', 'expectedRevision': expectedRevision},
-      });
+      AonwClientRequest._(_revisionQuery('cityPlanning', expectedRevision));
 
   factory AonwClientRequest.pendingTurnActions({
     required int expectedRevision,
-  }) => AonwClientRequest._({
-    'type': 'query',
-    'query': {
-      'type': 'pendingTurnActions',
-      'expectedRevision': expectedRevision,
-    },
-  });
+  }) => AonwClientRequest._(
+    _revisionQuery('pendingTurnActions', expectedRevision),
+  );
 
   factory AonwClientRequest.inspectHex({
     required int expectedRevision,
@@ -146,14 +139,7 @@ final class AonwClientRequest {
   factory AonwClientRequest.reachable({
     required int expectedRevision,
     required String unitId,
-  }) => AonwClientRequest._({
-    'type': 'query',
-    'query': {
-      'type': 'reachable',
-      'expectedRevision': expectedRevision,
-      'unitId': unitId,
-    },
-  });
+  }) => AonwClientRequest._(_unitQuery('reachable', expectedRevision, unitId));
 
   factory AonwClientRequest.routePlan({
     required int expectedRevision,
@@ -173,14 +159,9 @@ final class AonwClientRequest {
   factory AonwClientRequest.unitLogisticsOptions({
     required int expectedRevision,
     required String unitId,
-  }) => AonwClientRequest._({
-    'type': 'query',
-    'query': {
-      'type': 'unitLogisticsOptions',
-      'expectedRevision': expectedRevision,
-      'unitId': unitId,
-    },
-  });
+  }) => AonwClientRequest._(
+    _unitQuery('unitLogisticsOptions', expectedRevision, unitId),
+  );
 
   factory AonwClientRequest.unitActionOptions({
     required int expectedRevision,
@@ -333,6 +314,20 @@ final class AonwClientRequest {
   }) =>
       AonwClientRequest._(_unitCommand('repairRoad', expectedRevision, unitId));
 
+  factory AonwClientRequest.pillageImprovement({
+    required int expectedRevision,
+    required String unitId,
+  }) => AonwClientRequest._(
+    _unitCommand('pillageImprovement', expectedRevision, unitId),
+  );
+
+  factory AonwClientRequest.repairImprovement({
+    required int expectedRevision,
+    required String unitId,
+  }) => AonwClientRequest._(
+    _unitCommand('repairImprovement', expectedRevision, unitId),
+  );
+
   factory AonwClientRequest.endTurn({required int expectedRevision}) =>
       AonwClientRequest._({
         'type': 'dispatch',
@@ -389,6 +384,11 @@ final class AonwClientRequest {
   /// Encodes the query payload for the authoritative host.
   String toPlayerQueryJson() => _playerPayload(request, 'query', 'query');
 }
+
+Map<String, Object?> _revisionQuery(String type, int expectedRevision) => {
+  'type': 'query',
+  'query': {'type': type, 'expectedRevision': expectedRevision},
+};
 
 String _playerPayload(Map<String, Object?> request, String type, String field) {
   final payload = request[field];

@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 71 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 35 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 72 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 36 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -280,7 +280,7 @@ which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
 
 ### Road actions
 
-Client API 71 and server host API 35 require `canPillageRoad` and
+Client API 72 and server host API 36 require `canPillageRoad` and
 `canRepairRoad` in every `unitActionOptions` response. At most one can
 be true. Both commands take only `unitId` and `expectedRevision`. The
 engine reads the current tile, the original builder and the diplomatic
@@ -308,6 +308,28 @@ hidden attacker nor another player's private network status. See the [parity tes
 Movement uses the existing [discovered road rules](../engine/crates/aonw_engine/src/movement/route_roads/tests.rs).
 A route across previously explored terrain can still show a change in
 travel cost or road discounts beyond current sight.
+
+### Field improvement actions
+
+The optional `improvementImpact` in `unitActionOptions` offers one on-site
+action. It can coexist with a road offer. Its `action` is `pillage` or
+`repair`. The `improvement` identifies the site and `yields` gives the
+nonnegative food, production, gold and defense bonuses on that tile.
+Only a repair can report `amountPerTurn: 1` with `resource` set to `oil`
+or `aluminium` for the corresponding known deposit. Otherwise
+`amountPerTurn` is zero and `resource` is absent.
+
+Send `pillageImprovement` or `repairImprovement` with `unitId` and
+`expectedRevision`. Both hosts verify the unit, movement, current field
+condition, visibility and ownership. Pillaging also requires war.
+The commands use the same movement lock as road actions. Only the chosen
+layer changes.
+
+Owners receive damage even outside sight. Other players receive only
+currently visible fields. In both `fieldImprovements` and
+`upsertedFieldImprovements`, `pillaged: true` marks damage. A healthy
+replacement omits the flag and clears any prior damage on that tile.
+See [local and online parity tests](../engine/crates/aonw_server_runtime/tests/player_command_parity/field_actions.rs).
 
 ### Worker repair orders
 

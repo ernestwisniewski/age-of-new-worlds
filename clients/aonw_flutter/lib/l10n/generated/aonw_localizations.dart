@@ -2338,6 +2338,54 @@ abstract class AonwLocalizations {
   /// **'Every damaged road already has a worker assigned.'**
   String get roadRepairAllAssigned;
 
+  /// No description provided for @pillageImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Pillage improvement'**
+  String get pillageImprovement;
+
+  /// No description provided for @repairImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Repair improvement'**
+  String get repairImprovement;
+
+  /// No description provided for @pillageImprovementEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'The tile loses its bonus until repaired. Any extraction here stops. City losses depend on how the tile is used.'**
+  String get pillageImprovementEffect;
+
+  /// No description provided for @repairImprovementEffect.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore the tile bonus without spending a build charge. The city’s gain depends on how the tile is used.'**
+  String get repairImprovementEffect;
+
+  /// No description provided for @improvementPerTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'{resource} per turn'**
+  String improvementPerTurn(String resource);
+
+  /// No description provided for @pillagedImprovement.
+  ///
+  /// In en, this message translates to:
+  /// **'Pillaged. The tile bonus is inactive until a worker repairs this improvement.'**
+  String get pillagedImprovement;
+
+  /// No description provided for @improvementDamageCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged improvements · {count}'**
+  String improvementDamageCount(int count);
+
+  /// No description provided for @improvementDamageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Move a worker here to repair the damage.'**
+  String get improvementDamageHint;
+
   /// No description provided for @pillageRoad.
   ///
   /// In en, this message translates to:
