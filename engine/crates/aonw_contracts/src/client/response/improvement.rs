@@ -1,7 +1,7 @@
 use serde::{Deserialize, Deserializer, Serialize};
 
 use super::YieldValueDto;
-use crate::{FieldImprovementKindDto, ResourceTypeDto};
+use crate::{CoordinateDto, FieldImprovementKindDto, ResourceTypeDto};
 
 /// Action available at the selected unit's location.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Deserialize, Serialize)]
@@ -72,4 +72,62 @@ fn yields<'de, D: Deserializer<'de>>(input: D) -> Result<YieldValueDto, D::Error
 
 fn resource<'de, D: Deserializer<'de>>(input: D) -> Result<Option<ResourceTypeDto>, D::Error> {
     ResourceTypeDto::deserialize(input).map(Some)
+}
+
+/// One revision-bound route to a damaged improvement belonging to this worker's owner.
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct ImprovementRepairPlanDto {
+    /// Current position through the damaged site, inclusive.
+    #[serde(deserialize_with = "crate::canonical::repair::repair_path")]
+    pub path: Vec<CoordinateDto>,
+    /// Expected turn advances until repair, zero for the current site.
+    pub turns: u32,
+    /// Expected field bonus and extraction restored on completion.
+    #[serde(deserialize_with = "repair_impact")]
+    pub impact: ImprovementImpactDto,
+    /// Whether this repair restores extraction of a resource in shortage.
+    pub shortage: bool,
+}
+
+fn repair_impact<'de, D: Deserializer<'de>>(input: D) -> Result<ImprovementImpactDto, D::Error> {
+    crate::canonical::deserialize_object(input, "an improvement repair impact object")
+}
+
+pub(super) fn repair_plans<'de, D: Deserializer<'de>>(
+    input: D,
+) -> Result<Vec<ImprovementRepairPlanDto>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(transparent)]
+    struct Plan(#[serde(deserialize_with = "read_plan")] ImprovementRepairPlanDto);
+
+    fn read_plan<'de, D: Deserializer<'de>>(
+        input: D,
+    ) -> Result<ImprovementRepairPlanDto, D::Error> {
+        crate::canonical::deserialize_object(input, "an improvement repair plan object")
+    }
+
+    let plans: Vec<_> = Vec::<Plan>::deserialize(input)?
+        .into_iter()
+        .map(|plan| plan.0)
+        .collect();
+    if plans.is_empty() || !consistent_plans(&plans) {
+        return Err(serde::de::Error::custom("invalid improvement repair plans"));
+    }
+    Ok(plans)
+}
+
+pub(super) fn consistent_plans(plans: &[ImprovementRepairPlanDto]) -> bool {
+    let mut endpoints = std::collections::BTreeSet::new();
+    plans.len() <= 8
+        && plans.iter().all(|plan| {
+            plan.path
+                .last()
+                .is_some_and(|end| endpoints.insert((end.col, end.row)))
+                && crate::canonical::repair::valid_path(&plan.path)
+                && usize::try_from(plan.turns).ok() == plan.path.len().checked_sub(1)
+                && plan.impact.action == ImprovementActionDto::Repair
+                && plan.impact.consistent()
+                && (!plan.shortage || plan.impact.resource.is_some())
+        })
 }

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:aonw_engine_client/aonw_engine_client.dart';
 import 'package:test/test.dart';
 
+part 'protocol_improvement_repair_cases.dart';
+
 const _start = {'col': 0, 'row': 1};
 const _mid = {'col': 1, 'row': 0};
 const _site = {'col': 2, 'row': 1};
@@ -17,7 +19,12 @@ const _job = {
   'totalTurns': 2,
 };
 
-AonwWorkerOptionsResult _offers(Object? plans) =>
+AonwWorkerOptionsResult _offers(
+  Object? plans, {
+  Map<String, Object?> extra = const {},
+}) => _workerOptions({'repairPlans': plans, ...extra});
+
+AonwWorkerOptionsResult _workerOptions(Map<String, Object?> extras) =>
     AonwWorkerOptionsResult.fromJson({
       'type': 'workerOptions',
       'unitId': 'crew',
@@ -35,7 +42,7 @@ AonwWorkerOptionsResult _offers(Object? plans) =>
       'roadBuildTurns': null,
       'roadRejectionCode': 'worker_road_unavailable',
       'automation': null,
-      'repairPlans': plans,
+      ...extras,
     });
 
 AonwPlayerUnitView _worker(
@@ -71,6 +78,7 @@ AonwPlayerUnitView _worker(
 });
 
 void main() {
+  _improvementRepairCases();
   test('repair sends the chosen site but no preview metrics or route', () {
     const target = AonwCoordinate(col: 2, row: 1);
     AonwClientRequest order({

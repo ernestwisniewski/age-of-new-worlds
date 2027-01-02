@@ -203,11 +203,12 @@ pub(crate) fn advance_road_plan(
     context: EngineContext<'_>,
     unit: &Unit,
 ) -> Result<Option<WorkerMutation>, WorkerRuleError> {
-    if let Some(WorkerJob::RoadRepair {
-        path, total_turns, ..
-    }) = unit.activity().worker_job()
+    if let Some(order) = unit
+        .activity()
+        .worker_job()
+        .and_then(super::repair::Order::from_job)
     {
-        return super::repair::advance(state, context, unit, path, *total_turns).map(Some);
+        return order.advance(state, context, unit).map(Some);
     }
     let Some(WorkerJob::RoadPlan {
         destination,

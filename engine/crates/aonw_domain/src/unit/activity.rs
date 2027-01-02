@@ -67,6 +67,19 @@ pub enum WorkerJob {
         /// Original number of advances approved.
         total_turns: u32,
     },
+    /// Travel to a pillaged improvement, then repair it at settlement.
+    ImprovementRepair {
+        /// Worker's current coordinate.
+        target: HexCoord,
+        /// Exact site kind to revalidate before releasing the repair.
+        improvement: FieldImprovementKind,
+        /// Approved suffix from the current position through the damage.
+        path: Box<[HexCoord]>,
+        /// Advances until repair, including the final settlement.
+        remaining_turns: u32,
+        /// Original number of advances approved.
+        total_turns: u32,
+    },
     /// Construction of a road segment.
     RoadConstruction {
         /// Target coordinate.
@@ -86,6 +99,7 @@ impl WorkerJob {
             Self::FieldImprovement { target, .. }
             | Self::RoadPlan { target, .. }
             | Self::RoadRepair { target, .. }
+            | Self::ImprovementRepair { target, .. }
             | Self::RoadConstruction { target, .. } => *target,
         }
     }
@@ -102,6 +116,9 @@ impl WorkerJob {
             | Self::RoadRepair {
                 remaining_turns, ..
             }
+            | Self::ImprovementRepair {
+                remaining_turns, ..
+            }
             | Self::RoadConstruction {
                 remaining_turns, ..
             } => *remaining_turns,
@@ -114,6 +131,7 @@ impl WorkerJob {
             Self::FieldImprovement { total_turns, .. }
             | Self::RoadPlan { total_turns, .. }
             | Self::RoadRepair { total_turns, .. }
+            | Self::ImprovementRepair { total_turns, .. }
             | Self::RoadConstruction { total_turns, .. } => *total_turns,
         }
     }
@@ -139,6 +157,19 @@ impl WorkerJob {
                 ..
             } => Self::RoadRepair {
                 target: *target,
+                path: path.clone(),
+                remaining_turns,
+                total_turns: *total_turns,
+            },
+            Self::ImprovementRepair {
+                target,
+                improvement,
+                path,
+                total_turns,
+                ..
+            } => Self::ImprovementRepair {
+                target: *target,
+                improvement: *improvement,
                 path: path.clone(),
                 remaining_turns,
                 total_turns: *total_turns,

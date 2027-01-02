@@ -124,7 +124,14 @@ fn improvement_impact(value: &UnitActionOptions) -> Option<ImprovementImpactDto>
         (false, true) => ImprovementActionDto::Repair,
         _ => return None,
     };
-    Some(ImprovementImpactDto {
+    Some(encode_impact(impact, action))
+}
+
+pub(super) fn encode_impact(
+    impact: aonw_engine::ImprovementImpact,
+    action: ImprovementActionDto,
+) -> ImprovementImpactDto {
+    ImprovementImpactDto {
         action,
         improvement: crate::encode_improvement(impact.kind),
         yields: YieldValueDto {
@@ -135,7 +142,7 @@ fn improvement_impact(value: &UnitActionOptions) -> Option<ImprovementImpactDto>
         },
         resource: impact.resource.map(crate::encode_resource),
         amount_per_turn: impact.amount_per_turn,
-    })
+    }
 }
 
 fn coordinates(tiles: &[aonw_domain::HexCoord]) -> Vec<CoordinateDto> {

@@ -20,12 +20,26 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
             }
             (target, path)
         }
-        Some(WorkerJob::RoadRepair {
-            target,
-            path,
-            remaining_turns,
-            total_turns,
-        }) => {
+        Some(WorkerJob::ImprovementRepair { improvement, .. })
+            if !improvement.can_be_pillaged() =>
+        {
+            return Err(UnitBuildError::InvalidRoadPlan);
+        }
+        Some(
+            WorkerJob::RoadRepair {
+                target,
+                path,
+                remaining_turns,
+                total_turns,
+            }
+            | WorkerJob::ImprovementRepair {
+                target,
+                path,
+                remaining_turns,
+                total_turns,
+                ..
+            },
+        ) => {
             if *total_turns >= 1200
                 || remaining_turns > total_turns
                 || usize::try_from(*remaining_turns) != Ok(path.len())
@@ -59,33 +73,32 @@ pub(super) fn validate_road_plan(unit: &Unit) -> Result<(), UnitBuildError> {
 
 impl Unit {
     pub(super) fn interrupt_displaced_road_plan(&mut self, position: HexCoord) {
-        if position != self.position
-            && matches!(
-                self.activity.worker_job(),
-                Some(WorkerJob::RoadPlan { .. } | WorkerJob::RoadRepair { .. })
-            )
-        {
-            if let Some(WorkerJob::RoadPlan {
-                bypass: Some(endpoint),
-                report_stop: true,
-                ..
-            }) = self.activity.worker_job()
-            {
-                self.bypass_stop = Some(crate::BypassStop {
-                    reason: crate::BypassStopReason::Displaced,
-                    endpoint: *endpoint,
-                });
-            }
-            if let Some(WorkerJob::RoadRepair { path, .. }) = self.activity.worker_job()
-                && let Some(&endpoint) = path.last()
-            {
-                self.repair_stop = Some(crate::BypassStop {
-                    reason: crate::BypassStopReason::Displaced,
-                    endpoint,
-                });
-            }
-            self.activity = self.activity.with_worker(None, None);
+        if position == self.position {
+            return;
         }
+        let displaced = |endpoint| crate::BypassStop {
+            reason: crate::BypassStopReason::Displaced,
+            endpoint,
+        };
+        match self.activity.worker_job() {
+            Some(WorkerJob::RoadPlan {
+                bypass,
+                report_stop,
+                ..
+            }) => {
+                if *report_stop {
+                    self.bypass_stop = bypass.map(displaced);
+                }
+            }
+            Some(WorkerJob::RoadRepair { path, .. }) => {
+                self.repair_stop = path.last().copied().map(displaced);
+            }
+            Some(WorkerJob::ImprovementRepair { path, .. }) => {
+                self.improvement_repair_stop = path.last().copied().map(displaced);
+            }
+            _ => return,
+        }
+        self.activity = self.activity.with_worker(None, None);
     }
 
     /// Starts worker construction and clears conflicting worker orders.

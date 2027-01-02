@@ -1903,11 +1903,17 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get roadRepairPriorityArmy => 'Ejército';
 
   @override
+  String get repairPriorityShortage => 'Escasez';
+
+  @override
+  String get repairRelievesShortage => 'Ayuda a reducir la escasez';
+
+  @override
   String get roadRepairPriorityEconomy => 'Economía';
 
   @override
   String get roadRepairUnavailable =>
-      'No hay una ruta segura hasta el tramo dañado. Comprueba la visibilidad y los enemigos cercanos.';
+      'No hay una ruta segura hasta la zona dañada. Comprueba la visibilidad y los enemigos cercanos.';
 
   @override
   String get roadRepairActive => 'Reparaciones en curso';
@@ -1920,7 +1926,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get roadRepairSafety =>
-      'El trabajador avanza una casilla por turno y repara la carretera en el turno siguiente a su llegada. Si hay peligro, interrumpe la tarea.';
+      'El trabajador avanza una casilla por turno y hace la reparación en el turno siguiente a su llegada. Si hay peligro, interrumpe la tarea.';
 
   @override
   String get roadRepairCities => 'Bonificaciones de ciudades recuperadas';
@@ -1930,7 +1936,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
 
   @override
   String get roadRepairAllAssigned =>
-      'Todas las carreteras dañadas ya tienen un trabajador asignado.';
+      'Todas las zonas dañadas ya tienen un trabajador asignado.';
 
   @override
   String get pillageImprovement => 'Saquear mejora';
@@ -1985,7 +1991,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get workerRoadPlan => 'Planear carretera a una ciudad';
 
   @override
-  String get workerRoadChoose => 'Elige la ciudad de destino';
+  String get workerRoadChoose => 'Elige el destino';
 
   @override
   String get workerRoadConfirm => 'Iniciar construcción';
@@ -4423,7 +4429,7 @@ class AonwLocalizationsEs extends AonwLocalizations {
   String get workerBypassPlan => 'Planificar desvío';
 
   @override
-  String get workerRoadRoutes => 'Planificar carretera';
+  String get workerRoadRoutes => 'Planificar ruta';
 
   @override
   String workerBypassTarget(String city, int col, int row) {

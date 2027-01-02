@@ -45,6 +45,20 @@ abstract final class AonwWorkerRequest {
     required String unitId,
   }) => _workerCommand('cancelWorkerAssignment', expectedRevision, unitId);
 
+  /// The host revalidates the worker and selects the route at this revision.
+  static AonwClientRequest planImprovementRepair({
+    required int expectedRevision,
+    required String unitId,
+    required AonwCoordinate target,
+  }) {
+    if (!target.isMapPosition) {
+      throw ArgumentError.value(target, 'target', 'Invalid repair site.');
+    }
+    return _workerCommand('planImprovementRepair', expectedRevision, unitId, {
+      'target': {'col': target.col, 'row': target.row},
+    });
+  }
+
   /// New bypasses report interruptions. Omit the flag for ordinary roads,
   /// or pass false to reproduce a legacy bypass command.
   static AonwClientRequest buildRoad({

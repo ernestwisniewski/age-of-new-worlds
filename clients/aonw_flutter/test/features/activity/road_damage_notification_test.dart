@@ -101,6 +101,63 @@ void main() {
     });
   }
 
+  testWidgets(
+    'stopped field repairs reopen only their own alert and focus the crew',
+    (tester) async {
+      const site = (col: 1, row: 1);
+      const origin = (col: 9, row: 1);
+      final h = _Harness()..fields = [1];
+      await tester.pumpWidget(h.screen());
+      await _tap(tester, dismissFields);
+      h.units = [
+        testVisibleUnit(
+          ownerPlayerId: h.actor,
+          kind: VisibleUnitKind.worker,
+          coordinate: origin,
+          workerJob: const RoadConstructionJobView(
+            target: origin,
+            repairedImprovement: FieldImprovementKind.mine,
+            path: [origin, site],
+            remainingTurns: 2,
+            totalTurns: 2,
+          ),
+        ),
+      ];
+      await tester.pumpWidget(h.screen());
+      expect(field(1), findsNothing);
+      expect(_focus(1), findsOneWidget);
+      await _tap(tester, _dismiss);
+      h.units = [
+        testVisibleUnit(
+          ownerPlayerId: h.actor,
+          kind: VisibleUnitKind.worker,
+          coordinate: origin,
+          improvementRepairStop: const BypassStopView(
+            endpoint: site,
+            reason: BypassStopReasonView.enemyRange,
+          ),
+        ),
+      ];
+      await tester.pumpWidget(h.screen(scale: 2, width: 220, language: 'pl'));
+      final crew = find.byKey(
+        const ValueKey(('improvement-repair-worker', site)),
+      );
+      final l10n = tester.element(crew).aonwL10n;
+      expect(
+        find.textContaining(l10n.workerBypassStopReason('enemyRange')),
+        findsOneWidget,
+      );
+      expect(_notice, findsNothing);
+      await _tap(tester, crew);
+      expect(h.focused, [origin]);
+      expect(field(1), findsNothing);
+      h.revision++;
+      await tester.pumpWidget(h.screen());
+      expect(field(1), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('active repair pauses alerts, a stopped repair reopens once', (
     tester,
   ) async {

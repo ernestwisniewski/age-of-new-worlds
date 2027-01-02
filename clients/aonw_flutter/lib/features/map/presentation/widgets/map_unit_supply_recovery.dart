@@ -1,18 +1,34 @@
 part of 'map_selection_overlay.dart';
 
 final class _UnitBypassStop extends StatelessWidget {
-  const _UnitBypassStop({required this.stop, this.repair = false});
+  const _UnitBypassStop({
+    required this.stop,
+    this.repair = false,
+    this.field = false,
+  });
 
   final bool repair;
+  final bool field;
 
   final BypassStopView stop;
 
   @override
   Widget build(BuildContext context) => Column(
-    key: ValueKey(repair ? 'unit-repair-stop' : 'unit-bypass-stop'),
+    key: ValueKey(
+      field
+          ? 'unit-improvement-repair-stop'
+          : repair
+          ? 'unit-repair-stop'
+          : 'unit-bypass-stop',
+    ),
     crossAxisAlignment: CrossAxisAlignment.start,
     spacing: AonwSpacing.xs,
     children: [
+      if (field)
+        Text(
+          context.aonwL10n.repairImprovement,
+          style: AonwTextStyles.bodyStrong,
+        ),
       Text(
         repair
             ? '${context.aonwL10n.roadRepairStopped} · (${stop.endpoint.col}, ${stop.endpoint.row})'

@@ -149,6 +149,9 @@ final class PlayerMapViewMapper {
         needsArmySupply: unit.ownedDetails?.needsArmySupply ?? false,
         bypassStop: _workerStop(unit.ownedDetails?.bypassStop),
         repairStop: _workerStop(unit.ownedDetails?.repairStop),
+        improvementRepairStop: _workerStop(
+          unit.ownedDetails?.improvementRepairStop,
+        ),
         supplyReturnStop: switch (unit.ownedDetails?.supplyReturnStop) {
           null => null,
           final reason => SupplyReturnStopView.values.byName(reason.name),

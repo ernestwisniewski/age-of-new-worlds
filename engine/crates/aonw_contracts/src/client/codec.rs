@@ -34,6 +34,8 @@ pub enum ClientCodecError {
     InvalidRoadImpact,
     /// Field damage and restored extraction must match the selected action.
     InvalidImprovementImpact,
+    /// Worker repair plans must start here and exclude an active bypass review.
+    InvalidRepairPlan,
 }
 
 impl core::fmt::Display for ClientCodecError {
@@ -51,6 +53,7 @@ impl core::fmt::Display for ClientCodecError {
             ),
             Self::Json(source) => source.fmt(formatter),
             Self::InvalidSupplyMap => formatter.write_str("invalid army supply map"),
+            Self::InvalidRepairPlan => formatter.write_str("inconsistent worker repair plans"),
             Self::InvalidImprovementImpact => formatter.write_str("invalid field action preview"),
             Self::InvalidRoadImpact => formatter.write_str("invalid road action preview"),
             Self::InvalidObservation => formatter.write_str("invalid observed command frames"),

@@ -119,6 +119,13 @@ AonwClientRequest _request(WorkerActionView action, int expectedRevision) =>
       PreviewRoadPlanActionView() => throw const FormatException(
         'Road preview is local.',
       ),
+      BuildRoadActionView(:final unitId, plan: final plan?)
+          when plan.fieldRepair != null =>
+        AonwWorkerRequest.planImprovementRepair(
+          expectedRevision: expectedRevision,
+          unitId: unitId,
+          target: _roadTarget(plan.repair)!,
+        ),
       BuildRoadActionView(:final unitId, :final plan) =>
         AonwWorkerRequest.buildRoad(
           destination: plan?.destination,

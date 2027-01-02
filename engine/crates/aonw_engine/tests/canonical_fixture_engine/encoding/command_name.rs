@@ -43,6 +43,7 @@ pub(crate) const fn command_name(command: &ReplayCommandDto) -> &'static str {
         ReplayCommandDto::FortifyUnit { .. } => "FortifyUnit",
         ReplayCommandDto::PillageImprovement { .. } => "PillageImprovement",
         ReplayCommandDto::RepairImprovement { .. } => "RepairImprovement",
+        ReplayCommandDto::PlanImprovementRepair { .. } => "PlanImprovementRepair",
         ReplayCommandDto::PillageRoad { .. } => "PillageRoad",
         ReplayCommandDto::RepairRoad { .. } => "RepairRoad",
         ReplayCommandDto::EndTurn { .. } => "EndTurn",

@@ -6,6 +6,7 @@ import '../../../l10n/l10n.dart';
 import '../../cities/read_model/city_view.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import '../../workers/presentation/repair_worker_link.dart';
 import '../../workers/read_model/worker_view.dart';
 
 /// Uses only the recipient projection. A blockade can coexist with a detour.
@@ -62,7 +63,7 @@ final class EmpireRoadNetwork extends StatelessWidget {
             ),
           for (final hex in player.damagedRoads) ...[
             _road(l10n, hex, damaged: true),
-            ?_repairWorker(l10n, hex),
+            ?repairWorkerLink(l10n, player, hex, field: false, onUnit: onUnit),
           ],
           for (final hex in blocks) _road(l10n, hex, damaged: false),
           for (final city in cities) _city(l10n, city),
@@ -149,30 +150,6 @@ final class EmpireRoadNetwork extends StatelessWidget {
       title: damaged
           ? l10n.roadDamageFocus(hex.col, hex.row)
           : l10n.empireRoadFocus(hex.col, hex.row),
-    );
-  }
-
-  Widget? _repairWorker(AonwLocalizations l10n, MapHexCoordinate hex) {
-    final unit = player.repairWorkers[hex] ?? player.stoppedRepairWorkers[hex];
-    if (unit == null) return null;
-    final site = unit.coordinate;
-    final job = unit.workerJob;
-    final visit = onUnit;
-    final status = job == null ? l10n.roadRepairStopped : l10n.roadRepairActive;
-    return Padding(
-      padding: const EdgeInsets.only(left: AonwSpacing.md),
-      child: _row(
-        key: ValueKey(('empire-repair-worker', hex)),
-        onTap: visit == null ? null : () => visit(unit.id),
-        icon: AonwToolbarIconData.road,
-        color: job == null
-            ? AonwColorTokens.warning
-            : AonwColorTokens.brandLight,
-        title: '$status · (${site.col}, ${site.row})',
-        detail: job == null
-            ? l10n.workerBypassStopReason(unit.repairStop!.reason.name)
-            : l10n.turnCountLabel(job.remainingTurns),
-      ),
     );
   }
 

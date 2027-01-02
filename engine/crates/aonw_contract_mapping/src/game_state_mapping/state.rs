@@ -360,6 +360,7 @@ mod tests {
                 supply_return_stop: None,
                 bypass_stop: None,
                 repair_stop: None,
+                improvement_repair_stop: None,
                 army: Vec::new(),
                 queued_path: None,
                 merchant_trade_route: None,

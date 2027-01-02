@@ -158,10 +158,10 @@ pub use unit_work::{UnitWorkState, unit_work_state};
 pub use worker::{
     AssignWorkerToHexCommand, AutomateWorkerCommand, BlockedWorkerImprovement, BuildRoadCommand,
     BypassReview, BypassReviewReason, CancelWorkerAssignmentCommand, CancelWorkerJobCommand,
-    ConfirmWorkerImprovementCommand, RoadPlan, RoadRepairPlan, SelectWorkerImprovementCommand,
-    WorkerAutomationAction, WorkerAutomationExecution, WorkerAutomationMetrics,
-    WorkerAutomationOption, WorkerImprovementBlocker, WorkerImprovementOption, WorkerOptions,
-    WorkerOptionsQuery,
+    ConfirmWorkerImprovementCommand, ImprovementRepairPlan, PlanImprovementRepairCommand, RoadPlan,
+    RoadRepairPlan, SelectWorkerImprovementCommand, WorkerAutomationAction,
+    WorkerAutomationExecution, WorkerAutomationMetrics, WorkerAutomationOption,
+    WorkerImprovementBlocker, WorkerImprovementOption, WorkerOptions, WorkerOptionsQuery,
 };
 
 /// Stateless deterministic engine facade.

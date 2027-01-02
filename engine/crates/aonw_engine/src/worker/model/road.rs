@@ -105,3 +105,23 @@ impl<'command> BuildRoadCommand<'command> {
         self.unit_id
     }
 }
+
+/// Approves one site from the worker's revision-bound repair options.
+#[derive(Clone, Copy, Debug)]
+pub struct PlanImprovementRepairCommand<'command> {
+    pub(crate) expected_revision: u64,
+    pub(crate) unit_id: &'command UnitId,
+    pub(crate) target: HexCoord,
+}
+
+impl<'command> PlanImprovementRepairCommand<'command> {
+    /// Confirm only the endpoint. The engine reconstructs the approved route.
+    #[must_use]
+    pub const fn new(expected_revision: u64, unit_id: &'command UnitId, target: HexCoord) -> Self {
+        Self {
+            expected_revision,
+            unit_id,
+            target,
+        }
+    }
+}

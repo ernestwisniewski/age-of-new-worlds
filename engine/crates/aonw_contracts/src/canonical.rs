@@ -12,6 +12,7 @@ mod interaction;
 mod match_lifecycle;
 mod objective;
 mod outcome;
+pub(crate) mod repair;
 mod research;
 
 pub use artifact::{WorldArtifactDto, WorldArtifactLocationDto, WorldArtifactTypeDto};
@@ -105,7 +106,7 @@ impl BypassStopDto {
     pub(crate) fn repair_when_present<'de, D: serde::Deserializer<'de>>(
         input: D,
     ) -> Result<Option<Self>, D::Error> {
-        let stop: Self = deserialize_object(input, "an interrupted road repair object")?;
+        let stop: Self = deserialize_object(input, "an interrupted repair object")?;
         if stop.reason == BypassStopReasonDto::AnchorLost {
             return Err(serde::de::Error::custom("repairs have no city anchor"));
         }
@@ -198,6 +199,13 @@ pub struct UnitDto {
         deserialize_with = "BypassStopDto::repair_when_present"
     )]
     pub repair_stop: Option<BypassStopDto>,
+    /// Interrupted field improvement repair, disclosed only to the worker's owner.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "BypassStopDto::repair_when_present"
+    )]
+    pub improvement_repair_stop: Option<BypassStopDto>,
     pub army: Vec<ArmyTroopDto>,
     pub queued_path: Option<QueuedMovePathDto>,
     pub merchant_trade_route: Option<MerchantTradeRouteDto>,
@@ -279,6 +287,20 @@ pub enum WorkerJobDto {
         path: Vec<CoordinateDto>,
         remaining_turns: u32,
         total_turns: u32,
+    },
+    /// The approved route suffix to the owner's damaged field improvement.
+    #[serde(deserialize_with = "crate::canonical::repair::read_job")]
+    ImprovementRepair {
+        /// Worker's current site.
+        target: CoordinateDto,
+        /// Approved route suffix ending on the damaged improvement.
+        path: Vec<CoordinateDto>,
+        /// Turns until the repair settles.
+        remaining_turns: u32,
+        /// Original turn estimate.
+        total_turns: u32,
+        /// Original improvement to repair at the destination.
+        improvement: FieldImprovementKindDto,
     },
     /// The remaining route to an owned damaged road, including the current hex.
     RoadRepair {

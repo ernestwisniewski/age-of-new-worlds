@@ -317,6 +317,7 @@ enum ReplayRuntimeCommand {
         WorkerUnitRequest,
         Option<crate::command_dispatch::RoadDestination>,
     ),
+    PlanImprovementRepair(WorkerUnitRequest, aonw_domain::HexCoord),
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),

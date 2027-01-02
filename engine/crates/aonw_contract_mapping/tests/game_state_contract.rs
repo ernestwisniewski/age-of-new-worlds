@@ -52,59 +52,7 @@ fn contract() -> GameStateDto {
         cols: 5,
         rows: 5,
         occupancy_policy: UnitOccupancyPolicyDto::FriendlyStacking,
-        units: vec![UnitDto {
-            id: "unit-1".to_owned(),
-            owner_player_id: "player-1".to_owned(),
-            kind: UnitKindDto::Worker,
-            name: "unit.worker".to_owned(),
-            col: 1,
-            row: 1,
-            movement_units: 4,
-            fuel_limited: false,
-            road_action_spent: false,
-            supply_return_stop: None,
-            bypass_stop: None,
-            repair_stop: None,
-            army: vec![ArmyTroopDto {
-                kind: TroopKindDto::Settler,
-                count: 2,
-            }],
-            queued_path: Some(QueuedMovePathDto {
-                supply_recovery: false,
-                report_stop: false,
-                target_col: 2,
-                target_row: 1,
-                steps: vec![
-                    MovementStepDto {
-                        col: 1,
-                        row: 1,
-                        enter_cost_units: 0,
-                        cumulative_cost_units: 0,
-                    },
-                    MovementStepDto {
-                        col: 2,
-                        row: 1,
-                        enter_cost_units: 2,
-                        cumulative_cost_units: 2,
-                    },
-                ],
-            }),
-            merchant_trade_route: None,
-            activity: UnitActivityDto {
-                worker_job: Some(WorkerJobDto::RoadConstruction {
-                    target: CoordinateDto { col: 1, row: 1 },
-                    remaining_turns: 1,
-                    total_turns: 2,
-                }),
-                excavating_artifact_id: Some("artifact-1".to_owned()),
-                ..UnitActivityDto::default()
-            },
-            worker_build_charges: 4,
-            hit_points: Some(7),
-            experience_points: 11,
-            posture: UnitPostureDto::AutoWorking,
-            carried_artifact_id: None,
-        }],
+        units: vec![worker()],
         cities: vec![city()],
         city_founding_order: None,
         artifacts: vec![
@@ -139,6 +87,63 @@ fn contract() -> GameStateDto {
             score_by_player_id: BTreeMap::new(),
         },
         transport_network: transport_network(),
+    }
+}
+
+fn worker() -> UnitDto {
+    UnitDto {
+        id: "unit-1".to_owned(),
+        owner_player_id: "player-1".to_owned(),
+        kind: UnitKindDto::Worker,
+        name: "unit.worker".to_owned(),
+        col: 1,
+        row: 1,
+        movement_units: 4,
+        fuel_limited: false,
+        road_action_spent: false,
+        supply_return_stop: None,
+        bypass_stop: None,
+        repair_stop: None,
+        improvement_repair_stop: None,
+        army: vec![ArmyTroopDto {
+            kind: TroopKindDto::Settler,
+            count: 2,
+        }],
+        queued_path: Some(QueuedMovePathDto {
+            supply_recovery: false,
+            report_stop: false,
+            target_col: 2,
+            target_row: 1,
+            steps: vec![
+                MovementStepDto {
+                    col: 1,
+                    row: 1,
+                    enter_cost_units: 0,
+                    cumulative_cost_units: 0,
+                },
+                MovementStepDto {
+                    col: 2,
+                    row: 1,
+                    enter_cost_units: 2,
+                    cumulative_cost_units: 2,
+                },
+            ],
+        }),
+        merchant_trade_route: None,
+        activity: UnitActivityDto {
+            worker_job: Some(WorkerJobDto::RoadConstruction {
+                target: CoordinateDto { col: 1, row: 1 },
+                remaining_turns: 1,
+                total_turns: 2,
+            }),
+            excavating_artifact_id: Some("artifact-1".to_owned()),
+            ..UnitActivityDto::default()
+        },
+        worker_build_charges: 4,
+        hit_points: Some(7),
+        experience_points: 11,
+        posture: UnitPostureDto::AutoWorking,
+        carried_artifact_id: None,
     }
 }
 

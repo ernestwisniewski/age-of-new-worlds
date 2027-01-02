@@ -62,6 +62,7 @@ fn validate_capability(
                 | ReplayCommandDto::PillageRoad { .. }
                 | ReplayCommandDto::RepairRoad { .. }
                 | ReplayCommandDto::PillageImprovement { .. }
+                | ReplayCommandDto::PlanImprovementRepair { .. }
                 | ReplayCommandDto::RepairImprovement { .. }
         ) | (
             "turn-kernel-ready",

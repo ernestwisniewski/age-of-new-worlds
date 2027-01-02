@@ -9,13 +9,14 @@ use crate::{
     CancelResearchSelectionCommand, CancelWorkerAssignmentCommand, CancelWorkerJobCommand,
     ConfirmWorkerImprovementCommand, DeclareWarCommand, DetachTroopCommand, EngineContext,
     FoundCityCommand, GameEngine, MoveMerchantToCityCommand, MoveUnitCommand,
-    OpenResourceExchangeCommand, OpenResourceTradeCommand, RespondDiplomaticMessageCommand,
-    RespondDiplomaticProposalCommand, RushProductionCommand, SelectCityExpansionHexCommand,
-    SelectTechnologyCommand, SelectWorkerImprovementCommand, SendDiplomaticMessageCommand,
-    SendDiplomaticProposalCommand, SendGoldGiftCommand, SetCitySpecializationCommand,
-    StartArtifactExcavationCommand, StartBuildingCommand, StartCityProjectCommand,
-    StartUnitProductionCommand, StartWonderCommand, StateDigest, StoreArtifactInCityCommand,
-    ToggleWorkedHexCommand, TradeArtifactCommand, TurnCommand, UnitActionCommand,
+    OpenResourceExchangeCommand, OpenResourceTradeCommand, PlanImprovementRepairCommand,
+    RespondDiplomaticMessageCommand, RespondDiplomaticProposalCommand, RushProductionCommand,
+    SelectCityExpansionHexCommand, SelectTechnologyCommand, SelectWorkerImprovementCommand,
+    SendDiplomaticMessageCommand, SendDiplomaticProposalCommand, SendGoldGiftCommand,
+    SetCitySpecializationCommand, StartArtifactExcavationCommand, StartBuildingCommand,
+    StartCityProjectCommand, StartUnitProductionCommand, StartWonderCommand, StateDigest,
+    StoreArtifactInCityCommand, ToggleWorkedHexCommand, TradeArtifactCommand, TurnCommand,
+    UnitActionCommand,
 };
 
 mod budget;
@@ -90,6 +91,8 @@ pub enum PlayerCommand<'command> {
     CancelWorkerAssignment(CancelWorkerAssignmentCommand<'command>),
     /// Starts road construction at the current coordinate.
     BuildRoad(BuildRoadCommand<'command>),
+    /// Dispatches a worker to repair one owned pillaged field improvement.
+    PlanImprovementRepair(PlanImprovementRepairCommand<'command>),
     /// Starts or continues deterministic worker automation.
     AutomateWorker(AutomateWorkerCommand<'command>),
     /// Resolves one visible unit or city attack.
@@ -301,6 +304,14 @@ impl GameEngine {
                 context,
                 command,
                 crate::worker::apply_build_road,
+                map_hash,
+                ruleset_hash,
+            ),
+            PlayerCommand::PlanImprovementRepair(command) => apply_worker_command(
+                state,
+                context,
+                command,
+                crate::worker::apply_improvement_repair,
                 map_hash,
                 ruleset_hash,
             ),

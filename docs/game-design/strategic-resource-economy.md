@@ -46,7 +46,14 @@ After a raid, the tank draws one oil per turn from reserves unless a
 delivery replaces the missing production.
 
 Find damaged tiles in the notification or under **Empire** > **Economy**.
-Move an idle worker onto an owned damaged site and select
+Choose [**Plan repairs**](road-network.md#planning-repairs) to compare
+ready workers and preview safe routes. Use **Shortages** to prioritize
+a known oil well or bauxite mine when its output would help with a
+shortage. This includes a projected fuel gap for tanks. Restoring one
+unit per turn may cover only part of the deficit. The worker checks the
+route again each turn and stops if a new threat blocks the way.
+
+If an idle worker is already on an owned damaged site, select
 **Repair improvement**. Review the bonus and any known extraction that will resume.
 The repair takes effect immediately, uses all remaining movement and costs
 no build charge. Peace does not prevent repairs. Missed production is lost.

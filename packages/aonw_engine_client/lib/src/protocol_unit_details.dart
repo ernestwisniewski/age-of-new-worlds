@@ -64,6 +64,7 @@ final class AonwOwnedUnitDetails {
     this.supplyReturnStop,
     this.bypassStop,
     this.repairStop,
+    this.improvementRepairStop,
   }) : assert(!hasArmySupply || !needsArmySupply);
 
   factory AonwOwnedUnitDetails.fromJson(Object? source) {
@@ -77,6 +78,11 @@ final class AonwOwnedUnitDetails {
       supplyReturnStop: _readStop(value, needsSupply),
       bypassStop: _readWorkerStop(value, 'bypassStop', armyFlag),
       repairStop: _readWorkerStop(value, 'repairStop', armyFlag),
+      improvementRepairStop: _readWorkerStop(
+        value,
+        'improvementRepairStop',
+        armyFlag,
+      ),
       canOfferCityFounding: readBool(
         value['canOfferCityFounding'],
         'canOfferCityFounding',
@@ -128,8 +134,7 @@ final class AonwOwnedUnitDetails {
       if (value.containsKey('hasArmySupply')) 'hasArmySupply',
       if (value.containsKey('needsArmySupply')) 'needsArmySupply',
       if (value.containsKey('supplyReturnStop')) 'supplyReturnStop',
-      if (value.containsKey('bypassStop')) 'bypassStop',
-      if (value.containsKey('repairStop')) 'repairStop',
+      ..._workerStopFields.where(value.containsKey),
     }, 'owned unit details');
   }
 
@@ -159,6 +164,12 @@ final class AonwOwnedUnitDetails {
     throw const FormatException('Unknown supply return stop.');
   }
 
+  static const _workerStopFields = {
+    'bypassStop',
+    'repairStop',
+    'improvementRepairStop',
+  };
+
   static AonwBypassStop? _readWorkerStop(
     Map<String, Object?> value,
     String key,
@@ -167,11 +178,11 @@ final class AonwOwnedUnitDetails {
     if (!value.containsKey(key)) return null;
     if (hasArmyFlag ||
         _hasOrder(value) ||
-        (value.containsKey('bypassStop') && value.containsKey('repairStop'))) {
-      throw const FormatException('Inconsistent road interruption.');
+        _workerStopFields.where(value.containsKey).length != 1) {
+      throw const FormatException('Inconsistent worker interruption.');
     }
     final stop = AonwBypassStop.fromJson(value[key]);
-    if (key == 'repairStop' && stop.reason == AonwBypassStopReason.anchorLost) {
+    if (key != 'bypassStop' && stop.reason == AonwBypassStopReason.anchorLost) {
       throw const FormatException('A repair has no city anchor.');
     }
     return stop;
@@ -191,6 +202,7 @@ final class AonwOwnedUnitDetails {
 
   final AonwBypassStop? bypassStop;
   final AonwBypassStop? repairStop;
+  final AonwBypassStop? improvementRepairStop;
   final AonwSupplyReturnStop? supplyReturnStop;
   final bool hasArmySupply;
   final bool needsArmySupply;

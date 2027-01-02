@@ -353,6 +353,7 @@ fn complete_unit() -> UnitDto {
         supply_return_stop: None,
         bypass_stop: None,
         repair_stop: None,
+        improvement_repair_stop: None,
         army: vec![ArmyTroopDto {
             kind: TroopKindDto::Settler,
             count: 2,

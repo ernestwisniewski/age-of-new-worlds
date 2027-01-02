@@ -9,6 +9,7 @@ import 'package:aonw_flutter/features/map/infrastructure/engine_game_session_ope
 import 'package:aonw_flutter/features/map/infrastructure/engine_hex_inspection_gateway.dart';
 import 'package:aonw_flutter/features/map/infrastructure/engine_movement_gateway.dart';
 import 'package:aonw_flutter/features/map/infrastructure/recipient_projection_cache.dart';
+import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/research/application/research_session_port.dart';
 import 'package:aonw_flutter/features/research/infrastructure/engine_research_gateway.dart';
@@ -81,6 +82,49 @@ void main() {
         'destination': 'anchor',
         'bypass': {'col': 1, 'row': 0},
         'reportStop': true,
+      });
+    },
+  );
+
+  test(
+    'confirmed field repair sends only the selected site and worker',
+    () async {
+      final requests = <AonwClientRequest>[];
+      final plan = RoadPlanView.repair(
+        path: const [(col: 0, row: 0), (col: 1, row: 0)],
+        turns: 1,
+        restoredCities: 0,
+        restoredUnits: 0,
+        fieldRepair: (
+          improvement: FieldImprovementKind.mine,
+          food: 0,
+          production: 2,
+          gold: 0,
+          defense: 0,
+          resource: null,
+          amountPerTurn: 0,
+          shortage: false,
+        ),
+      );
+      await expectLater(
+        const EngineWorkerGateway().execute(
+          readContext: () => context,
+          expectedRevision: 7,
+          action: BuildRoadActionView(unitId: 'preview-commander', plan: plan),
+          send: (session, request) {
+            requests.add(request);
+            return fail(session, request);
+          },
+          applyPatch: (_, _) =>
+              throw StateError('No patch after transport failure.'),
+        ),
+        throwsA(isA<WorkerSessionException>()),
+      );
+      expect(requests.single.request['command'], {
+        'type': 'planImprovementRepair',
+        'expectedRevision': 7,
+        'unitId': 'preview-commander',
+        'target': {'col': 1, 'row': 0},
       });
     },
   );

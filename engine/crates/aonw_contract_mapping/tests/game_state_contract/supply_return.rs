@@ -204,3 +204,47 @@ fn repair_stops_remain_distinct_from_bypasses_and_forbid_anchor_loss() {
     unit["repairStop"]["reason"] = json!("anchorLost");
     assert!(serde_json::from_value::<UnitDto>(unit).is_err());
 }
+
+#[test]
+fn improvement_repair_save_preserves_the_original_kind_route_and_private_stop() {
+    use aonw_contracts::{
+        BypassStopDto, BypassStopReasonDto, CoordinateDto, FieldImprovementKindDto, WorkerJobDto,
+    };
+    let mut save = guard();
+    let worker = &mut save.units[1];
+    worker.kind = UnitKindDto::Worker;
+    worker.movement_units = 0;
+    let start = CoordinateDto { col: 1, row: 1 };
+    let next = CoordinateDto { col: 2, row: 1 };
+    worker.activity.worker_job = Some(WorkerJobDto::ImprovementRepair {
+        target: start,
+        path: vec![start, next],
+        improvement: FieldImprovementKindDto::OilWell,
+        remaining_turns: 2,
+        total_turns: 3,
+    });
+    let wire = save.to_json().unwrap();
+    assert!(!wire.contains("improvementRepairStop"));
+    let parsed = GameStateDto::from_json(&wire, wire.len()).unwrap();
+    assert_eq!(encode_game_state(&decode_game_state(parsed).unwrap()), save);
+    let mut invalid = save.clone();
+    invalid.units[1].row = 2;
+    assert!(decode_game_state(invalid).is_err());
+    save.units[1].improvement_repair_stop = Some(BypassStopDto {
+        reason: BypassStopReasonDto::Occupied,
+        endpoint: next,
+    });
+    assert!(decode_game_state(save.clone()).is_err());
+    save.units[1].activity.worker_job = None;
+    let wire = save.to_json().unwrap();
+    let parsed = GameStateDto::from_json(&wire, wire.len()).unwrap();
+    let state = decode_game_state(parsed).unwrap();
+    assert_eq!(encode_game_state(&state), save);
+    assert!(state.units()[1].repair_stop().is_none());
+    assert!(state.units()[1].bypass_stop().is_none());
+    let mut unit = serde_json::to_value(&save.units[1]).unwrap();
+    unit["improvementRepairStop"]["reason"] = json!("anchorLost");
+    assert!(serde_json::from_value::<UnitDto>(unit).is_err());
+    save.units[1].repair_stop = save.units[1].improvement_repair_stop;
+    assert!(decode_game_state(save).is_err());
+}

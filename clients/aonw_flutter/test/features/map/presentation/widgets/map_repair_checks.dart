@@ -143,6 +143,10 @@ void _repairPlanner() {
 }
 
 final class _RepairWorkers implements WorkerSessionPort {
+  _RepairWorkers({this.fields = false, this.roads = true});
+
+  final bool fields;
+  final bool roads;
   final queries = <String>[];
   final orders = <WorkerActionView>[];
   bool changed = false;
@@ -193,12 +197,32 @@ final class _RepairWorkers implements WorkerSessionPort {
       canBuildRoad: false,
       automation: null,
       roadPlans: [
-        RoadPlanView.repair(
-          path: path,
-          turns: path.length - 1,
-          restoredCities: east ? 0 : 1,
-          restoredUnits: east && !changed ? 2 : 0,
-        ),
+        if (fields)
+          RoadPlanView.repair(
+            path: path,
+            turns: path.length - 1,
+            restoredCities: 0,
+            restoredUnits: 0,
+            fieldRepair: (
+              improvement: east
+                  ? FieldImprovementKind.oilWell
+                  : FieldImprovementKind.farm,
+              food: east ? 0 : 3,
+              production: east ? 1 : 0,
+              gold: 0,
+              defense: 0,
+              resource: east ? MapResource.oil : null,
+              amountPerTurn: east ? 1 : 0,
+              shortage: east && !changed,
+            ),
+          ),
+        if (roads)
+          RoadPlanView.repair(
+            path: path,
+            turns: path.length - 1,
+            restoredCities: east ? 0 : 1,
+            restoredUnits: east && !changed ? 2 : 0,
+          ),
       ],
     );
   }

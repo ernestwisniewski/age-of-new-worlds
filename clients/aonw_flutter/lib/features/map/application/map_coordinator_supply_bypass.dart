@@ -254,6 +254,7 @@ bool _sameRoadPlan(RoadPlanView a, RoadPlanView b) =>
         (b.destination, b.bypass, b.repair) &&
     (a.restoredCities, a.restoredUnits) ==
         (b.restoredCities, b.restoredUnits) &&
+    a.fieldRepair == b.fieldRepair &&
     (a.gold, a.supply, a.turns) == (b.gold, b.supply, b.turns) &&
     _sameHexes(a.path, b.path) &&
     _sameHexes(a.buildHexes, b.buildHexes);

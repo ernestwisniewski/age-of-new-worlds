@@ -11,7 +11,7 @@ extension MapCoordinatorRoadRepairs on MapCoordinator {
 
   bool _canDispatchWorker(GameSessionReady current) {
     final turn = current.recipient.turnView;
-    return current.recipient.damagedRoads.isNotEmpty &&
+    return current.recipient.repairSites.isNotEmpty &&
         turn.ownState == RecipientTurnStateView.active &&
         !turn.ownSubmitted &&
         !current.turnAction.inFlight &&
@@ -31,7 +31,7 @@ extension MapCoordinatorRoadRepairs on MapCoordinator {
     if (!canPlanRepairs(expected)) return null;
     final player = expected.recipient;
     final workers = _availableWorkers(player);
-    final goals = player.damagedRoads.difference(
+    final goals = player.repairSites.difference(
       player.repairWorkers.keys.toSet(),
     );
     if (goals.isEmpty) {
@@ -61,11 +61,8 @@ extension MapCoordinatorRoadRepairs on MapCoordinator {
     GameSessionReady expected,
     WorkerRoadChoice choice,
   ) async {
-    final site = choice.plan.repair;
-    if (site == null ||
-        !canPlanRepairs(expected) ||
-        !expected.recipient.damagedRoads.contains(site) ||
-        expected.recipient.repairWorkers.containsKey(site)) {
+    if (!canPlanRepairs(expected) ||
+        !expected.recipient.canRepair(choice.plan)) {
       return false;
     }
     return _previewWorkerRoad(expected, choice);

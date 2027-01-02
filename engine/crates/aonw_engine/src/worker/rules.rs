@@ -137,6 +137,16 @@ pub(crate) fn apply_build_road(
     super::road_execution::begin(state, context, unit, command)
 }
 
+pub(crate) fn apply_improvement_repair(
+    state: &GameState,
+    context: EngineContext<'_>,
+    command: super::PlanImprovementRepairCommand<'_>,
+) -> Result<WorkerMutation, WorkerRuleError> {
+    validate_revision(state, command.expected_revision)?;
+    let unit = controlled_worker(state, context, command.unit_id)?;
+    super::repair::begin_improvement(state, context, unit, command.target)
+}
+
 pub(crate) fn query_options(
     state: &GameState,
     context: EngineContext<'_>,
@@ -198,7 +208,7 @@ pub(crate) fn query_options(
         automation,
     )
     .with_road_plans(super::road_planning::options(state, context, unit))
-    .with_repair_plans(super::repair::plans(state, context, unit)))
+    .with_repair_plans(super::repair::plans(state, context, unit)?))
 }
 
 pub(super) fn start_improvement(

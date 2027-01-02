@@ -80,6 +80,18 @@ final class WorkerAutomationOptionView {
   final WorkerAutomationMetricsView metrics;
 }
 
+/// Structural equality keeps the exact benefit forecast bound to a preview.
+typedef FieldRepairView = ({
+  FieldImprovementKind improvement,
+  int food,
+  int production,
+  int gold,
+  int defense,
+  MapResource? resource,
+  int amountPerTurn,
+  bool shortage,
+});
+
 final class RoadPlanView {
   RoadPlanView({
     required String this.destination,
@@ -92,6 +104,7 @@ final class RoadPlanView {
     required this.gold,
     required this.supply,
   }) : restoredCities = 0,
+       fieldRepair = null,
        path = List.unmodifiable(path),
        buildHexes = List.unmodifiable(buildHexes) {
     if (path.isEmpty || buildHexes.isEmpty) {
@@ -112,6 +125,7 @@ final class RoadPlanView {
     required this.turns,
     required this.restoredUnits,
     required this.restoredCities,
+    this.fieldRepair,
   }) : path = List.unmodifiable(path),
        buildHexes = List.unmodifiable([path.last]),
        destination = null,
@@ -124,6 +138,13 @@ final class RoadPlanView {
   final String? destination;
   MapHexCoordinate? get repair => destination == null ? path.last : null;
   final int restoredCities;
+  final FieldRepairView? fieldRepair;
+  int get tileBonus {
+    final field = fieldRepair;
+    if (field == null) return 0;
+    return field.food + field.production + field.gold + field.defense;
+  }
+
   final String destinationName;
   final MapHexCoordinate? bypass;
   final int restoredUnits;
@@ -250,13 +271,16 @@ final class RoadConstructionJobView extends WorkerJobView {
     required super.remainingTurns,
     required super.totalTurns,
     this.destination,
-    this.repair = false,
+    bool repair = false,
+    this.repairedImprovement,
     this.bypass,
     this.path = const [],
-  });
+  }) : repair = repair || repairedImprovement != null;
 
   final String? destination;
   final bool repair;
+  MapHexCoordinate? get repairEndpoint => repair ? path.lastOrNull : null;
+  final FieldImprovementKind? repairedImprovement;
   final MapHexCoordinate? bypass;
   final List<MapHexCoordinate> path;
 }

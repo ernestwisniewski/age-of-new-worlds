@@ -54,6 +54,7 @@ pub(crate) fn replay_receipt(value: &CommandResult) -> ClientCommandResultDto {
             details.supply_return_stop = None;
             details.bypass_stop = None;
             details.repair_stop = None;
+            details.improvement_repair_stop = None;
         }
     }
     receipt

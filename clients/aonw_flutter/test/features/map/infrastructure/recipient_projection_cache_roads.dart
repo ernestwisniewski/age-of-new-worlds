@@ -2,6 +2,92 @@ part of 'recipient_projection_cache_test.dart';
 
 void _registerRoadNetworkTests() {
   test(
+    'private field repair patches preserve ownership, validate bounds and clear stops',
+    () {
+      const origin = AonwCoordinate(col: 0, row: 0);
+      const middle = AonwCoordinate(col: 1, row: 0);
+      const end = AonwCoordinate(col: 2, row: 0);
+      const outside = AonwCoordinate(col: 3, row: 0);
+      const site = (col: 2, row: 0);
+      const field = AonwFieldImprovementView(
+        coordinate: end,
+        improvement: AonwFieldImprovementKind.mine,
+        ownedByRecipient: true,
+        pillaged: true,
+      );
+      final cache = _cache(
+        _snapshot(units: const [], fieldImprovements: const [field]),
+      );
+      PlayerMapView patch(AonwPlayerUnitView worker, {AonwPlayerFogView? fog}) {
+        final revision = cache.snapshot.stamp.revision;
+        final snapshot = cache.apply(
+          _command(
+            stamp: _stamp(revision: revision + 1, stateDigest: 'd' * 64),
+            patch: _patch(
+              fromRevision: revision,
+              toRevision: revision + 1,
+              turn: 1,
+              fog: fog,
+              upsertedUnits: [worker],
+            ),
+          ),
+        );
+        return const PlayerMapViewMapper().fromWire(
+          snapshot,
+          map: testMapScene().map,
+          actorPlayerId: 'player-1',
+        );
+      }
+
+      AonwPlayerUnitView active(List<AonwCoordinate> path) => _worker(
+        null,
+        job: AonwRoadConstructionJobView(
+          repairedImprovement: AonwFieldImprovementKind.mine,
+          target: origin,
+          path: path,
+          remainingTurns: path.length,
+          totalTurns: path.length,
+        ),
+      );
+      AonwPlayerUnitView stopped(AonwCoordinate hex) => _worker(
+        null,
+        improvementRepairStop: AonwBypassStop(
+          reason: AonwBypassStopReason.lostSight,
+          endpoint: hex,
+        ),
+      );
+      final busy = patch(active(const [origin, middle, end]));
+      expect(busy.assignedToLayer(site, field: true), isTrue);
+      expect(busy.assignedToLayer(site, field: false), isFalse);
+      final assigned = cache.snapshot;
+      expect(
+        () => patch(active(const [origin, middle, end, outside])),
+        throwsFormatException,
+      );
+      expect(() => patch(stopped(outside)), throwsFormatException);
+      expect(cache.snapshot, same(assigned));
+      final alert = patch(
+        stopped(end),
+        fog: const AonwPlayerFogView(
+          enabled: true,
+          discoveredHexes: [origin, middle, end],
+          visibleHexes: [origin],
+        ),
+      );
+      expect(alert.repairWorkers, isEmpty);
+      expect(alert.repairStops, isEmpty);
+      expect(
+        alert.improvementRepairStops[site]?.reason,
+        BypassStopReasonView.lostSight,
+      );
+      expect(alert.repairSites, {site});
+      final cleared = patch(_worker(null));
+      expect(cleared.improvementRepairStops, isEmpty);
+      expect(cleared.units.single.improvementRepairStop, isNull);
+    },
+  );
+
+  test(
     'repair patches replace assignments and reject out-of-map suffixes atomically',
     () {
       const site = (col: 2, row: 0);
@@ -202,6 +288,7 @@ AonwPlayerUnitView _worker(
   int? endpoint, {
   AonwWorkerJobView? job,
   AonwBypassStop? repairStop,
+  AonwBypassStop? improvementRepairStop,
 }) => AonwPlayerUnitView(
   id: 'crew',
   ownerPlayerId: 'player-1',
@@ -227,6 +314,7 @@ AonwPlayerUnitView _worker(
     workerBuildCharges: 2,
     experiencePoints: 0,
     repairStop: repairStop,
+    improvementRepairStop: improvementRepairStop,
     bypassStop: endpoint == null
         ? null
         : AonwBypassStop(

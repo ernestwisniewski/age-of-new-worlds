@@ -40,12 +40,7 @@ impl PlayerCommand<'_> {
     #[must_use]
     pub fn event_budget(self, state: &GameState) -> EventBudget {
         match self {
-            Self::DeclareWar(_) => {
-                let participants =
-                    u64::try_from(state.match_lifecycle().identity().participants().len())
-                        .unwrap_or(u64::MAX);
-                EventBudget::new(participants)
-            }
+            Self::DeclareWar(_) => EventBudget::new(participant_count(state)),
             Self::RespondDiplomaticProposal(_) => EventBudget::new(3),
             Self::AttackHex(_) => EventBudget::new(7),
             Self::RespondDiplomaticMessage(_) | Self::AutoExploreUnit(_) => EventBudget::new(2),
@@ -60,6 +55,7 @@ impl PlayerCommand<'_> {
             | Self::StartArtifactExcavation(_)
             | Self::StoreArtifactInCity(_)
             | Self::TradeArtifact(_)
+            | Self::PlanImprovementRepair(_)
             | Self::AutomateWorker(_)
             | Self::MoveUnit(_)
             | Self::AssignMerchantTradeRoute(_)
@@ -97,9 +93,7 @@ impl PlayerCommand<'_> {
             Self::EndTurn(_) => {
                 let units = u64::try_from(state.units().len()).unwrap_or(u64::MAX);
                 let cities = u64::try_from(state.cities().len()).unwrap_or(u64::MAX);
-                let participants =
-                    u64::try_from(state.match_lifecycle().identity().participants().len())
-                        .unwrap_or(u64::MAX);
+                let participants = participant_count(state);
                 let diplomacy = diplomacy_turn_event_budget(state);
                 let objectives = objective_turn_event_budget(state);
                 let economy = economy_turn_event_budget(state);
@@ -114,9 +108,7 @@ impl PlayerCommand<'_> {
                 )
             }
             Self::SubmitTurn(_) => {
-                let participants =
-                    u64::try_from(state.match_lifecycle().identity().participants().len())
-                        .unwrap_or(u64::MAX);
+                let participants = participant_count(state);
                 let units = u64::try_from(state.units().len()).unwrap_or(u64::MAX);
                 let cities = u64::try_from(state.cities().len()).unwrap_or(u64::MAX);
                 let combat = u64::try_from(state.combat().intended_attacks().len())
@@ -142,6 +134,10 @@ impl PlayerCommand<'_> {
     }
 }
 
+fn participant_count(state: &GameState) -> u64 {
+    u64::try_from(state.match_lifecycle().identity().participants().len()).unwrap_or(u64::MAX)
+}
+
 fn economy_turn_event_budget(state: &GameState) -> u64 {
     // A worker can finish a segment and move to the next one in the same turn.
     let road_jobs = state
@@ -155,8 +151,7 @@ fn economy_turn_event_budget(state: &GameState) -> u64 {
         })
         .count();
     let cities = u64::try_from(state.cities().len()).unwrap_or(u64::MAX);
-    let participants =
-        u64::try_from(state.match_lifecycle().identity().participants().len()).unwrap_or(u64::MAX);
+    let participants = participant_count(state);
     cities
         .saturating_add(participants)
         .saturating_add(u64::try_from(road_jobs).unwrap_or(u64::MAX))
@@ -164,8 +159,7 @@ fn economy_turn_event_budget(state: &GameState) -> u64 {
 
 fn objective_turn_event_budget(state: &GameState) -> u64 {
     let objectives = u64::try_from(state.bounds().tile_count()).unwrap_or(u64::MAX);
-    let participants =
-        u64::try_from(state.match_lifecycle().identity().participants().len()).unwrap_or(u64::MAX);
+    let participants = participant_count(state);
     objectives.saturating_add(participants)
 }
 

@@ -2284,6 +2284,18 @@ abstract class AonwLocalizations {
   /// **'Army'**
   String get roadRepairPriorityArmy;
 
+  /// No description provided for @repairPriorityShortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortages'**
+  String get repairPriorityShortage;
+
+  /// No description provided for @repairRelievesShortage.
+  ///
+  /// In en, this message translates to:
+  /// **'Helps with a shortage'**
+  String get repairRelievesShortage;
+
   /// No description provided for @roadRepairPriorityEconomy.
   ///
   /// In en, this message translates to:
@@ -2293,7 +2305,7 @@ abstract class AonwLocalizations {
   /// No description provided for @roadRepairUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'No safe route to the damaged road. Check visibility and nearby enemies.'**
+  /// **'No safe route to the damaged site. Check visibility and nearby enemies.'**
   String get roadRepairUnavailable;
 
   /// No description provided for @roadRepairActive.
@@ -2317,7 +2329,7 @@ abstract class AonwLocalizations {
   /// No description provided for @roadRepairSafety.
   ///
   /// In en, this message translates to:
-  /// **'The worker moves one hex per turn and repairs the road on the turn after arrival. The order stops if the route becomes unsafe.'**
+  /// **'The worker moves one hex per turn and makes the repair on the turn after arrival. The order stops if the route becomes unsafe.'**
   String get roadRepairSafety;
 
   /// No description provided for @roadRepairCities.
@@ -2335,7 +2347,7 @@ abstract class AonwLocalizations {
   /// No description provided for @roadRepairAllAssigned.
   ///
   /// In en, this message translates to:
-  /// **'Every damaged road already has a worker assigned.'**
+  /// **'Every damaged site already has a worker assigned.'**
   String get roadRepairAllAssigned;
 
   /// No description provided for @pillageImprovement.
@@ -4168,7 +4180,7 @@ abstract class AonwLocalizations {
   /// No description provided for @workerRoadRoutes.
   ///
   /// In en, this message translates to:
-  /// **'Plan road'**
+  /// **'Plan route'**
   String get workerRoadRoutes;
 
   /// No description provided for @workerBypassTarget.

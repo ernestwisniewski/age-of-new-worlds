@@ -69,7 +69,10 @@ final class WorkerCopy {
 
   String roadConfirmationLabel(WorkerOptionsView options, RoadPlanView plan) {
     if (plan.repair != null) {
-      return plan.turns == 0 ? _l10n.repairRoad : _l10n.roadRepairConfirm;
+      if (plan.turns > 0) return _l10n.roadRepairConfirm;
+      return plan.fieldRepair == null
+          ? _l10n.repairRoad
+          : _l10n.repairImprovement;
     }
     if (options.bypassReview != null) return _l10n.workerBypassReplace;
     return plan.bypass == null
@@ -77,9 +80,20 @@ final class WorkerCopy {
         : _l10n.workerBypassConfirm;
   }
 
-  String roadTarget(RoadPlanView plan) => plan.repair == null
-      ? _roadTarget(plan.destinationName, plan.bypass)
-      : '${_l10n.repairRoad} ${plan.destinationName}';
+  String activeRepairTarget(RoadConstructionJobView job) => [
+    _l10n.roadRepairActive,
+    if (job.repairedImprovement case final kind?) improvement(kind.name),
+    '(${job.path.last.col}, ${job.path.last.row})',
+  ].join(' · ');
+
+  String roadTarget(RoadPlanView plan) {
+    if (plan.fieldRepair case final field?) {
+      return '${improvement(field.improvement.name)} ${plan.destinationName}';
+    }
+    return plan.repair == null
+        ? _roadTarget(plan.destinationName, plan.bypass)
+        : '${_l10n.repairRoad} ${plan.destinationName}';
+  }
 
   String roadTime(RoadPlanView plan) => plan.repair != null && plan.turns == 0
       ? _l10n.roadRepairNow
@@ -87,6 +101,12 @@ final class WorkerCopy {
 
   String roadSafety(RoadPlanView plan) {
     if (plan.repair != null) {
+      if (plan.fieldRepair != null) {
+        return [
+          if (plan.turns > 0) _l10n.roadRepairSafety,
+          _l10n.repairImprovementEffect,
+        ].join(' ');
+      }
       return plan.turns == 0 ? _l10n.repairRoadEffect : _l10n.roadRepairSafety;
     }
     return plan.bypass == null
@@ -95,8 +115,23 @@ final class WorkerCopy {
   }
 
   List<String> repairBenefits(RoadPlanView plan) => [
-    _l10n.workerBypassRestored(plan.restoredUnits),
-    '${_l10n.roadRepairCities} · ${plan.restoredCities}',
+    if (plan.fieldRepair case final field?) ...[
+      if (field.shortage) _l10n.repairRelievesShortage,
+      if (field.resource case final resource?)
+        '${_l10n.improvementPerTurn(_l10n.presentationName(resource.name))} +${field.amountPerTurn}',
+      if (plan.tileBonus != 0 || field.resource == null)
+        ...benefits(
+          YieldValueView(
+            food: field.food,
+            production: field.production,
+            gold: field.gold,
+            defense: field.defense,
+          ),
+        ),
+    ] else ...[
+      _l10n.workerBypassRestored(plan.restoredUnits),
+      '${_l10n.roadRepairCities} · ${plan.restoredCities}',
+    ],
   ];
 
   String activeRoadTarget(String city, WorkerJobView? job) =>

@@ -10,16 +10,19 @@ import '../../../workers/presentation/worker_copy.dart';
 import '../../application/game_session_state.dart';
 import '../../application/map_coordinator.dart'
     show WorkerRoadChoice, WorkerRoadSearch;
+import '../../read_model/player_map_view.dart';
 import '../map_presentation_controller.dart';
 
 enum RepairPriority {
   army,
   economy,
+  shortage,
   speed;
 
   String label(AonwLocalizations l10n) => switch (this) {
     army => l10n.roadRepairPriorityArmy,
     economy => l10n.roadRepairPriorityEconomy,
+    shortage => l10n.repairPriorityShortage,
     speed => l10n.routePrioritySpeed,
   };
 
@@ -27,21 +30,35 @@ enum RepairPriority {
     final units = b.plan.restoredUnits.compareTo(a.plan.restoredUnits);
     final cities = b.plan.restoredCities.compareTo(a.plan.restoredCities);
     final turns = a.plan.turns.compareTo(b.plan.turns);
+    final bonus = b.plan.tileBonus.compareTo(a.plan.tileBonus);
+    final output = (b.plan.fieldRepair?.amountPerTurn ?? 0).compareTo(
+      a.plan.fieldRepair?.amountPerTurn ?? 0,
+    );
+    final deficit =
+        (b.plan.fieldRepair?.shortage == true ? 1 : 0) -
+        (a.plan.fieldRepair?.shortage == true ? 1 : 0);
     final criteria = switch (this) {
-      army => [units, cities, turns],
-      economy => [cities, units, turns],
-      speed => [turns, units, cities],
+      army => [units, cities, deficit, bonus, output, turns],
+      economy => [cities, bonus, output, deficit, units, turns],
+      shortage => [deficit, bonus, output, turns, cities, units],
+      speed => [turns, units, cities, deficit, bonus, output],
     };
     for (final value in criteria) {
       if (value != 0) return value;
     }
+    return _tieBreak(a, b);
+  }
+
+  int _tieBreak(WorkerRoadChoice a, WorkerRoadChoice b) {
     final worker = a.worker.id.compareTo(b.worker.id);
     if (worker != 0) return worker;
     final left = a.plan.path.last;
     final right = b.plan.path.last;
-    return left.col != right.col
-        ? left.col.compareTo(right.col)
-        : left.row.compareTo(right.row);
+    if (left.col != right.col) return left.col.compareTo(right.col);
+    if (left.row != right.row) return left.row.compareTo(right.row);
+    return (a.plan.fieldRepair?.improvement.name ?? '').compareTo(
+      b.plan.fieldRepair?.improvement.name ?? '',
+    );
   }
 }
 
@@ -92,6 +109,9 @@ final class _RepairDialogState extends State<_RepairDialog> {
   @override
   void initState() {
     super.initState();
+    if (widget.expected.recipient.damagedRoads.isEmpty) {
+      _priority = RepairPriority.shortage;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_search());
     });
@@ -188,7 +208,7 @@ final class _RepairDialogState extends State<_RepairDialog> {
 
   String _unavailable(AonwLocalizations l10n, WorkerRoadSearch result) {
     final player = widget.expected.recipient;
-    if (player.damagedRoads.every(player.repairWorkers.containsKey)) {
+    if (player.repairSites.every(player.repairWorkers.containsKey)) {
       return l10n.roadRepairAllAssigned;
     }
     return result.available == 0
@@ -202,15 +222,25 @@ final class _RepairDialogState extends State<_RepairDialog> {
       spacing: AonwSpacing.xs,
       children: [
         for (final priority in RepairPriority.values)
-          ChoiceChip(
-            key: ValueKey(('road-repair-priority', priority.name)),
-            selected: _priority == priority,
-            onSelected: (_) => setState(() => _priority = priority),
-            label: Text(priority.label(l10n)),
-          ),
+          if (_showPriority(priority))
+            ChoiceChip(
+              key: ValueKey(('road-repair-priority', priority.name)),
+              selected: _priority == priority,
+              onSelected: (_) => setState(() => _priority = priority),
+              label: Text(priority.label(l10n)),
+            ),
       ],
     ),
   );
+
+  bool _showPriority(RepairPriority priority) {
+    final player = widget.expected.recipient;
+    return switch (priority) {
+      RepairPriority.army => player.damagedRoads.isNotEmpty,
+      RepairPriority.shortage => player.damagedImprovements.isNotEmpty,
+      _ => true,
+    };
+  }
 
   Widget _option(WorkerRoadChoice choice, AonwLocalizations l10n) {
     final (:worker, :plan) = choice;
@@ -221,7 +251,13 @@ final class _RepairDialogState extends State<_RepairDialog> {
         ? l10n.presentationName(worker.kind.name)
         : worker.name;
     return TextButton(
-      key: ValueKey(('road-repair-preview', worker.id, plan.path.last)),
+      key: ValueKey((
+        plan.fieldRepair == null
+            ? 'road-repair-preview'
+            : 'improvement-repair-preview',
+        worker.id,
+        plan.path.last,
+      )),
       onPressed: _searching ? null : () => _close(choice),
       child: Row(
         children: [
@@ -230,7 +266,7 @@ final class _RepairDialogState extends State<_RepairDialog> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '$name (${origin.col}, ${origin.row}) → ${plan.destinationName}',
+                  '$name (${origin.col}, ${origin.row}) → ${copy.roadTarget(plan)}',
                   style: AonwTextStyles.bodyStrong.copyWith(
                     color: AonwColorTokens.brandLight,
                   ),

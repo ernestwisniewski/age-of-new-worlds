@@ -1872,6 +1872,12 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get roadRepairPriorityArmy => 'Wojsko';
 
   @override
+  String get repairPriorityShortage => 'Niedobory';
+
+  @override
+  String get repairRelievesShortage => 'Pomaga uzupełnić niedobór';
+
+  @override
   String get roadRepairPriorityEconomy => 'Gospodarka';
 
   @override
@@ -1889,7 +1895,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get roadRepairSafety =>
-      'Robotnik pokonuje jedno pole na turę. Naprawi drogę w turze po dotarciu na miejsce. W razie zagrożenia przerwie zlecenie.';
+      'Robotnik pokonuje jedno pole na turę. Wykona naprawę w turze po dotarciu na miejsce. W razie zagrożenia przerwie zlecenie.';
 
   @override
   String get roadRepairCities => 'Przywrócone premie miast';
@@ -1899,7 +1905,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
 
   @override
   String get roadRepairAllAssigned =>
-      'Do każdej uszkodzonej drogi wysłano już robotnika.';
+      'Do każdego miejsca naprawy przydzielono już robotnika.';
 
   @override
   String get pillageImprovement => 'Splądruj ulepszenie';
@@ -1954,7 +1960,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get workerRoadPlan => 'Zaplanuj drogę do miasta';
 
   @override
-  String get workerRoadChoose => 'Wybierz miasto docelowe';
+  String get workerRoadChoose => 'Wybierz cel';
 
   @override
   String get workerRoadConfirm => 'Rozpocznij budowę';
@@ -4327,7 +4333,7 @@ class AonwLocalizationsPl extends AonwLocalizations {
   String get workerBypassPlan => 'Zaplanuj objazd';
 
   @override
-  String get workerRoadRoutes => 'Zaplanuj drogę';
+  String get workerRoadRoutes => 'Zaplanuj trasę';
 
   @override
   String workerBypassTarget(String city, int col, int row) {

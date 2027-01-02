@@ -37,6 +37,8 @@ List<Widget> empireEconomyItems(
         player: player,
         sites: player.damagedImprovements.keys.toList(),
         onFocus: onRoad,
+        onPlan: onPlanRepairs,
+        onUnit: onUnit,
       ),
     ],
     if (_hasRoads(player)) ...[
@@ -45,7 +47,9 @@ List<Widget> empireEconomyItems(
         player: player,
         onCity: onCity,
         onRoad: onRoad,
-        onPlanRepairs: onPlanRepairs,
+        onPlanRepairs: player.damagedImprovements.isEmpty
+            ? onPlanRepairs
+            : null,
         onUnit: onUnit,
       ),
     ],

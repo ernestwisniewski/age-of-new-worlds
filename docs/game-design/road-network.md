@@ -273,31 +273,38 @@ removes it from the list. New damage at that location can trigger another alert.
 
 ### Planning repairs
 
-Choose **Plan repairs** from the damage alert or open **Road network**
-under **Empire** > **Economy**. The planner checks up to eight ready workers at a time,
+Open **Plan repairs** from a damage alert or **Empire** > **Economy**.
+Compare roads and [pillaged improvements](strategic-resource-economy.md#pillaging-and-repairing-improvements)
+in the same window. If both are damaged on one hex, you can choose
+which to repair first. Sending a worker reserves that hex for the crew.
+The planner checks up to eight ready workers at a time,
 starting with those nearest the damage. Choose **Check more workers** to
 compare another group. You can also select a particular worker and open
 its road plans.
 
 | Priority | First choice | Tie breaker |
 | --- | --- | --- |
-| Army | Most land combat units back in supply | More city bonuses, then fewer turns |
-| Economy | Most cities regaining a connection bonus | More units resupplied, then fewer turns |
+| Army | Most land combat units back in supply | More city bonuses, then relief for shortages |
+| Economy | Most cities regaining a connection bonus | Largest combined tile bonus, then more extraction |
+| Shortages | Restores a resource in short supply | Largest combined tile bonus, then more extraction |
 | Speed | Fewest turns to completion | More units resupplied, then more city bonuses |
 
-Each estimate assumes current positions, blockades and road conditions.
+Each estimate assumes current positions, blockades and resource needs.
+The combined tile bonus sums food, production, gold and defense. Actual
+income depends on staffing and city modifiers.
 Pick a worker and location to preview the route on the map. Choose
 **Send worker** to start the order. The first step happens immediately. The worker
-travels one hex per turn and repairs the road on the turn after arrival.
+travels one hex per turn and repairs the chosen layer on the turn after arrival.
 For example, a worker two steps away starts moving now, arrives next
-turn and finishes in two turns. A worker already there can **Repair road**
+turn and finishes in two turns. A worker already there can repair
 immediately. A repair uses no improvement charge.
 
-The [planner](../../engine/crates/aonw_engine/src/worker/repair.rs)
+The [planner](../../engine/crates/aonw_engine/src/worker/repair/planner.rs)
 uses visible land and avoids occupied tiles, known foreign territory
 and visible enemy attack ranges. A worker cannot claim a site another
-crew has reserved. The search visits up to 8,192 tiles and compares up
-to 32 possible sites per worker. It offers up to eight routes, each
+crew has reserved. The search visits up to 8,192 tiles per worker,
+comparing up to 32 damaged roads and the damaged improvements it finds.
+It offers up to eight routes per layer, each
 with at most 1,200 coordinates including the start.
 
 The worker checks the route again as the map changes. If a step goes out

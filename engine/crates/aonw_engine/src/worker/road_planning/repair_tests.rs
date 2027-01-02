@@ -11,6 +11,8 @@ fn offers(state: &GameState, map: &MapDefinition) -> Vec<RoadRepairPlan> {
     let context = EngineContext::canonical(&actor, map, RulesetDefinition::standard());
     let unit = state.unit(&UnitId::new("worker").unwrap()).unwrap();
     crate::worker::repair::plans(state, context, unit)
+        .unwrap()
+        .roads
 }
 
 #[test]
@@ -118,4 +120,46 @@ fn repair_reconnects_cities_before_a_nearer_isolated_road_and_never_accepts_fore
         .unwrap();
         assert_eq!(result.is_accepted(), accepted);
     }
+}
+
+#[test]
+fn improvement_repair_never_leaks_completion_beyond_lost_sight() {
+    use aonw_domain::{FieldImprovement, FieldImprovementKind, InfrastructureState};
+
+    let map = map(&[]);
+    let actor = owner();
+    let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
+    let crew = worker(LINK, 0).after_worker_job_started(WorkerJob::ImprovementRepair {
+        target: LINK,
+        improvement: FieldImprovementKind::Farm,
+        path: Box::new([LINK, GAP, END]),
+        remaining_turns: 3,
+        total_turns: 3,
+    });
+    let notice = |visible: &[HexCoord], damaged| {
+        let field = FieldImprovement::new(
+            END,
+            FieldImprovementKind::Farm,
+            Some(CityId::new("b").unwrap()),
+        )
+        .with_pillaged(damaged);
+        let state = at_war(world(&map, [crew.clone()]))
+            .with_infrastructure(
+                InfrastructureState::try_new([field], TransportNetwork::default()).unwrap(),
+            )
+            .with_fog_of_war(fog(visible, &[GAP, END]))
+            .try_build()
+            .unwrap();
+        assert!(crate::worker::advance_road_plan(&state, context, &crew).is_err());
+        let stopped = crate::worker::release_road_worker(&state, &crew, context);
+        assert!(stopped.repair_stop().is_none());
+        stopped.improvement_repair_stop().map(|stop| stop.reason)
+    };
+    for damaged in [true, false] {
+        assert_eq!(
+            notice(&[WEST, LINK, EAST], damaged),
+            Some(BypassStopReason::LostSight)
+        );
+    }
+    assert_eq!(notice(&[WEST, LINK, END, EAST], false), None);
 }

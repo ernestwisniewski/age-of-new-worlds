@@ -9,11 +9,15 @@ use super::{release, threatened_after_move, traversable_link};
 use crate::{EngineContext, road_network::visible_blockader};
 
 /// The movement phase has restored the worker's budget. Retain the
-/// interruption on tracked bypasses only, including after a saved turn.
+/// interruption on tracked bypasses and repairs, including after a saved turn.
 pub(crate) fn release_stopped(state: &GameState, unit: &Unit, context: EngineContext<'_>) -> Unit {
     let ready = release(unit, context);
-    if let Some(WorkerJob::RoadRepair { path, .. }) = unit.activity().worker_job() {
-        return crate::worker::repair::stopped(state, context, ready, path);
+    if let Some(order) = unit
+        .activity()
+        .worker_job()
+        .and_then(crate::worker::repair::Order::from_job)
+    {
+        return order.stopped(state, context, ready);
     }
     let Some(WorkerJob::RoadPlan {
         destination,

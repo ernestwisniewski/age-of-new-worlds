@@ -13,9 +13,11 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
     required this.roadRejectionCode,
     List<AonwRoadPlan> roadPlans = const [],
     List<AonwRoadRepairPlan> repairPlans = const [],
+    List<AonwImprovementRepairPlan> improvementRepairPlans = const [],
     this.bypassReview,
     required this.automation,
-  }) : repairPlans = List.unmodifiable(repairPlans),
+  }) : improvementRepairPlans = List.unmodifiable(improvementRepairPlans),
+       repairPlans = List.unmodifiable(repairPlans),
        roadPlans = List.unmodifiable(roadPlans),
        improvements = List.unmodifiable(improvements),
        blockedImprovements = List.unmodifiable(blockedImprovements);
@@ -38,7 +40,18 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
       stamp: AonwSessionStamp.fromJson(value['stamp']),
       unitId: readString(value['unitId'], 'worker options unit id'),
       coordinate: coordinate,
-      repairPlans: _repairPlans(value, coordinate),
+      repairPlans: _repairPlans(
+        value,
+        coordinate,
+        'repairPlans',
+        AonwRoadRepairPlan.fromJson,
+      ),
+      improvementRepairPlans: _repairPlans(
+        value,
+        coordinate,
+        'improvementRepairPlans',
+        AonwImprovementRepairPlan.fromJson,
+      ),
       roadPlans: plans,
       bypassReview: review,
       improvements: readList(
@@ -70,6 +83,7 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
   final bool canBuildRoad;
   final List<AonwRoadPlan> roadPlans;
   final List<AonwRoadRepairPlan> repairPlans;
+  final List<AonwImprovementRepairPlan> improvementRepairPlans;
   final AonwBypassReview? bypassReview;
   final int? roadBuildTurns;
   final AonwCommandRejectionCode? roadRejectionCode;
@@ -79,6 +93,7 @@ final class AonwWorkerOptionsResult extends AonwQueryResult {
 void _workerKeys(Map<String, Object?> value) {
   requireKeys(value, {
     if (value.containsKey('repairPlans')) 'repairPlans',
+    if (value.containsKey('improvementRepairPlans')) 'improvementRepairPlans',
     if (value.containsKey('roadPlans')) 'roadPlans',
     if (value.containsKey('bypassReview')) 'bypassReview',
     'type',

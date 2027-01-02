@@ -80,6 +80,13 @@ pub struct OwnedUnitDetailsViewDto {
         deserialize_with = "BypassStopDto::repair_when_present"
     )]
     pub repair_stop: Option<BypassStopDto>,
+    /// Interrupted field improvement repair, disclosed only to the worker's owner.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "BypassStopDto::repair_when_present"
+    )]
+    pub improvement_repair_stop: Option<BypassStopDto>,
     /// Authoritative canOfferCityFounding affordance.
     pub can_offer_city_founding: bool,
     /// Authoritative canExcavateArtifact affordance.
@@ -119,11 +126,18 @@ impl OwnedUnitDetailsViewDto {
                 || unit.worker_job.is_some()
                 || unit.worker_assignment.is_some()
                 || unit.excavating_artifact_id.is_some();
+            let worker_stops = [
+                unit.bypass_stop,
+                unit.repair_stop,
+                unit.improvement_repair_stop,
+            ]
+            .into_iter()
+            .flatten()
+            .count();
             (unit.supply_return_stop.is_some()
                 && (busy || !unit.needs_army_supply || unit.has_army_supply))
-                || ((unit.bypass_stop.is_some() || unit.repair_stop.is_some())
-                    && (busy || unit.needs_army_supply || unit.has_army_supply))
-                || (unit.bypass_stop.is_some() && unit.repair_stop.is_some())
+                || (worker_stops > 0 && (busy || unit.needs_army_supply || unit.has_army_supply))
+                || worker_stops > 1
         }) {
             return Err(serde::de::Error::custom("inconsistent supply stop"));
         }

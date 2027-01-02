@@ -334,6 +334,13 @@ pub enum ClientCommandDto {
         #[serde(skip_serializing_if = "Option::is_none")]
         repair: Option<CoordinateDto>,
     },
+    /// Confirm a server-computed route to a damaged field improvement.
+    PlanImprovementRepair {
+        expected_revision: u64,
+        unit_id: String,
+        #[serde(deserialize_with = "CoordinateDto::read_road_site")]
+        target: CoordinateDto,
+    },
     /// Starts or continues deterministic worker automation.
     AutomateWorker {
         expected_revision: u64,

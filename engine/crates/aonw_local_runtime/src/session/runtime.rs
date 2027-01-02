@@ -133,6 +133,17 @@ impl LocalRuntime {
         self.build_road_order(command, None)
     }
 
+    pub(crate) fn plan_improvement_repair(
+        &mut self,
+        command: &WorkerUnitRequest,
+        target: aonw_domain::HexCoord,
+    ) -> Result<CommandResult, RuntimeError> {
+        self.dispatch_worker(
+            command,
+            RuntimeWorkerCommandKind::PlanImprovementRepair(target),
+        )
+    }
+
     pub(crate) fn build_road_order(
         &mut self,
         command: &WorkerUnitRequest,

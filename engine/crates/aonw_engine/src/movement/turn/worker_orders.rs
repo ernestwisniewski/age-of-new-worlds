@@ -6,10 +6,14 @@ use aonw_domain::{GameState, InteractionState, PlayerId, Unit, UnitKind, UnitPos
 use super::MovementProgress;
 use crate::{EngineContext, ExecutionEvidence};
 
-fn has_road_order(unit: &Unit) -> bool {
+fn has_infrastructure_order(unit: &Unit) -> bool {
     matches!(
         unit.activity().worker_job(),
-        Some(WorkerJob::RoadPlan { .. } | WorkerJob::RoadRepair { .. })
+        Some(
+            WorkerJob::RoadPlan { .. }
+                | WorkerJob::RoadRepair { .. }
+                | WorkerJob::ImprovementRepair { .. }
+        )
     )
 }
 
@@ -27,7 +31,7 @@ pub(super) fn advance_worker_automation(
         .filter(|unit| {
             scope.contains(unit.owner_player_id())
                 && unit.kind() == UnitKind::Worker
-                && (unit.posture() == UnitPosture::AutoWorking || has_road_order(unit))
+                && (unit.posture() == UnitPosture::AutoWorking || has_infrastructure_order(unit))
         })
         .map(|unit| unit.id().clone())
         .collect::<Vec<_>>();
@@ -51,7 +55,7 @@ pub(super) fn advance_worker_automation(
             .cloned()
             .ok_or(crate::CommandRejectionCode::WorkerNotFound)?;
         let context = EngineContext::canonical(current.owner_player_id(), map, ruleset);
-        let mutation = if has_road_order(&current) {
+        let mutation = if has_infrastructure_order(&current) {
             match crate::worker::advance_road_plan(&temporary, context, &current) {
                 Ok(None) => continue,
                 Ok(Some(mutation)) => Ok(mutation),
@@ -62,7 +66,7 @@ pub(super) fn advance_worker_automation(
             crate::worker::apply_automation(&temporary, context, command)
         };
         let Ok(crate::worker::WorkerMutation::Update(update)) = mutation else {
-            let replacement = if has_road_order(&current) {
+            let replacement = if has_infrastructure_order(&current) {
                 progress.invalidated_order_unit_ids.push(worker_id.clone());
                 crate::worker::release_road_worker(&temporary, &current, context)
             } else {
@@ -92,7 +96,7 @@ pub(super) fn advance_worker_automation(
             Some(ExecutionEvidence::UnitMovement(execution)) => {
                 if units
                     .iter()
-                    .any(|unit| unit.id() == &worker_id && !has_road_order(unit))
+                    .any(|unit| unit.id() == &worker_id && !has_infrastructure_order(unit))
                 {
                     progress.invalidated_order_unit_ids.push(worker_id);
                 }

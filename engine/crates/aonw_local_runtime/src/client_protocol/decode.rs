@@ -39,6 +39,7 @@ pub(super) enum DecodedCommand {
         WorkerUnitRequest,
         Option<crate::command_dispatch::RoadDestination>,
     ),
+    PlanImprovementRepair(WorkerUnitRequest, HexCoord),
     AutomateWorker(WorkerUnitRequest),
     Attack(AttackHexRequest),
     Move(MoveUnitRequest),
@@ -284,6 +285,14 @@ pub(super) fn command(command: ClientCommandDto) -> Result<DecodedCommand, Clien
             expected_revision,
             unit_id,
         } => worker_unit(expected_revision, unit_id).map(DecodedCommand::CancelWorkerAssignment),
+        ClientCommandDto::PlanImprovementRepair {
+            expected_revision,
+            unit_id,
+            target,
+        } => Ok(DecodedCommand::PlanImprovementRepair(
+            worker_unit(expected_revision, unit_id)?,
+            HexCoord::new(target.col, target.row),
+        )),
         ClientCommandDto::BuildRoad {
             expected_revision,
             unit_id,

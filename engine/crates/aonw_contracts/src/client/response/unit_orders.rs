@@ -6,6 +6,7 @@ use super::{
     ClientCommandRejectionCodeDto, ClientOutcomeDto, ClientQueryResultDto, ClientResponseBodyDto,
     ClientResponseDto, ImprovementActionDto,
 };
+use crate::canonical::repair::{neighbors, valid_path, valid_tiles};
 use crate::{CoordinateDto, client::ClientCodecError};
 
 /// Visible potential losses for pillage, or the owner's restored access for repair.
@@ -264,43 +265,46 @@ fn ordered_blockades(path: &[CoordinateDto], blockers: &[CoordinateDto]) -> bool
         .all(|blocker| route.any(|at| at == blocker))
 }
 
-pub(super) fn valid_path(path: &[CoordinateDto]) -> bool {
-    valid_tiles(path, &[]) && path.windows(2).all(|pair| neighbors(pair[0], pair[1]))
-}
-
-fn valid_tiles(a: &[CoordinateDto], b: &[CoordinateDto]) -> bool {
-    let mut seen = BTreeSet::new();
-    a.len() + b.len() <= 1200
-        && a.iter()
-            .chain(b)
-            .all(|hex| hex.col >= 0 && hex.row >= 0 && seen.insert((hex.col, hex.row)))
-}
-
-fn neighbors(a: CoordinateDto, b: CoordinateDto) -> bool {
-    let dq = i64::from(a.col) - i64::from(b.col);
-    let dr = i64::from(a.row - a.col / 2) - i64::from(b.row - b.col / 2);
-    dq.abs() + dr.abs() + (dq + dr).abs() == 2
-}
-
 impl ClientResponseDto {
     pub(crate) fn validate_unit_options(&self) -> Result<(), ClientCodecError> {
-        if let ClientOutcomeDto::Success { response } = &self.outcome
-            && let ClientResponseBodyDto::Query {
-                result:
-                    ClientQueryResultDto::UnitActionOptions {
-                        movement_units,
-                        has_cancelable_order,
-                        cancel_rejection_code,
-                        can_pillage_road,
-                        can_repair_road,
-                        road_impact,
-                        improvement_impact,
-                        supply,
-                        supply_map,
-                        unit_id,
-                        ..
-                    },
-            } = response.as_ref()
+        let ClientOutcomeDto::Success { response } = &self.outcome else {
+            return Ok(());
+        };
+        let ClientResponseBodyDto::Query { result } = response.as_ref() else {
+            return Ok(());
+        };
+        if let ClientQueryResultDto::WorkerOptions {
+            coordinate,
+            bypass_review,
+            repair_plans,
+            improvement_repair_plans,
+            ..
+        } = result
+        {
+            let mut origins = repair_plans.iter().map(|plan| plan.path.first()).chain(
+                improvement_repair_plans
+                    .iter()
+                    .map(|plan| plan.path.first()),
+            );
+            if origins.any(|origin| bypass_review.is_some() || origin != Some(coordinate))
+                || !super::improvement::consistent_plans(improvement_repair_plans)
+            {
+                return Err(ClientCodecError::InvalidRepairPlan);
+            }
+        }
+        if let ClientQueryResultDto::UnitActionOptions {
+            movement_units,
+            has_cancelable_order,
+            cancel_rejection_code,
+            can_pillage_road,
+            can_repair_road,
+            road_impact,
+            improvement_impact,
+            supply,
+            supply_map,
+            unit_id,
+            ..
+        } = result
         {
             let available = *movement_units > 0
                 && !*has_cancelable_order

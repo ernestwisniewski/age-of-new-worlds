@@ -37,6 +37,7 @@ pub(crate) enum RuntimeWorkerCommandKind<'a> {
     Assign,
     CancelAssignment,
     BuildRoad(Option<&'a RoadDestination>),
+    PlanImprovementRepair(aonw_domain::HexCoord),
     Automate,
 }
 
@@ -147,6 +148,21 @@ pub(crate) fn dispatch_worker_unit(
             };
             (PlayerCommand::BuildRoad(order), replay)
         }
+        RuntimeWorkerCommandKind::PlanImprovementRepair(target) => (
+            PlayerCommand::PlanImprovementRepair(aonw_engine::PlanImprovementRepairCommand::new(
+                expected_revision,
+                &command.unit_id,
+                target,
+            )),
+            ReplayCommandDto::PlanImprovementRepair {
+                expected_revision,
+                unit_id,
+                target: CoordinateDto {
+                    col: target.col(),
+                    row: target.row(),
+                },
+            },
+        ),
         RuntimeWorkerCommandKind::Automate => (
             PlayerCommand::AutomateWorker(AutomateWorkerCommand::new(
                 expected_revision,

@@ -7,7 +7,8 @@ import '../../turns/read_model/recipient_turn_view.dart';
 final class RoadDamageInbox {
   final _dismissedImprovements = <String, Set<MapHexCoordinate>>{};
   final _dismissed = <String, Set<MapHexCoordinate>>{};
-  final _stops = <String, Map<MapHexCoordinate, BypassStopReasonView>>{};
+  final _stops =
+      <(String, bool), Map<MapHexCoordinate, BypassStopReasonView>>{};
   Object? _session;
   PlayerMapView? _player;
   List<MapHexCoordinate> _pending = const [];
@@ -27,43 +28,41 @@ final class RoadDamageInbox {
     }
     _session = session;
     _player = player;
-    final seen = _dismissed.putIfAbsent(player.actorPlayerId, () => {});
-    _reconcile(player, seen);
     final turn = player.turnView;
-    final sites = player.damagedImprovements.keys;
-    final seenImprovements = _dismissedImprovements.putIfAbsent(
-      player.actorPlayerId,
-      () => {},
-    )..retainAll(sites);
-    if (turn.ownState != RecipientTurnStateView.active ||
-        turn.ownSubmitted ||
-        turn.outcome.isTerminal) {
-      _pending = _improvements = const [];
-      return;
-    }
-    _improvements = List.unmodifiable(
-      sites.where((hex) => !seenImprovements.contains(hex)),
-    );
-    _pending = List.unmodifiable(
-      player.damagedRoads.where(
-        (hex) => !seen.contains(hex) && !player.repairWorkers.containsKey(hex),
-      ),
-    );
+    final active =
+        turn.ownState == RecipientTurnStateView.active &&
+        !turn.ownSubmitted &&
+        !turn.outcome.isTerminal;
+    _pending = _reconcile(player, active: active, field: false);
+    _improvements = _reconcile(player, active: active, field: true);
   }
 
-  void _reconcile(PlayerMapView player, Set<MapHexCoordinate> seen) {
-    // When a repair stops, re-open its alert even if the damage was
-    // previously dismissed or the first step itself revealed a threat.
-    seen.retainAll(player.damagedRoads);
-    seen.removeAll(player.repairWorkers.keys);
-    final stops = player.repairStops.map(
-      (hex, stop) => MapEntry(hex, stop.reason),
-    );
-    final prior = _stops[player.actorPlayerId];
+  List<MapHexCoordinate> _reconcile(
+    PlayerMapView player, {
+    required bool active,
+    required bool field,
+  }) {
+    // Reservations are shared by hex, but an order and its alert belong
+    // to a single layer. Reopen interrupted repairs even after dismissal.
+    final actor = player.actorPlayerId;
+    final sites = field ? player.damagedImprovements.keys : player.damagedRoads;
+    final dismissed = field ? _dismissedImprovements : _dismissed;
+    final seen = dismissed.putIfAbsent(actor, () => {})..retainAll(sites);
+    seen.removeWhere((site) => player.assignedToLayer(site, field: field));
+    final current = field ? player.improvementRepairStops : player.repairStops;
+    final stops = current.map((hex, stop) => MapEntry(hex, stop.reason));
+    final prior = _stops[(actor, field)];
     for (final entry in stops.entries) {
       if (prior?[entry.key] != entry.value) seen.remove(entry.key);
     }
-    _stops[player.actorPlayerId] = stops;
+    _stops[(actor, field)] = stops;
+    if (!active) return const [];
+    return List.unmodifiable(
+      sites.where(
+        (hex) =>
+            !seen.contains(hex) && !player.assignedToLayer(hex, field: field),
+      ),
+    );
   }
 
   bool _reloaded(SessionStampView stamp) {

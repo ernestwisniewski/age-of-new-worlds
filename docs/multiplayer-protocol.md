@@ -96,8 +96,8 @@ a private view from another player's history.
 
 | Boundary | Contract |
 | --- | --- |
-| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 72 |
-| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 36 |
+| Client and Rust | [`CLIENT_API_VERSION`](../engine/crates/aonw_contracts/src/client/mod.rs) 73 |
+| Serverpod and native host | [`SERVER_HOST_API_VERSION`](../engine/crates/aonw_contracts/src/server.rs) 37 |
 | Stored state and replay | [Schema 3 and behavior 12](engine-persistence.md#behavior-12) |
 
 Both native adapters require an exact version match. Serverpod forwards
@@ -280,7 +280,7 @@ which order to emphasize under [ADR 0015](adr/0015-unit-order-priority.md).
 
 ### Road actions
 
-Client API 72 and server host API 36 require `canPillageRoad` and
+Both hosts require `canPillageRoad` and
 `canRepairRoad` in every `unitActionOptions` response. At most one can
 be true. Both commands take only `unitId` and `expectedRevision`. The
 engine reads the current tile, the original builder and the diplomatic
@@ -333,25 +333,33 @@ See [local and online parity tests](../engine/crates/aonw_server_runtime/tests/p
 
 ### Worker repair orders
 
-A private `workerOptions` query includes `repairPlans` when the selected
-worker has safe [repair routes](game-design/road-network.md#planning-repairs).
-Each offer contains `path` from the worker to an owned damaged road, `turns`
-equal to the number of edges, and `cities` and `units` as in the repair
-preview. A one-coordinate path is an immediate repair.
+A private `workerOptions` query returns up to eight safe [repair routes](game-design/road-network.md#planning-repairs)
+per layer. Empty lists are omitted. Each `path` starts at the worker
+and ends on an owned damaged site. Its `turns` equals the number of edges.
+A one-coordinate path is an immediate repair. The same destination can
+appear once in each list. Sending a crew reserves the site for both layers.
 
-Confirm with `buildRoad` carrying `expectedRevision`, `unitId` and the
-destination coordinate in `repair`. Omit `destination`, `bypass` and
-`reportStop`. The engine recomputes the offer before moving. `repairRoad`
-remains available as the separate on-site unit action.
+| Offer | Forecast | Confirmation with `expectedRevision` and `unitId` | Job type | Owner's stop field |
+| --- | --- | --- | --- | --- |
+| `repairPlans` | `cities` and `units` restored | `buildRoad` with the coordinate in `repair`. Omit `destination`, `bypass` and `reportStop`. | `roadRepair` | `repairStop` |
+| `improvementRepairPlans` | `impact` and `shortage` | `planImprovementRepair` with the coordinate in `target` | `improvementRepair` | `improvementRepairStop` |
 
-Only the owner receives `workerJob.type = roadRepair` with `target` at
-the worker's position, the untraveled `path` including that position,
+The field forecast uses the [on-site impact](#field-improvement-actions)
+with `action: repair`. Only known extraction that helps a current shortage
+or a projected fuel shortfall can set `shortage` to true. Both hosts
+recompute the offer before moving. A client submits neither the path nor
+the forecast. The separate on-site commands remain available.
+
+Only the owner receives the active job in `ownedDetails.workerJob`.
+A field job identifies the original `improvement` kind. Both job types
+have `target` at the worker's position, the untraveled `path` including that position,
 `remainingTurns` equal to its length and `totalTurns` equal to the original
 forecast. A one-tile suffix means the crew is waiting to repair the site.
 `cancelWorkerJob` cancels the order. A safety interruption replaces the
-job with `ownedDetails.repairStop`, containing the original `endpoint`
+job with the corresponding stop in `ownedDetails`, containing the original `endpoint`
 and a visible `reason`. Repair stops have no city anchor and cannot carry
-`anchorLost`. See [host parity and replay tests](../engine/crates/aonw_server_runtime/tests/player_command_parity/repair_orders.rs).
+`anchorLost`. See the parity and replay tests for [roads](../engine/crates/aonw_server_runtime/tests/player_command_parity/repair_orders.rs)
+and [improvements](../engine/crates/aonw_server_runtime/tests/player_command_parity/improvement_orders.rs).
 
 ### Army supply map
 

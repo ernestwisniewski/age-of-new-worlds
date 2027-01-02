@@ -146,3 +146,167 @@ fn shared_road_and_field_offers_require_the_same_ready_unit() {
         }
     }
 }
+
+#[test]
+fn planned_repair_selects_only_a_site_without_client_route_or_rewards() {
+    let order = json!({"type":"planImprovementRepair","expectedRevision":4,"unitId":"worker-1",
+        "target":{"col":3,"row":1}});
+    let decoded: ClientCommandDto = serde_json::from_value(order.clone()).unwrap();
+    assert_eq!(serde_json::to_value(decoded).unwrap(), order);
+    for (field, invalid) in [
+        ("path", json!([])),
+        ("improvement", json!("farm")),
+        ("turns", json!(1)),
+        ("shortage", json!(false)),
+        ("target", Value::Null),
+        ("target", json!([3, 1])),
+        ("target", json!({"col":-1,"row":1})),
+        ("target", json!({"col":3,"row":1,"reward":1})),
+    ] {
+        let mut bad = order.clone();
+        bad[field] = invalid;
+        assert!(serde_json::from_value::<ClientCommandDto>(bad).is_err());
+    }
+}
+
+fn repair_preview(plans: &Value) -> Result<(), aonw_contracts::client::ClientCodecError> {
+    let mut document: Value = serde_json::from_str(RESPONSE).unwrap();
+    document["outcome"]["response"] =
+        serde_json::to_value(super::worker_contract::response()).unwrap();
+    document["outcome"]["response"]["result"]["improvementRepairPlans"] = plans.clone();
+    let decoded = ClientResponseDto::from_json(&document.to_string())?;
+    let encoded: Value = serde_json::from_str(&decoded.to_json()?).unwrap();
+    assert_eq!(encoded, document);
+    Ok(())
+}
+
+#[test]
+fn improvement_repair_plans_bind_sites_travel_time_and_extraction_to_this_worker() {
+    let start = json!({"col":1,"row":1});
+    let next = json!({"col":2,"row":1});
+    let plan = json!({"path":[start,next],"turns":1,"shortage":true,
+        "impact":{"action":"repair","improvement":"oilWell","resource":"oil",
+            "amountPerTurn":1,"yields":{"food":0,"production":1,"gold":0,"defense":0}}});
+    let local = json!({"path":[start],"turns":0,"shortage":false,
+        "impact":{"action":"repair","improvement":"farm","amountPerTurn":0,
+            "yields":{"food":2,"production":0,"gold":0,"defense":0}}});
+    repair_preview(&json!([plan, local])).unwrap();
+    for invalid in [
+        Value::Null,
+        json!([]),
+        json!([plan, plan]),
+        json!([[[], 1, {}, false]]),
+    ] {
+        assert!(repair_preview(&invalid).is_err());
+    }
+    for (field, invalid) in [
+        ("path", json!([])),
+        ("path", json!([start, start])),
+        ("path", json!([next, start])),
+        ("path", json!([start, [2, 1]])),
+        ("path", json!([start,{"col":8,"row":8}])),
+        ("turns", json!(0)),
+        ("shortage", Value::Null),
+        ("impact", local["impact"].clone()),
+        ("owner", json!("rival")),
+    ] {
+        let mut bad = plan.clone();
+        bad[field] = invalid;
+        assert!(repair_preview(&json!([bad])).is_err());
+    }
+    let mut pillage = local.clone();
+    pillage["impact"]["action"] = json!("pillage");
+    assert!(repair_preview(&json!([pillage])).is_err());
+    let mut plans = Vec::new();
+    for turns in 0..=8 {
+        let mut next = local.clone();
+        next["turns"] = json!(turns);
+        next["path"] = Value::Array(
+            (1..=turns + 1)
+                .map(|row| json!({"col":1,"row":row}))
+                .collect(),
+        );
+        plans.push(next);
+        assert_eq!(repair_preview(&json!(plans)).is_ok(), turns < 8);
+    }
+}
+
+#[test]
+fn improvement_repair_job_and_stop_cannot_disagree_with_current_work() {
+    use aonw_contracts::client::PlayerUnitViewDto;
+    let start = json!({"col":1,"row":1});
+    let unit = json!({"id":"worker-1","ownerPlayerId":"owner","kind":"worker","name":"Worker",
+        "coordinate":start,"movementUnits":0,"posture":"active","threatenedHexes":[],
+        "ownedDetails":{"army":[],"workerBuildCharges":1,"experiencePoints":0,
+            "canOfferCityFounding":false,"canExcavateArtifact":false,"canStoreArtifact":false}});
+    let stop = json!({"endpoint":{"col":3,"row":1},"reason":"occupied"});
+    let job = json!({"type":"improvementRepair","improvement":"oilWell","target":start,
+        "path":[start,{"col":2,"row":1}],"remainingTurns":2,"totalTurns":3});
+    let mut working = unit.clone();
+    working["ownedDetails"]["workerJob"] = job.clone();
+    let decoded: PlayerUnitViewDto = serde_json::from_value(working.clone()).unwrap();
+    assert_eq!(
+        serde_json::to_value(decoded).unwrap()["ownedDetails"]["workerJob"],
+        job
+    );
+    for (field, invalid) in [
+        ("path", json!([])),
+        ("target", json!({"col":2,"row":1})),
+        ("remainingTurns", json!(1)),
+        ("totalTurns", json!(1)),
+        ("totalTurns", json!(1200)),
+        ("improvement", json!("orchard")),
+    ] {
+        let mut bad = working.clone();
+        bad["ownedDetails"]["workerJob"][field] = invalid;
+        assert!(serde_json::from_value::<PlayerUnitViewDto>(bad).is_err());
+    }
+    let mut interrupted = unit;
+    interrupted["ownedDetails"]["improvementRepairStop"] = stop.clone();
+    let decoded: PlayerUnitViewDto = serde_json::from_value(interrupted.clone()).unwrap();
+    assert_eq!(
+        serde_json::to_value(decoded).unwrap()["ownedDetails"]["improvementRepairStop"],
+        stop
+    );
+    for (field, invalid) in [
+        ("improvementRepairStop", Value::Null),
+        ("repairStop", stop.clone()),
+        ("bypassStop", stop),
+        ("workerJob", job),
+        ("needsArmySupply", json!(true)),
+    ] {
+        let mut bad = interrupted.clone();
+        bad["ownedDetails"][field] = invalid;
+        assert!(serde_json::from_value::<PlayerUnitViewDto>(bad).is_err());
+    }
+}
+
+#[test]
+fn active_bypass_review_excludes_both_repair_layers() {
+    let mut document: Value = serde_json::from_str(RESPONSE).unwrap();
+    document["outcome"]["response"] =
+        serde_json::to_value(super::worker_contract::response()).unwrap();
+    let start = json!({"col":1,"row":1});
+    let review = json!({"reason":"onTrack","turns":2,"restoredUnits":0,"segments":1});
+    for (field, plan) in [
+        (
+            "repairPlans",
+            json!({"path":[start],"turns":0,"cities":0,"units":0}),
+        ),
+        (
+            "improvementRepairPlans",
+            json!({"path":[start],"turns":0,"shortage":false,
+            "impact":{"action":"repair","improvement":"farm","amountPerTurn":0,
+                "yields":{"food":2,"production":0,"gold":0,"defense":0}}}),
+        ),
+    ] {
+        let mut wire = document.clone();
+        wire["outcome"]["response"]["result"][field] = json!([plan]);
+        ClientResponseDto::from_json(&wire.to_string()).unwrap();
+        wire["outcome"]["response"]["result"]["bypassReview"] = review.clone();
+        assert!(matches!(
+            ClientResponseDto::from_json(&wire.to_string()),
+            Err(aonw_contracts::client::ClientCodecError::InvalidRepairPlan)
+        ));
+    }
+}

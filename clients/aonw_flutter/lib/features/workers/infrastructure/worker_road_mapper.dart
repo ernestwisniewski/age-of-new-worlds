@@ -5,7 +5,11 @@ List<RoadPlanView> _roadPlans(
   MapView map,
   PlayerMapView? player,
 ) {
-  if (wire.roadPlans.isEmpty && wire.repairPlans.isEmpty) return const [];
+  if (wire.roadPlans.isEmpty &&
+      wire.repairPlans.isEmpty &&
+      wire.improvementRepairPlans.isEmpty) {
+    return const [];
+  }
   if (player == null) throw const FormatException('Missing road recipient.');
   final cities = <String>{};
   final bypasses = <MapHexCoordinate>{};
@@ -32,25 +36,50 @@ Iterable<RoadPlanView> _repairPlans(
   PlayerMapView player,
   MapHexCoordinate origin,
 ) sync* {
-  final endpoints = <MapHexCoordinate>{};
-  for (final plan in wire.repairPlans) {
+  final endpoints = <(MapHexCoordinate, bool)>{};
+  for (final plan in <AonwRepairPlan>[
+    ...wire.repairPlans,
+    ...wire.improvementRepairPlans,
+  ]) {
     final path = _roadPath(plan.path, map, origin);
-    if (!player.damagedRoads.contains(path.last) ||
-        player.repairWorkers.containsKey(path.last) ||
+    final mapped = RoadPlanView.repair(
+      path: path,
+      turns: plan.turns,
+      restoredCities: plan is AonwRoadRepairPlan ? plan.cities : 0,
+      restoredUnits: plan is AonwRoadRepairPlan ? plan.units : 0,
+      fieldRepair: plan is AonwImprovementRepairPlan
+          ? _fieldRepair(plan)
+          : null,
+    );
+    if (!player.canRepair(mapped) ||
         plan.turns != path.length - 1 ||
-        !endpoints.add(path.last) ||
+        !endpoints.add((path.last, mapped.fieldRepair != null)) ||
         path.any(
           (hex) => player.fog.visibilityAt(hex) != MapFogVisibilityView.visible,
         )) {
-      throw const FormatException('Invalid road repair route.');
+      throw const FormatException('Invalid repair route.');
     }
-    yield RoadPlanView.repair(
-      path: path,
-      turns: plan.turns,
-      restoredCities: plan.cities,
-      restoredUnits: plan.units,
-    );
+    yield mapped;
   }
+}
+
+FieldRepairView _fieldRepair(AonwImprovementRepairPlan plan) {
+  final impact = plan.impact;
+  if (!impact.repair || (plan.shortage && impact.resource == null)) {
+    throw const FormatException('Invalid improvement repair forecast.');
+  }
+  return (
+    improvement: _improvement(impact.improvement),
+    food: impact.yields.food,
+    production: impact.yields.production,
+    gold: impact.yields.gold,
+    defense: impact.yields.defense,
+    resource: impact.resource == null
+        ? null
+        : MapResource.values.byName(impact.resource!.name),
+    amountPerTurn: impact.amountPerTurn,
+    shortage: plan.shortage,
+  );
 }
 
 RoadPlanView _roadPlan(
@@ -100,6 +129,9 @@ RoadConstructionJobView _roadJob(
   return RoadConstructionJobView(
     destination: wire.destination,
     repair: wire.repair,
+    repairedImprovement: wire.repairedImprovement == null
+        ? null
+        : _improvement(wire.repairedImprovement!),
     bypass: bypass,
     path: path,
     target: target,
@@ -201,6 +233,7 @@ bool _showRoadHint(
     player != null &&
     options.roadPlans.isEmpty &&
     options.repairPlans.isEmpty &&
+    options.improvementRepairPlans.isEmpty &&
     worker.workerJob == null &&
     worker.workerAssignment == null &&
     worker.queuedTarget == null &&

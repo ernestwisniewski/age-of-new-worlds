@@ -40,7 +40,7 @@ final class WorkerImprovementConfirmation extends StatelessWidget {
       label: label,
       description: [
         label,
-        if (plan.bypass == null)
+        if (plan.bypass == null && plan.repair == null)
           plan.destinationName
         else
           copy.roadTarget(plan),

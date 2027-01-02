@@ -329,6 +329,7 @@ fn apply_command(
         | ReplayCommandDto::FortifyUnit { .. }
         | ReplayCommandDto::PillageImprovement { .. }
         | ReplayCommandDto::RepairImprovement { .. }
+        | ReplayCommandDto::PlanImprovementRepair { .. }
         | ReplayCommandDto::PillageRoad { .. }
         | ReplayCommandDto::RepairRoad { .. }) => {
             decode_client_player_command(command.clone(), context.actor_player_id(), |action| {

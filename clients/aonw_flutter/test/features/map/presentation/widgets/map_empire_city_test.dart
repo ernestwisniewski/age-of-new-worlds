@@ -5,6 +5,7 @@ import 'package:aonw_flutter/features/map/application/game_session_capabilities.
 import 'package:aonw_flutter/features/map/application/game_session_state.dart';
 import 'package:aonw_flutter/features/map/presentation/map_presentation_controller.dart';
 import 'package:aonw_flutter/features/map/presentation/widgets/map_screen.dart';
+import 'package:aonw_flutter/features/map/read_model/map_view.dart';
 import 'package:aonw_flutter/features/map/read_model/pending_action_view.dart';
 import 'package:aonw_flutter/features/map/read_model/player_map_view.dart';
 import 'package:aonw_flutter/features/production/presentation/production_overlay.dart';
@@ -25,6 +26,7 @@ import '../../../../support/map_test_fixture.dart';
 
 part 'map_road_damage_navigation_checks.dart';
 part 'map_repair_checks.dart';
+part 'map_improvement_repair_checks.dart';
 
 const _cityId = 'preview-city';
 const _center = (col: 1, row: 1);
@@ -40,6 +42,7 @@ final _production = find.byKey(const ValueKey(('empire-production', _cityId)));
 void main() {
   _roadDamageNavigation();
   _repairPlanner();
+  _fieldRepairs();
   for (final section in [_idle, _economy]) {
     group(section, () => _cityActions(section));
   }

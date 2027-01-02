@@ -109,12 +109,26 @@ pub enum WorkerJobViewDto {
         /// Original duration.
         total_turns: u32,
     },
+    /// The approved route suffix to the owner's damaged field improvement.
+    #[serde(deserialize_with = "crate::canonical::repair::read_job")]
+    ImprovementRepair {
+        /// Worker's current site.
+        target: CoordinateDto,
+        /// Approved route suffix ending on the damaged improvement.
+        path: Vec<CoordinateDto>,
+        /// Turns until the repair settles.
+        remaining_turns: u32,
+        /// Original turn estimate.
+        total_turns: u32,
+        /// Original improvement to repair at the destination.
+        improvement: FieldImprovementKindDto,
+    },
     /// The remaining route to an owned damaged road, including the current hex.
     RoadRepair {
         /// Worker's current site.
         target: CoordinateDto,
         /// Approved route suffix ending on the damaged road.
-        #[serde(deserialize_with = "repair_path")]
+        #[serde(deserialize_with = "crate::canonical::repair::repair_path")]
         path: Vec<CoordinateDto>,
         /// Turns until the repair settles.
         remaining_turns: u32,
@@ -196,7 +210,7 @@ impl BypassReviewDto {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct RoadRepairPlanDto {
     /// Current position through the owned damaged road, inclusive.
-    #[serde(deserialize_with = "repair_path")]
+    #[serde(deserialize_with = "crate::canonical::repair::repair_path")]
     pub path: Vec<CoordinateDto>,
     /// Expected turn advances until the segment opens.
     pub turns: u32,
@@ -204,21 +218,6 @@ pub struct RoadRepairPlanDto {
     pub cities: u32,
     /// Units regaining delivery at their current positions.
     pub units: u32,
-}
-
-fn repair_path<'de, D: serde::Deserializer<'de>>(input: D) -> Result<Vec<CoordinateDto>, D::Error> {
-    #[derive(Deserialize)]
-    #[serde(transparent)]
-    struct Site(#[serde(deserialize_with = "CoordinateDto::read_road_site")] CoordinateDto);
-
-    let path: Vec<_> = Vec::<Site>::deserialize(input)?
-        .into_iter()
-        .map(|site| site.0)
-        .collect();
-    if path.is_empty() || !super::unit_orders::valid_path(&path) {
-        return Err(serde::de::Error::custom("invalid repair route"));
-    }
-    Ok(path)
 }
 
 pub(super) fn repair_plans<'de, D: serde::Deserializer<'de>>(

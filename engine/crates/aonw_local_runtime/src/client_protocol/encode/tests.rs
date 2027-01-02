@@ -152,6 +152,11 @@ fn dispatch_commands(runtime: &mut LocalRuntime) {
             expected_revision: 4,
             unit_id: "unit-1".to_owned(),
         },
+        ClientCommandDto::PlanImprovementRepair {
+            expected_revision: 4,
+            unit_id: "unit-1".to_owned(),
+            target: CoordinateDto { col: 2, row: 1 },
+        },
         ClientCommandDto::EndTurn {
             expected_revision: 4,
         },

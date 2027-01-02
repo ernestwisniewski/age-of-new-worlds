@@ -7,6 +7,40 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../support/match_identity_test_fixture.dart';
 
 void main() {
+  test(
+    'native engine rejects an unoffered field repair without moving',
+    () async {
+      final session = await createAonwEngineSession();
+      if (session == null) fail('The native engine session is unavailable.');
+      addTearDown(session.close);
+      final initial = await _start(
+        session,
+        File('../../content/maps/aonw2_starter/map.json').readAsStringSync(),
+      );
+      final revision = initial.stamp.revision;
+      final options = await _options(session, revision);
+      expect(options.improvementRepairPlans, isEmpty);
+      final command = (await session.send(
+        AonwWorkerRequest.planImprovementRepair(
+          expectedRevision: revision,
+          unitId: 'worker',
+          target: const AonwCoordinate(col: 2, row: 1),
+        ),
+      )).require<AonwCommandResponse>().result;
+      expect(command.accepted, isFalse);
+      expect(
+        command.rejection,
+        AonwCommandRejectionCode.workerImprovementUnavailable,
+      );
+      expect(command.viewPatch.upsertedUnits, isEmpty);
+      expect(command.stamp.revision, revision);
+      expect(
+        (await _snapshot(session)).stamp.stateDigest,
+        initial.stamp.stateDigest,
+      );
+    },
+  );
+
   test('keeps native worker progress secrecy save and replay exact', () async {
     final session = await createAonwEngineSession();
     if (session == null) fail('The native engine session is unavailable.');

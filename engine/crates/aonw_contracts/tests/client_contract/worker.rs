@@ -82,6 +82,7 @@ pub(super) fn response() -> ClientResponseBodyDto {
         result: ClientQueryResultDto::WorkerOptions {
             bypass_review: None,
             repair_plans: vec![],
+            improvement_repair_plans: vec![],
             road_plans: vec![RoadPlanDto {
                 bypass: None,
                 restored_units: None,

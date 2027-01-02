@@ -240,6 +240,19 @@ pub(super) fn decode<R>(
                 CancelWorkerAssignmentCommand::new(expected_revision, unit),
             ))
         }),
+        ClientCommandDto::PlanImprovementRepair {
+            expected_revision,
+            unit_id,
+            target,
+        } => worker_unit(unit_id, |unit| {
+            apply(PlayerCommand::PlanImprovementRepair(
+                aonw_engine::PlanImprovementRepairCommand::new(
+                    expected_revision,
+                    unit,
+                    HexCoord::new(target.col, target.row),
+                ),
+            ))
+        }),
         ClientCommandDto::BuildRoad {
             expected_revision,
             unit_id,

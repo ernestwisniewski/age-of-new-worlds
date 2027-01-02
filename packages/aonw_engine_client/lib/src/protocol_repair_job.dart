@@ -1,13 +1,21 @@
 part of 'protocol_player_view.dart';
 
 AonwRoadConstructionJobView _repairJob(Map<String, Object?> value) {
-  requireKeys(value, const {
+  final field = value['type'] == 'improvementRepair';
+  requireKeys(value, {
+    if (field) 'improvement',
     'type',
     'target',
     'path',
     'remainingTurns',
     'totalTurns',
-  }, 'road repair job');
+  }, 'repair job');
+  final kind = field
+      ? AonwFieldImprovementKind.fromJson(value['improvement'])
+      : null;
+  if (kind != null && !kind.supportsPillage) {
+    throw const FormatException('Unsupported improvement repair.');
+  }
   final target = AonwCoordinate.fromJson(value['target']);
   final path = readRepairPath(value['path'], target);
   final remaining = readUnsigned(value['remainingTurns'], 'remaining turns');
@@ -17,6 +25,7 @@ AonwRoadConstructionJobView _repairJob(Map<String, Object?> value) {
   }
   return AonwRoadConstructionJobView(
     repair: true,
+    repairedImprovement: kind,
     target: target,
     path: path,
     remainingTurns: remaining,

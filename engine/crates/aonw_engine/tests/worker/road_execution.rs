@@ -362,3 +362,6 @@ fn newly_revealed_enemy_stops_work_at_once_without_refunding_the_approach() {
 
 #[path = "repair.rs"]
 mod repair;
+
+#[path = "improvement_repair.rs"]
+mod improvement_repair;

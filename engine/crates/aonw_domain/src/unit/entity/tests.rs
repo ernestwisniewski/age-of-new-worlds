@@ -439,3 +439,53 @@ fn repair_orders_bind_their_suffix_and_displacement_notices_to_one_worker() {
         Err(UnitBuildError::InvalidBypassStop)
     );
 }
+
+#[test]
+fn improvement_repair_preserves_kind_and_displacement_but_never_two_notices() {
+    use crate::{BypassStop, BypassStopReason, FieldImprovementKind as Kind};
+    let start = HexCoord::new(1, 2);
+    let endpoint = HexCoord::new(2, 2);
+    let restore = |improvement, remaining_turns| {
+        let job = WorkerJob::ImprovementRepair {
+            target: start,
+            improvement,
+            path: Box::new([start, endpoint]),
+            remaining_turns,
+            total_turns: 3,
+        };
+        Unit::builder(
+            UnitId::new("crew").unwrap(),
+            PlayerId::new("one").unwrap(),
+            UnitKind::Worker,
+            "Crew",
+            start,
+            MovementUnits::ZERO,
+        )
+        .with_activity(UnitActivity::new(Some(job), None, None, None))
+        .build()
+    };
+    for (kind, ticks) in [(Kind::FishingBoats, 2), (Kind::Farm, 1)] {
+        assert_eq!(restore(kind, ticks), Err(UnitBuildError::InvalidRoadPlan));
+    }
+    let worker = restore(Kind::Farm, 2).unwrap();
+    let job = worker.activity().worker_job().unwrap();
+    assert_eq!(&job.with_remaining_turns(2), job);
+    let displaced = worker.after_combat(HexCoord::new(1, 1), Some(1), 0, false);
+    let stop = Some(BypassStop {
+        endpoint,
+        reason: BypassStopReason::Displaced,
+    });
+    assert_eq!(displaced.improvement_repair_stop(), stop);
+    assert_eq!(displaced.repair_stop(), None);
+    assert!(displaced.activity().worker_job().is_none());
+    let ready = displaced.after_turn_movement_reset(MovementUnits::new(6));
+    assert_eq!(ready.improvement_repair_stop(), stop);
+    assert_eq!(ready.after_skip_turn().improvement_repair_stop(), None);
+    assert_eq!(
+        builder()
+            .with_improvement_repair_stop(stop)
+            .with_repair_stop(stop)
+            .build(),
+        Err(UnitBuildError::InvalidBypassStop)
+    );
+}

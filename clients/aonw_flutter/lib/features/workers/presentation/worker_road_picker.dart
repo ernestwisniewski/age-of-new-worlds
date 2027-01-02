@@ -88,7 +88,12 @@ final class _WorkerRoadPicker extends StatelessWidget {
 
   Key _targetKey(RoadPlanView option) {
     if (option.repair case final site?) {
-      return ValueKey(('worker-repair-target', site));
+      return ValueKey((
+        option.fieldRepair == null
+            ? 'worker-repair-target'
+            : 'worker-improvement-repair-target',
+        site,
+      ));
     }
     return option.bypass == null
         ? ValueKey(('worker-road-target', option.destination!))

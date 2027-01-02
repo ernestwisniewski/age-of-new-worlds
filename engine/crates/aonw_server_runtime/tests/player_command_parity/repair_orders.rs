@@ -1,6 +1,9 @@
 use super::*;
 use aonw_contracts::{BypassStopReasonDto, TransportConditionDto};
 
+#[path = "improvement_orders.rs"]
+mod improvement_orders;
+
 const DAMAGE: CoordinateDto = CoordinateDto { col: 2, row: 0 };
 
 fn damaged_road() -> (support::Fixture, MapDefinition) {

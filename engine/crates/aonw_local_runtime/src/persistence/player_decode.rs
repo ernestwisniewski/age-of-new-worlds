@@ -49,6 +49,7 @@ pub(super) fn decode_command(
         | ReplayCommandDto::CancelWorkerJob { .. }
         | ReplayCommandDto::AssignWorkerToHex { .. }
         | ReplayCommandDto::CancelWorkerAssignment { .. }
+        | ReplayCommandDto::PlanImprovementRepair { .. }
         | ReplayCommandDto::BuildRoad { .. }
         | ReplayCommandDto::AutomateWorker { .. }) => decode_worker_command(command),
         ReplayCommandDto::AttackHex {
@@ -444,6 +445,14 @@ fn decode_worker_command(
             unit_id,
         } => decode_worker_unit(*expected_revision, unit_id)
             .map(ReplayRuntimeCommand::CancelWorkerAssignment),
+        ReplayCommandDto::PlanImprovementRepair {
+            expected_revision,
+            unit_id,
+            target,
+        } => Ok(ReplayRuntimeCommand::PlanImprovementRepair(
+            decode_worker_unit(*expected_revision, unit_id)?,
+            aonw_domain::HexCoord::new(target.col, target.row),
+        )),
         ReplayCommandDto::BuildRoad {
             expected_revision,
             unit_id,

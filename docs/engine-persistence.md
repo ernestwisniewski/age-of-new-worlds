@@ -85,6 +85,14 @@ Undamaged sites keep their previous tags and omit the extra field.
 Both new commands use the existing spent-movement flag. Their forecasts
 are computed per recipient and never persisted.
 
+Client API 73 and host API 37 extend [worker repair orders](multiplayer-protocol.md#worker-repair-orders)
+to pillaged improvements. The recorded command identifies the worker and
+destination. A saved `improvementRepair` job also retains the improvement
+kind, approved route suffix and turn counters. If the route becomes
+unsafe, `improvementRepairStop` preserves the destination and reason.
+The host computes benefits and shortages on demand. States without these
+orders keep their existing behavior 12 digests.
+
 Local saves, replays and live server matches require the matching engine
 behavior. Keep a backup and the original binary for existing games. Finish
 or archive active matches on the matching server before upgrading. Changing

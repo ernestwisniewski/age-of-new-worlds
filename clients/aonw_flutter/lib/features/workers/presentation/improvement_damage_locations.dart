@@ -7,6 +7,7 @@ import '../../../design_system/widgets/aonw_icon_button.dart';
 import '../../../l10n/l10n.dart';
 import '../../map/read_model/map_view.dart';
 import '../../map/read_model/player_map_view.dart';
+import 'repair_worker_link.dart';
 
 /// The HUD shows unacknowledged sites. The economy panel retains all damage.
 final class ImprovementDamageLocations extends StatefulWidget {
@@ -15,6 +16,8 @@ final class ImprovementDamageLocations extends StatefulWidget {
     required this.sites,
     required this.onFocus,
     this.onDismiss,
+    this.onPlan,
+    this.onUnit,
     super.key,
   });
 
@@ -22,6 +25,8 @@ final class ImprovementDamageLocations extends StatefulWidget {
   final List<MapHexCoordinate> sites;
   final ValueChanged<MapHexCoordinate>? onFocus;
   final VoidCallback? onDismiss;
+  final VoidCallback? onPlan;
+  final ValueChanged<String>? onUnit;
 
   @override
   State<ImprovementDamageLocations> createState() =>
@@ -48,26 +53,25 @@ final class _ImprovementDamageLocationsState
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    l10n.improvementDamageCount(sites.length),
-                    style: AonwTextStyles.bodyStrong,
-                  ),
-                ),
-                if (widget.onDismiss case final dismiss?)
-                  AonwIconButton(
-                    key: const ValueKey('improvement-damage-dismiss'),
-                    tooltip: material.closeButtonTooltip,
-                    icon: Icons.close,
-                    onPressed: dismiss,
-                  ),
-              ],
-            ),
+            _heading(l10n, material),
             Text(l10n.improvementDamageHint, style: AonwTextStyles.bodySmall),
-            for (final hex in _expanded ? sites : sites.take(_limit))
+            if (widget.onPlan != null)
+              AonwButton(
+                key: const ValueKey('improvement-damage-plan'),
+                label: l10n.roadRepairFind,
+                icon: const Icon(Icons.build_outlined, size: 16),
+                onPressed: widget.onPlan,
+              ),
+            for (final hex in _expanded ? sites : sites.take(_limit)) ...[
               _target(l10n, hex),
+              ?repairWorkerLink(
+                l10n,
+                widget.player,
+                hex,
+                field: true,
+                onUnit: widget.onUnit,
+              ),
+            ],
             if (!_expanded && sites.length > _limit)
               AonwButton(
                 key: const ValueKey('improvement-damage-more'),
@@ -81,6 +85,25 @@ final class _ImprovementDamageLocationsState
       ),
     );
   }
+
+  Widget _heading(AonwLocalizations l10n, MaterialLocalizations material) =>
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              l10n.improvementDamageCount(widget.sites.length),
+              style: AonwTextStyles.bodyStrong,
+            ),
+          ),
+          if (widget.onDismiss case final dismiss?)
+            AonwIconButton(
+              key: const ValueKey('improvement-damage-dismiss'),
+              tooltip: material.closeButtonTooltip,
+              icon: Icons.close,
+              onPressed: dismiss,
+            ),
+        ],
+      );
 
   Widget _target(AonwLocalizations l10n, MapHexCoordinate hex) {
     final target = widget.player.damagedImprovements[hex]!;

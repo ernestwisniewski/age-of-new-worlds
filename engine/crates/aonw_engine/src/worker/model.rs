@@ -1,10 +1,10 @@
 mod road;
 
-pub use road::BuildRoadCommand;
+pub use road::{BuildRoadCommand, PlanImprovementRepairCommand};
 
 use aonw_domain::{FieldImprovementKind, HexCoord, Unit, UnitId};
 
-use super::{BypassReview, RoadPlan, RoadRepairPlan};
+use super::{BypassReview, ImprovementRepairPlan, RoadPlan, RoadRepairPlan};
 
 use crate::{CommandRejectionCode, UnitMovementExecution, YieldValue};
 
@@ -335,6 +335,7 @@ pub struct WorkerOptions {
     road: RoadOption,
     road_plans: Box<[RoadPlan]>,
     repair_plans: Box<[RoadRepairPlan]>,
+    improvement_repair_plans: Box<[ImprovementRepairPlan]>,
     bypass_review: Option<BypassReview>,
     automation: Option<WorkerAutomationOption>,
 }
@@ -360,6 +361,7 @@ impl WorkerOptions {
             road,
             road_plans: Box::new([]),
             repair_plans: Box::new([]),
+            improvement_repair_plans: Box::new([]),
             bypass_review: None,
             automation,
         }
@@ -392,14 +394,21 @@ impl WorkerOptions {
     pub const fn bypass_review(&self) -> Option<&BypassReview> {
         self.bypass_review.as_ref()
     }
-    pub(super) fn with_repair_plans(mut self, plans: Vec<RoadRepairPlan>) -> Self {
-        self.repair_plans = plans.into_boxed_slice();
+    pub(super) fn with_repair_plans(mut self, plans: super::repair::RepairPlans) -> Self {
+        self.repair_plans = plans.roads.into_boxed_slice();
+        self.improvement_repair_plans = plans.improvements.into_boxed_slice();
         self
     }
 
     #[must_use]
     pub const fn repair_plans(&self) -> &[RoadRepairPlan] {
         &self.repair_plans
+    }
+
+    /// Safe routes to visible pillaged improvements controlled by this player.
+    #[must_use]
+    pub const fn improvement_repair_plans(&self) -> &[ImprovementRepairPlan] {
+        &self.improvement_repair_plans
     }
 
     pub(super) fn with_road_plans(mut self, options: super::road_planning::RoadOptions) -> Self {

@@ -132,6 +132,9 @@ fn unit(value: &PlayerUnitView) -> PlayerUnitViewDto {
                 repair_stop: details
                     .repair_stop()
                     .map(crate::game_state_mapping::encode_bypass_stop),
+                improvement_repair_stop: details
+                    .improvement_repair_stop()
+                    .map(crate::game_state_mapping::encode_bypass_stop),
                 can_offer_city_founding: details.actions().can_offer_city_founding,
                 can_excavate_artifact: details.actions().can_excavate_artifact,
                 can_store_artifact: details.actions().can_store_artifact,
@@ -202,6 +205,19 @@ fn worker_job(job: &aonw_domain::WorkerJob) -> WorkerJobViewDto {
             remaining_turns,
             total_turns,
         } => WorkerJobViewDto::RoadRepair {
+            target: coordinate(*target),
+            path: path.iter().copied().map(coordinate).collect(),
+            remaining_turns: *remaining_turns,
+            total_turns: *total_turns,
+        },
+        aonw_domain::WorkerJob::ImprovementRepair {
+            target,
+            improvement,
+            path,
+            remaining_turns,
+            total_turns,
+        } => WorkerJobViewDto::ImprovementRepair {
+            improvement: encode_improvement(*improvement),
             target: coordinate(*target),
             path: path.iter().copied().map(coordinate).collect(),
             remaining_turns: *remaining_turns,

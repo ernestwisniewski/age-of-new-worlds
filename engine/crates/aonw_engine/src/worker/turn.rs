@@ -4,6 +4,7 @@ use aonw_domain::{
     TransportNetwork, TransportSegment, Unit, WorkerJob,
 };
 
+use super::repair::{Order, Site};
 use super::rules::{improvement_city, validate_road};
 use crate::{DomainEvent, EngineContext, WorkerCompletedJobEvent, WorkerJobCompletion};
 
@@ -54,8 +55,8 @@ pub(crate) fn advance_workers(
         let context =
             EngineContext::canonical(unit.owner_player_id(), map, ruleset).with_world(state);
         // The movement phase checks unfinished trips and reports any interruption.
-        if let WorkerJob::RoadRepair { ref path, .. } = job
-            && (path.len() != 1 || !super::repair::safe(state, context, &unit, path))
+        if let Some(order) = Order::from_job(&job)
+            && !order.ready(state, context, &unit)
         {
             index += 1;
             continue;
@@ -98,9 +99,8 @@ pub(crate) fn advance_workers(
         .map_err(|coordinate| format!("duplicate road at {coordinate:?}").into_boxed_str())?;
     let mut infrastructure = InfrastructureState::try_new(improvements, network)
         .map_err(|error| error.to_string().into_boxed_str())?;
-    for hex in repairs {
-        infrastructure
-            .set_road_condition(hex, TransportCondition::Operational)
+    for (site, hex) in repairs {
+        site.restore(&mut infrastructure, hex)
             .map_err(|error| error.to_string().into_boxed_str())?;
     }
     Ok(Some(WorkerTurnUpdate {
@@ -117,7 +117,7 @@ fn complete_job(
     job: &WorkerJob,
     improvements: &mut Vec<FieldImprovement>,
     roads: &mut Vec<TransportSegment>,
-    repairs: &mut Vec<aonw_domain::HexCoord>,
+    repairs: &mut Vec<(Site, aonw_domain::HexCoord)>,
 ) -> WorkerCompletion {
     match job {
         WorkerJob::FieldImprovement {
@@ -134,8 +134,25 @@ fn complete_job(
             }
         }
         WorkerJob::RoadRepair { target, .. } => {
-            repairs.push(*target);
+            repairs.push((Site::Road, *target));
             completed_road(unit, *target)
+        }
+        WorkerJob::ImprovementRepair {
+            target,
+            improvement,
+            ..
+        } => {
+            let Some(definition) = context.ruleset().worker().improvement(*improvement) else {
+                return cleared(unit);
+            };
+            repairs.push((Site::Improvement(*improvement), *target));
+            completed_improvement(
+                unit,
+                *target,
+                *improvement,
+                definition.yield_delta().into(),
+                Some(unit.with_worker_job(None)),
+            )
         }
         WorkerJob::RoadConstruction { target, .. } => {
             complete_road(state, context, unit, *target, roads)
@@ -168,14 +185,30 @@ fn complete_improvement(
         improvement,
         Some(city.id().clone()),
     ));
+    completed_improvement(
+        unit,
+        target,
+        improvement,
+        definition.yield_delta().into(),
+        unit.after_worker_improvement_completed(),
+    )
+}
+
+fn completed_improvement(
+    unit: &Unit,
+    target: aonw_domain::HexCoord,
+    improvement: aonw_domain::FieldImprovementKind,
+    delta: crate::YieldValue,
+    replacement: Option<Unit>,
+) -> WorkerCompletion {
     let event = DomainEvent::WorkerCompletedJob(WorkerCompletedJobEvent::new(
         unit.id().clone(),
         target,
         WorkerJobCompletion::FieldImprovement(improvement),
-        definition.yield_delta().into(),
+        delta,
     ));
     WorkerCompletion {
-        replacement: unit.after_worker_improvement_completed(),
+        replacement,
         event: Some(event),
     }
 }

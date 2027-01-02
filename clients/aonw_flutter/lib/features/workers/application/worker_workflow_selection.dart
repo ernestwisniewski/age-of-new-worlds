@@ -102,8 +102,7 @@ bool _validRoadPlan(
     plan.path.isNotEmpty &&
     plan.path.first == unit.coordinate &&
     (plan.repair != null
-        ? current.recipient.damagedRoads.contains(plan.repair) &&
-              !current.recipient.repairWorkers.containsKey(plan.repair)
+        ? current.recipient.canRepair(plan)
         : current.recipient.controlledCityById(plan.destination!) != null) &&
     options.canPreviewRoad(unit, plan);
 

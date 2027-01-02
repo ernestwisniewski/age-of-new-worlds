@@ -146,3 +146,58 @@ fn repairs_resume_revealed_extraction_without_backfilling_lost_stock() {
         }
     }
 }
+
+#[test]
+fn improvement_repair_prioritizes_known_shortages_including_fuel_for_deployed_tanks() {
+    use aonw_engine::WorkerOptionsQuery;
+
+    let map = resource_map();
+    let actor = player("player-1");
+    let context = EngineContext::canonical(&actor, &map, RulesetDefinition::standard());
+    for (revealed, production, deployed) in [
+        (false, true, true),
+        (true, false, false),
+        (true, true, false),
+        (true, false, true),
+    ] {
+        let crew = unit("crew", &actor, UnitKind::Worker, WORKED);
+        let id = crew.id().clone();
+        let mut units = vec![crew];
+        if deployed {
+            units.push(unit("tank", &actor, UnitKind::Tank, PASSIVE));
+        }
+        let unlocks = revealed
+            .then_some(TechnologyId::Combustion)
+            .into_iter()
+            .chain(production.then_some(TechnologyId::MassProduction));
+        let research = ResearchState::try_new([(
+            actor.clone(),
+            PlayerResearchState::try_new(unlocks, None, [], 0).unwrap(),
+        )])
+        .unwrap();
+        let site =
+            FieldImprovement::new(WORKED, FieldImprovementKind::OilWell, None).with_pillaged(true);
+        let state = state_with_resource_parts(
+            &map,
+            units,
+            vec![capital()],
+            InteractionState::default(),
+            InfrastructureState::try_new([site], TransportNetwork::default()).unwrap(),
+            vec![],
+            InitialResourceDistribution::default(),
+            research,
+        );
+        let query = WorkerOptionsQuery::new(9, &id);
+        let QueryResult::WorkerOptions(options) =
+            GameEngine::query(&state, context, GameQuery::WorkerOptions(query)).unwrap()
+        else {
+            panic!("worker options")
+        };
+        let [plan] = options.improvement_repair_plans() else {
+            panic!("one well")
+        };
+        assert_eq!(plan.impact.resource, revealed.then_some(ResourceType::Oil));
+        assert_eq!(plan.impact.amount_per_turn, u32::from(revealed));
+        assert_eq!(plan.shortage, revealed && (production || deployed));
+    }
+}

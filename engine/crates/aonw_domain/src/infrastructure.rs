@@ -159,7 +159,11 @@ impl InfrastructureState {
         &self.transport_network
     }
 
-    pub(crate) fn set_improvement_damage(
+    /// Damage or restore an existing improvement, keeping its builder and kind.
+    ///
+    /// # Errors
+    /// Returns an error when the site is missing, ineligible or already in this condition.
+    pub fn set_improvement_damage(
         &mut self,
         coordinate: HexCoord,
         pillaged: bool,

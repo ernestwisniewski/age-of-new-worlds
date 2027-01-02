@@ -95,6 +95,7 @@ pub(super) fn decode_unit(index: usize, dto: UnitDto) -> Result<Unit, GameStateM
     .with_road_action_spent(dto.road_action_spent)
     .with_bypass_stop(dto.bypass_stop.map(decode_bypass_stop))
     .with_repair_stop(dto.repair_stop.map(decode_bypass_stop))
+    .with_improvement_repair_stop(dto.improvement_repair_stop.map(decode_bypass_stop))
     .with_supply_return_stop(dto.supply_return_stop.map(decode_supply_return_stop))
     .with_carried_artifact(artifact)
     .build()
@@ -114,6 +115,7 @@ pub(super) fn encode_unit(unit: &Unit) -> UnitDto {
         road_action_spent: unit.road_action_spent(),
         bypass_stop: unit.bypass_stop().map(encode_bypass_stop),
         repair_stop: unit.repair_stop().map(encode_bypass_stop),
+        improvement_repair_stop: unit.improvement_repair_stop().map(encode_bypass_stop),
         supply_return_stop: unit.supply_return_stop().map(encode_supply_return_stop),
         army: unit
             .army()
@@ -177,85 +179,105 @@ pub fn encode_merchant_trade_route(route: &MerchantTradeRoute) -> MerchantTradeR
     }
 }
 
+fn decode_repair_path(
+    path: &str,
+    steps: Vec<aonw_contracts::CoordinateDto>,
+) -> Result<Box<[HexCoord]>, GameStateMappingError> {
+    if steps.is_empty() || steps.len() >= MAX_QUEUED_PATH_STEP_COUNT {
+        return Err(GameStateMappingError::new(
+            format!("{path}.activity.workerJob.path"),
+            "invalid repair route length",
+        ));
+    }
+    Ok(steps.into_iter().map(decode_coordinate).collect())
+}
+
+fn decode_worker_job(path: &str, job: WorkerJobDto) -> Result<WorkerJob, GameStateMappingError> {
+    Ok(match job {
+        WorkerJobDto::FieldImprovement {
+            target,
+            improvement,
+            remaining_turns,
+            total_turns,
+        } => WorkerJob::FieldImprovement {
+            target: decode_coordinate(target),
+            improvement: decode_improvement(improvement),
+            remaining_turns,
+            total_turns,
+        },
+        WorkerJobDto::RoadPlan {
+            target,
+            destination,
+            bypass,
+            report_stop,
+            path: steps,
+            remaining_turns,
+            total_turns,
+        } => {
+            if steps.is_empty() || steps.len() > MAX_QUEUED_PATH_STEP_COUNT {
+                return Err(GameStateMappingError::new(
+                    format!("{path}.activity.workerJob.path"),
+                    "invalid road corridor length".to_owned(),
+                ));
+            }
+            WorkerJob::RoadPlan {
+                target: decode_coordinate(target),
+                destination: CityId::new(destination).map_err(|error| {
+                    GameStateMappingError::new(
+                        format!("{path}.activity.workerJob.destination"),
+                        error.to_string(),
+                    )
+                })?,
+                bypass: bypass.map(decode_coordinate),
+                report_stop,
+                path: steps.into_iter().map(decode_coordinate).collect(),
+                remaining_turns,
+                total_turns,
+            }
+        }
+        WorkerJobDto::RoadRepair {
+            target,
+            path: steps,
+            remaining_turns,
+            total_turns,
+        } => WorkerJob::RoadRepair {
+            target: decode_coordinate(target),
+            path: decode_repair_path(path, steps)?,
+            remaining_turns,
+            total_turns,
+        },
+        WorkerJobDto::ImprovementRepair {
+            target,
+            path: steps,
+            remaining_turns,
+            total_turns,
+            improvement,
+        } => WorkerJob::ImprovementRepair {
+            target: decode_coordinate(target),
+            path: decode_repair_path(path, steps)?,
+            remaining_turns,
+            total_turns,
+            improvement: decode_improvement(improvement),
+        },
+        WorkerJobDto::RoadConstruction {
+            target,
+            remaining_turns,
+            total_turns,
+        } => WorkerJob::RoadConstruction {
+            target: decode_coordinate(target),
+            remaining_turns,
+            total_turns,
+        },
+    })
+}
+
 fn decode_activity(
     path: &str,
     dto: UnitActivityDto,
 ) -> Result<UnitActivity, GameStateMappingError> {
     let worker_job = dto
         .worker_job
-        .map(|job| {
-            Ok(match job {
-                WorkerJobDto::FieldImprovement {
-                    target,
-                    improvement,
-                    remaining_turns,
-                    total_turns,
-                } => WorkerJob::FieldImprovement {
-                    target: decode_coordinate(target),
-                    improvement: decode_improvement(improvement),
-                    remaining_turns,
-                    total_turns,
-                },
-                WorkerJobDto::RoadPlan {
-                    target,
-                    destination,
-                    bypass,
-                    report_stop,
-                    path: steps,
-                    remaining_turns,
-                    total_turns,
-                } => {
-                    if steps.is_empty() || steps.len() > MAX_QUEUED_PATH_STEP_COUNT {
-                        return Err(GameStateMappingError::new(
-                            format!("{path}.activity.workerJob.path"),
-                            "invalid road corridor length".to_owned(),
-                        ));
-                    }
-                    WorkerJob::RoadPlan {
-                        target: decode_coordinate(target),
-                        destination: CityId::new(destination).map_err(|error| {
-                            GameStateMappingError::new(
-                                format!("{path}.activity.workerJob.destination"),
-                                error.to_string(),
-                            )
-                        })?,
-                        bypass: bypass.map(decode_coordinate),
-                        report_stop,
-                        path: steps.into_iter().map(decode_coordinate).collect(),
-                        remaining_turns,
-                        total_turns,
-                    }
-                }
-                WorkerJobDto::RoadRepair {
-                    target,
-                    path: steps,
-                    remaining_turns,
-                    total_turns,
-                } => {
-                    if steps.is_empty() || steps.len() >= MAX_QUEUED_PATH_STEP_COUNT {
-                        return Err(GameStateMappingError::new(
-                            format!("{path}.activity.workerJob.path"),
-                            "invalid repair route length",
-                        ));
-                    }
-                    WorkerJob::RoadRepair {
-                        target: decode_coordinate(target),
-                        path: steps.into_iter().map(decode_coordinate).collect(),
-                        remaining_turns,
-                        total_turns,
-                    }
-                }
-                WorkerJobDto::RoadConstruction {
-                    target,
-                    remaining_turns,
-                    total_turns,
-                } => WorkerJob::RoadConstruction {
-                    target: decode_coordinate(target),
-                    remaining_turns,
-                    total_turns,
-                },
-            })
-        })
+        .map(|job| decode_worker_job(path, job))
         .transpose()?;
     let founding = dto.city_founding_job.map(|job| {
         CityFoundingJob::new(
@@ -321,6 +343,19 @@ pub fn encode_unit_activity(activity: &UnitActivity) -> UnitActivityDto {
             remaining_turns,
             total_turns,
         } => WorkerJobDto::RoadRepair {
+            target: encode_coordinate(*target),
+            path: path.iter().copied().map(encode_coordinate).collect(),
+            remaining_turns: *remaining_turns,
+            total_turns: *total_turns,
+        },
+        WorkerJob::ImprovementRepair {
+            target,
+            improvement,
+            path,
+            remaining_turns,
+            total_turns,
+        } => WorkerJobDto::ImprovementRepair {
+            improvement: encode_improvement(*improvement),
             target: encode_coordinate(*target),
             path: path.iter().copied().map(encode_coordinate).collect(),
             remaining_turns: *remaining_turns,

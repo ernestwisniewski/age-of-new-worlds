@@ -103,12 +103,10 @@ final class WorkerPanel extends StatelessWidget {
       style: Theme.of(context).textTheme.labelLarge,
     ),
     Text('${copy.text(WorkerText.buildCharges)}: ${unit.workerBuildCharges}'),
-    if (unit.workerJob case RoadConstructionJobView(
-      repair: true,
-      :final path,
-    ) when path.isNotEmpty)
+    if (unit.workerJob case final RoadConstructionJobView job
+        when job.repairEndpoint != null)
       Text(
-        '${context.aonwL10n.roadRepairActive} · (${path.last.col}, ${path.last.row})',
+        copy.activeRepairTarget(job),
         key: const ValueKey('worker-repair-active'),
         style: AonwTextStyles.bodyStrong,
       ),

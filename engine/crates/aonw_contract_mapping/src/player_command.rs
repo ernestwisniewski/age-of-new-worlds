@@ -81,6 +81,7 @@ pub fn decode_client_player_command<R>(
         | ClientCommandDto::CancelWorkerJob { .. }
         | ClientCommandDto::AssignWorkerToHex { .. }
         | ClientCommandDto::CancelWorkerAssignment { .. }
+        | ClientCommandDto::PlanImprovementRepair { .. }
         | ClientCommandDto::BuildRoad { .. }
         | ClientCommandDto::AutomateWorker { .. }) => economy::decode(command, apply),
         ClientCommandDto::EndTurn { expected_revision } => Ok(apply(PlayerCommand::EndTurn(

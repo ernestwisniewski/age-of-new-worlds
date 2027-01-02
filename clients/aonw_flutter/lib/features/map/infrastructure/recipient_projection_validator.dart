@@ -128,6 +128,7 @@ final class RecipientProjectionValidator {
     List<AonwPlayerUnitView> units,
     Set<String> participantIds,
   ) {
+    final reserved = <(int, int)>{};
     for (final unit in units) {
       if (!participantIds.contains(unit.ownerPlayerId)) {
         throw const FormatException('Recipient unit owner is unknown.');
@@ -143,11 +144,11 @@ final class RecipientProjectionValidator {
       }
       requireCoordinate(unit.coordinate, 'unit');
       validateOrderedCoordinateValues(unit.threatenedHexes, 'unit threat');
-      _validateWorker(unit);
+      _validateWorker(unit, reserved);
     }
   }
 
-  void _validateWorker(AonwPlayerUnitView unit) {
+  void _validateWorker(AonwPlayerUnitView unit, Set<(int, int)> reserved) {
     final assignment = unit.workerAssignment;
     if (assignment != null) {
       requireCoordinate(assignment, 'worker assignment');
@@ -155,6 +156,10 @@ final class RecipientProjectionValidator {
     final job = unit.workerJob;
     if (job != null) requireCoordinate(job.target, 'worker job');
     if (job is AonwRoadConstructionJobView && job.repair) {
+      final site = job.path.lastOrNull;
+      if (site == null || !reserved.add((site.col, site.row))) {
+        throw const FormatException('Invalid or duplicate repair site.');
+      }
       // Validate before committing a patch, including steps beyond the next turn.
       for (final step in job.path) {
         requireCoordinate(step, 'repair route');
@@ -164,12 +169,16 @@ final class RecipientProjectionValidator {
   }
 
   void _validateRoadStop(AonwPlayerUnitView unit) {
-    final repair = unit.ownedDetails?.repairStop;
-    final bypass = unit.ownedDetails?.bypassStop;
-    if (repair != null && bypass != null) {
-      throw const FormatException('Conflicting road interruptions.');
+    final details = unit.ownedDetails;
+    final stops = [
+      details?.repairStop,
+      details?.improvementRepairStop,
+      details?.bypassStop,
+    ].nonNulls;
+    if (stops.length > 1) {
+      throw const FormatException('Conflicting worker interruptions.');
     }
-    final stop = repair ?? bypass;
+    final stop = stops.firstOrNull;
     if (stop == null) return;
     if (unit.kind != AonwUnitKind.worker ||
         unit.posture != AonwUnitPosture.active ||

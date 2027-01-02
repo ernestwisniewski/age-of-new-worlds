@@ -43,10 +43,23 @@ impl Unit {
         self.repair_stop
     }
 
+    /// Last interrupted improvement repair, private to this worker's owner.
+    #[must_use]
+    pub const fn improvement_repair_stop(&self) -> Option<BypassStop> {
+        self.improvement_repair_stop
+    }
+
     /// Retain the interruption of this worker's repair order.
     #[must_use]
     pub fn with_repair_stop(mut self, stop: BypassStop) -> Self {
         self.repair_stop = Some(stop);
+        self
+    }
+
+    /// Retain the interruption of this worker's improvement repair order.
+    #[must_use]
+    pub fn with_improvement_repair_stop(mut self, stop: BypassStop) -> Self {
+        self.improvement_repair_stop = Some(stop);
         self
     }
 
@@ -66,6 +79,7 @@ impl Unit {
     pub const fn clear_road_stops(&mut self) {
         self.clear_bypass_stop();
         self.repair_stop = None;
+        self.improvement_repair_stop = None;
     }
 
     pub(super) fn for_movement_reset(&self) -> Self {
@@ -73,28 +87,25 @@ impl Unit {
         // A retreat interrupts work on another player's action. Construction
         // always leaves zero movement. Keep this notice through the first
         // reset, then expire it with the restored allowance on the next one.
-        if !self.movement_units.is_positive()
-            && let Some(stop) = self.bypass_stop
-            && stop.reason == BypassStopReason::Displaced
-        {
-            updated.bypass_stop = Some(stop);
-        }
-        if !self.movement_units.is_positive()
-            && let Some(stop) = self.repair_stop
-            && stop.reason == BypassStopReason::Displaced
-        {
-            updated.repair_stop = Some(stop);
+        if !self.movement_units.is_positive() {
+            let displaced = |stop: &BypassStop| stop.reason == BypassStopReason::Displaced;
+            updated.bypass_stop = self.bypass_stop.filter(displaced);
+            updated.repair_stop = self.repair_stop.filter(displaced);
+            updated.improvement_repair_stop = self.improvement_repair_stop.filter(displaced);
         }
         updated
     }
 
     pub(super) fn validate_bypass_stop(&self) -> Result<(), UnitBuildError> {
-        if self.repair_stop.is_some_and(|stop| {
-            stop.reason == BypassStopReason::AnchorLost || self.bypass_stop.is_some()
-        }) {
+        let repair = self.repair_stop.or(self.improvement_repair_stop);
+        if (self.repair_stop.is_some() && self.improvement_repair_stop.is_some())
+            || repair.is_some_and(|stop| {
+                stop.reason == BypassStopReason::AnchorLost || self.bypass_stop.is_some()
+            })
+        {
             return Err(UnitBuildError::InvalidBypassStop);
         }
-        if self.bypass_stop.or(self.repair_stop).is_some()
+        if self.bypass_stop.or(repair).is_some()
             && (self.kind != UnitKind::Worker
                 || self.posture != UnitPosture::Active
                 || self.queued_path.is_some()
@@ -113,6 +124,13 @@ impl UnitBuilder {
     #[must_use]
     pub fn with_repair_stop(mut self, stop: Option<BypassStop>) -> Self {
         self.repair_stop = stop;
+        self
+    }
+
+    /// Restore a private interruption of a worker's improvement repair order.
+    #[must_use]
+    pub fn with_improvement_repair_stop(mut self, stop: Option<BypassStop>) -> Self {
+        self.improvement_repair_stop = stop;
         self
     }
 

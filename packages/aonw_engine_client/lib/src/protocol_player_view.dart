@@ -97,10 +97,11 @@ final class AonwPlayerUnitView {
     AonwUnitPosture posture,
   ) {
     if ((ownedDetails?.bypassStop != null ||
-            ownedDetails?.repairStop != null) &&
+            ownedDetails?.repairStop != null ||
+            ownedDetails?.improvementRepairStop != null) &&
         (posture != AonwUnitPosture.active || kind != AonwUnitKind.worker)) {
       throw const FormatException(
-        'A halted road order requires an active worker.',
+        'A halted infrastructure order requires an active worker.',
       );
     }
     if (ownedDetails?.supplyReturnStop != null &&

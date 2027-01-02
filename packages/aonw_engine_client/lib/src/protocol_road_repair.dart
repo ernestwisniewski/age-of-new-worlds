@@ -1,13 +1,22 @@
 part of 'protocol_query.dart';
 
-/// A revision-bound offer to restore a single owned road segment.
-final class AonwRoadRepairPlan {
+/// The worker starts at the first coordinate and repairs the last one.
+sealed class AonwRepairPlan {
+  AonwRepairPlan({required List<AonwCoordinate> path, required this.turns})
+    : path = List.unmodifiable(path);
+
+  final List<AonwCoordinate> path;
+  final int turns;
+  AonwCoordinate get endpoint => path.last;
+}
+
+final class AonwRoadRepairPlan extends AonwRepairPlan {
   AonwRoadRepairPlan({
-    required List<AonwCoordinate> path,
-    required this.turns,
+    required super.path,
+    required super.turns,
     required this.cities,
     required this.units,
-  }) : path = List.unmodifiable(path);
+  });
 
   factory AonwRoadRepairPlan.fromJson(Object? source, AonwCoordinate origin) {
     final value = readObject(source, 'road repair');
@@ -17,12 +26,11 @@ final class AonwRoadRepairPlan {
       'cities',
       'units',
     }, 'road repair');
-    final path = readRepairPath(value['path'], origin);
-    final turns = readUnsigned(value['turns'], 'turns to repair');
+    final (path, turns) = _repairTrip(value, origin);
     final cities = readUnsigned(value['cities'], 'reconnected cities');
     final units = readUnsigned(value['units'], 'resupplied units');
-    if (turns != path.length - 1 || cities > 0xffffffff || units > 4096) {
-      throw const FormatException('Inconsistent repair forecast.');
+    if (cities > 0xffffffff || units > 4096) {
+      throw const FormatException('Inconsistent road repair forecast.');
     }
     return AonwRoadRepairPlan(
       path: path,
@@ -32,28 +40,79 @@ final class AonwRoadRepairPlan {
     );
   }
 
-  final List<AonwCoordinate> path;
-  final int turns;
   final int cities;
   final int units;
-  AonwCoordinate get endpoint => path.last;
 }
 
-List<AonwRoadRepairPlan> _repairPlans(
+final class AonwImprovementRepairPlan extends AonwRepairPlan {
+  AonwImprovementRepairPlan({
+    required super.path,
+    required super.turns,
+    required this.impact,
+    required this.shortage,
+  });
+
+  factory AonwImprovementRepairPlan.fromJson(
+    Object? source,
+    AonwCoordinate origin,
+  ) {
+    final value = readObject(source, 'improvement repair');
+    requireKeys(value, const {
+      'path',
+      'turns',
+      'impact',
+      'shortage',
+    }, 'improvement repair');
+    final (path, turns) = _repairTrip(value, origin);
+    final impact = AonwImprovementImpact.fromJson(value['impact']);
+    final shortage = readBool(value['shortage'], 'resource shortage');
+    if (!impact.repair || (shortage && impact.resource == null)) {
+      throw const FormatException('Inconsistent improvement repair forecast.');
+    }
+    return AonwImprovementRepairPlan(
+      path: path,
+      turns: turns,
+      impact: impact,
+      shortage: shortage,
+    );
+  }
+
+  final AonwImprovementImpact impact;
+
+  /// The restored extractor would help with an existing resource shortfall.
+  final bool shortage;
+}
+
+(List<AonwCoordinate>, int) _repairTrip(
   Map<String, Object?> value,
   AonwCoordinate origin,
 ) {
-  if (!value.containsKey('repairPlans')) return const [];
-  final plans = value['repairPlans'];
+  final path = readRepairPath(value['path'], origin);
+  final turns = readUnsigned(value['turns'], 'turns to repair');
+  if (turns != path.length - 1) {
+    throw const FormatException('Inconsistent repair duration.');
+  }
+  return (path, turns);
+}
+
+List<T> _repairPlans<T extends AonwRepairPlan>(
+  Map<String, Object?> value,
+  AonwCoordinate origin,
+  String key,
+  T Function(Object?, AonwCoordinate) read,
+) {
+  if (!value.containsKey(key)) return const [];
+  final plans = value[key];
   if (plans is! List ||
       plans.isEmpty ||
       plans.length > 8 ||
       value.containsKey('bypassReview')) {
     throw const FormatException('Invalid worker repair offers.');
   }
+  // The same site can have a damaged road and improvement, one per layer.
   final endpoints = <(int, int)>{};
   return readList(plans, 'repair offers', (item, _) {
-    final plan = AonwRoadRepairPlan.fromJson(item, origin);
+    final plan = read(item, origin);
     if (!endpoints.add((plan.endpoint.col, plan.endpoint.row))) {
       throw const FormatException('Duplicate repair destination.');
     }

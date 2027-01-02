@@ -33,7 +33,9 @@ final class WorkerViewMapper {
     if (wire.unitId != worker.id || coordinate != worker.coordinate) {
       throw const FormatException('Worker options mismatch request.');
     }
-    if (wire.repairPlans.isNotEmpty && worker.workerJob != null) {
+    if ((wire.repairPlans.isNotEmpty ||
+            wire.improvementRepairPlans.isNotEmpty) &&
+        worker.workerJob != null) {
       throw const FormatException('Repair plans offered to an active worker.');
     }
     _validateChoices(wire);

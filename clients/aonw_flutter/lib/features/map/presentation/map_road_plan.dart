@@ -52,7 +52,7 @@ MapRoadPlan? _preview(
     return null;
   }
   if (plan.repair case final target?) {
-    if (!player.damagedRoads.contains(target)) return null;
+    if (!player.canRepair(plan)) return null;
     return (path: plan.path, destination: target, buildHexes: plan.buildHexes);
   }
   final city = player.controlledCityById(plan.destination!);

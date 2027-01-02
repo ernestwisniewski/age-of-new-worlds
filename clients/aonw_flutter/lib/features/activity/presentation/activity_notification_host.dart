@@ -149,6 +149,8 @@ final class _ActivityNotificationHostState
                   key: ValueKey((_scope, 'sites')),
                   player: widget.player,
                   sites: sites,
+                  onPlan: damage.isEmpty ? widget.onPlanRepairs : null,
+                  onUnit: (id) => _visitCrew(sites, id),
                   onFocus: (hex) => _resolveDamage(sites, hex),
                   onDismiss: () => _resolveDamage(sites, null),
                 ),
@@ -166,6 +168,23 @@ final class _ActivityNotificationHostState
         ),
       ),
     );
+  }
+
+  void _visitCrew(List<MapHexCoordinate> sites, String id) {
+    if (!mounted ||
+        _paused ||
+        widget.deferDisplay ||
+        !identical(sites, _damage.improvements)) {
+      return;
+    }
+    final player = widget.player;
+    final unit = player.controlledUnitById(id);
+    if (unit == null) return;
+    final stop = player.visibleImprovementRepairStop(unit);
+    if (stop == null || !sites.contains(stop.endpoint)) return;
+    _change(() => _damage.dismiss(sites, stop.endpoint));
+    _syncTimer();
+    widget.onFocus(unit.coordinate);
   }
 
   void _resolveDamage(List<MapHexCoordinate> damage, MapHexCoordinate? hex) {

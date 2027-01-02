@@ -1861,11 +1861,17 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get roadRepairPriorityArmy => 'Army';
 
   @override
+  String get repairPriorityShortage => 'Shortages';
+
+  @override
+  String get repairRelievesShortage => 'Helps with a shortage';
+
+  @override
   String get roadRepairPriorityEconomy => 'Economy';
 
   @override
   String get roadRepairUnavailable =>
-      'No safe route to the damaged road. Check visibility and nearby enemies.';
+      'No safe route to the damaged site. Check visibility and nearby enemies.';
 
   @override
   String get roadRepairActive => 'Repairs in progress';
@@ -1878,7 +1884,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get roadRepairSafety =>
-      'The worker moves one hex per turn and repairs the road on the turn after arrival. The order stops if the route becomes unsafe.';
+      'The worker moves one hex per turn and makes the repair on the turn after arrival. The order stops if the route becomes unsafe.';
 
   @override
   String get roadRepairCities => 'City bonuses restored';
@@ -1888,7 +1894,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
 
   @override
   String get roadRepairAllAssigned =>
-      'Every damaged road already has a worker assigned.';
+      'Every damaged site already has a worker assigned.';
 
   @override
   String get pillageImprovement => 'Pillage improvement';
@@ -4304,7 +4310,7 @@ class AonwLocalizationsEn extends AonwLocalizations {
   String get workerBypassPlan => 'Plan bypass';
 
   @override
-  String get workerRoadRoutes => 'Plan road';
+  String get workerRoadRoutes => 'Plan route';
 
   @override
   String workerBypassTarget(String city, int col, int row) {

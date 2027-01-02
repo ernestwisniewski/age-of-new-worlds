@@ -26,7 +26,7 @@ pub struct ImprovementImpact {
 }
 
 impl ImprovementImpact {
-    pub(super) fn at(state: &GameState, context: EngineContext<'_>, hex: HexCoord) -> Option<Self> {
+    pub(crate) fn at(state: &GameState, context: EngineContext<'_>, hex: HexCoord) -> Option<Self> {
         let field = state.infrastructure().field_improvement_at(hex)?;
         let kind = field.kind();
         let delta = context.ruleset().worker().improvement(kind)?.yield_delta();

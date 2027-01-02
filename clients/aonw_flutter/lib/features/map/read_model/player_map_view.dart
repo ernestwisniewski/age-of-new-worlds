@@ -15,6 +15,8 @@ import 'visible_unit_view.dart';
 export 'player_economy_view.dart';
 export 'visible_unit_view.dart';
 
+part 'player_repair_view.dart';
+
 enum MatchTurnModeView { sequential, simultaneous }
 
 enum MapFogVisibilityView { hidden, discovered, visible }
@@ -387,30 +389,7 @@ final class PlayerMapView {
     return null;
   }
 
-  late final Map<MapHexCoordinate, VisibleUnitView> repairWorkers =
-      Map.unmodifiable({
-        for (final unit in _controlledUnitsById.values)
-          if (unit.workerJob case RoadConstructionJobView(
-            repair: true,
-            :final path,
-          ) when path.isNotEmpty)
-            path.last: unit,
-      });
-
-  late final Map<MapHexCoordinate, VisibleUnitView> stoppedRepairWorkers =
-      Map.unmodifiable({
-        for (final unit in _controlledUnitsById.values)
-          if (visibleRepairStop(unit) case final stop?
-              when damagedRoads.contains(stop.endpoint))
-            stop.endpoint: unit,
-      });
-
-  late final Map<MapHexCoordinate, BypassStopView> repairStops =
-      Map.unmodifiable(
-        stoppedRepairWorkers.map(
-          (site, unit) => MapEntry(site, unit.repairStop!),
-        ),
-      );
+  late final _RepairAssignments _repairs = _RepairAssignments(this);
 
   VisibleUnitView? controlledUnitById(String unitId) =>
       _controlledUnitsById[unitId];
